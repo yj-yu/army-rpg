@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "arc": "px-festival",
+  "dialogue": {
+    "menu": {
+      "ko": "간식 담당자: 심사위원이 고양이인데 평가 기준이 참 어려워. 달콤한 쪽이 좋아, 고소한 쪽이 좋아?",
+      "en": "Snack keeper: The judge is a cat, so the scoring is unpredictable. Sweet or savory?"
+    },
+    "chef": {
+      "ko": "오셰프: 오늘은 요리가 아니라 카드 작품전입니다. 바탕, 토핑, 이름표 순서로 놓아 보세요.",
+      "en": "Chef Oh: This is a card art exhibition, not actual cooking. Place the base, topping, then name tag."
+    },
+    "festival": {
+      "ko": "체육 담당자: 선수들이 맛을 보기도 전에 이름부터 투표했어. 우승 이름은 ‘냉동실의 봄’이래!",
+      "en": "Coach: The team voted on the name before tasting anything. 'Spring in the Freezer' won!"
+    },
+    "recipe": {
+      "ko": "간식 담당자: 작품을 도감에 남기자. 다음 축제의 심사위원은 고양이 말고 사람으로 부탁해.",
+      "en": "Snack keeper: Save your masterpiece in the journal. Next time, let's invite a human judge."
+    }
+  },
+  "order": {
+    "stage": "chef",
+    "items": [
+      {
+        "id": "base",
+        "ko": "바탕 카드",
+        "en": "Base card"
+      },
+      {
+        "id": "topping",
+        "ko": "토핑 카드",
+        "en": "Topping card"
+      },
+      {
+        "id": "label",
+        "ko": "이름표 카드",
+        "en": "Name tag card"
+      }
+    ],
+    "display": [
+      "label",
+      "base",
+      "topping"
+    ],
+    "solution": [
+      "base",
+      "topping",
+      "label"
+    ]
+  },
+  "collect": {
+    "stage": "recipe",
+    "ko": "냉동실의 봄 — 레시피 카드 보관",
+    "en": "Spring in the Freezer — save recipe card"
+  }
+}
