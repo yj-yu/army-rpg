@@ -37,6 +37,14 @@
       "definitionKo": "공용 침상에서 개인 침대로 바뀌어 온 병영생활관의 생활환경을 뜻한다. 게임의 생활관은 사생활과 편한 이동을 고려한 완전 가상의 공간이다.",
       "definitionEn": "Barracks living spaces have evolved from shared sleeping platforms toward individual beds. This game room is an invented recreational space with privacy and easy movement in mind.",
       "source": "dema-residence-history"
+    },
+    {
+      "ko": "군 매점과 복지시설",
+      "en": "Military shops and welfare facilities",
+      "definitionKo": "군인복지기본법은 군 매점을 복지시설의 한 유형으로 규정한다. 게임에서는 가상의 간식 매장에서 휴식하며 이야기를 즐긴다.",
+      "definitionEn": "The Military Welfare Framework Act includes military shops among welfare facilities. The fictional snack shop is a place to relax and enjoy stories.",
+      "source": "welfare-law",
+      "note": "Law Article 2 checked 2026-12-05; fictional shop has no real store layout or eligibility procedures."
     }
   ],
   "npcs": [

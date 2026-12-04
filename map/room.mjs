@@ -98,4 +98,60 @@ export const ROOM={
   ]
 };
 export function roomInside(x,z){return Math.abs(x-ROOM.x)<ROOM.width/2&&Math.abs(z-ROOM.z)<ROOM.depth/2}
-export function roomBlocked(x,z){const a=x-ROOM.x,b=z-ROOM.z,hw=ROOM.width/2,hd=ROOM.depth/2;if(!roomInside(x,z))return false;if(Math.abs(a)>hw-ROOM.wallMargin||b< -hd+ROOM.wallMargin||(b>hd-ROOM.wallMargin&&Math.abs(a)>ROOM.doorHalf))return true;return [...ROOM.beds,...ROOM.lockers].some(f=>Math.abs(a-f.x)<f.rx&&Math.abs(b-f.z)<f.rz)}
+export const PX={
+  "id": "px",
+  "x": 50,
+  "z": -65,
+  "width": 14,
+  "depth": 10,
+  "height": 4.5,
+  "wallMargin": 0.85,
+  "doorHalf": 1.15,
+  "fixtures": [
+    {
+      "kind": "shelf",
+      "x": -3.5,
+      "z": -1.35,
+      "rx": 0.67,
+      "rz": 1.55
+    },
+    {
+      "kind": "shelf",
+      "x": 3.5,
+      "z": -1.35,
+      "rx": 0.67,
+      "rz": 1.55
+    },
+    {
+      "kind": "shelf",
+      "x": -3.5,
+      "z": 2,
+      "rx": 0.67,
+      "rz": 1.15
+    },
+    {
+      "kind": "chiller",
+      "x": -3.7,
+      "z": -3.8,
+      "rx": 1.65,
+      "rz": 0.65
+    },
+    {
+      "kind": "chiller",
+      "x": 2.3,
+      "z": -3.8,
+      "rx": 1.65,
+      "rz": 0.65
+    },
+    {
+      "kind": "counter",
+      "x": 4.5,
+      "z": 2.2,
+      "rx": 1.45,
+      "rz": 0.75
+    }
+  ]
+};
+export const ROOMS=[ROOM,PX];
+export function roomAt(x,z){return ROOMS.find(r=>Math.abs(x-r.x)<r.width/2&&Math.abs(z-r.z)<r.depth/2)||null}
+export function roomBlocked(x,z){const r=roomAt(x,z);if(!r)return false;const a=x-r.x,b=z-r.z,hw=r.width/2,hd=r.depth/2;if(Math.abs(a)>hw-r.wallMargin||b< -hd+r.wallMargin||(b>hd-r.wallMargin&&Math.abs(a)>r.doorHalf))return true;return (r.fixtures||[...r.beds,...r.lockers]).some(f=>Math.abs(a-f.x)<f.rx&&Math.abs(b-f.z)<f.rz)}

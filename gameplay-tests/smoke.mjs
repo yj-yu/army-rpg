@@ -18,3 +18,5 @@ const picnic=read("../content/picnic-play.json"),picnicArc=pack.arcs.find(a=>a.i
 
 import {ROOM,roomInside,roomBlocked} from "../map/room.mjs";
 assert(roomInside(ROOM.x,ROOM.z));for(let z=ROOM.z+9;z>ROOM.z-5.5;z-=.1)assert(!roomBlocked(ROOM.x,z));for(const f of [...ROOM.beds,...ROOM.lockers])assert(roomBlocked(ROOM.x+f.x,ROOM.z+f.z));for(const [x,z] of [[-11.7,0],[11.7,0],[0,-7.3],[3,7.3]])assert(roomBlocked(ROOM.x+x,ROOM.z+z));assert(!roomBlocked(ROOM.x,ROOM.z+7.3));assert.equal(ROOM.beds.length,8);assert.equal(ROOM.lockers.length,6);console.log("Fictional room aisle, entrance, furniture and wall collision passed");
+
+import {PX,roomAt} from "../map/room.mjs";assert.equal(roomAt(PX.x,PX.z).id,"px");for(let z=PX.z+7;z>PX.z-3.4;z-=.1)assert(!roomBlocked(PX.x,z));for(const fixture of PX.fixtures)assert(roomBlocked(PX.x+fixture.x,PX.z+fixture.z));assert(roomBlocked(PX.x+3,PX.z+4.8));assert(!roomBlocked(PX.x,PX.z+4.8));console.log("PX entry, aisle and six fixtures passed");
