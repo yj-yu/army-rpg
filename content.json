@@ -30,7 +30,7 @@
       "title": "군인RPG wiki",
       "url": "https://namu.wiki/w/군인RPG",
       "kind": "secondary-reference",
-      "status": "Direct access failed 2026-12-05; secondary mirror consulted; official Naver listing confirms title and author."
+      "status": "direct access blocked; mirror consulted"
     },
     {
       "id": "blue",
@@ -45,60 +45,6 @@
       "url": "https://tv.apple.com/kr/show/%E1%84%91%E1%85%AE%E1%84%85%E1%85%B3%E1%86%AB%E1%84%80%E1%85%A5%E1%84%90%E1%85%A1%E1%86%B8-%E1%84%85%E1%85%B5%E1%84%90%E1%85%A5%E1%86%AB%E1%84%8C%E1%85%B3/umc.cmc.1g55uvaw5ujcru21obk4cxe6k",
       "kind": "official-episode-list",
       "theme": "winter, dialects, PX, feedback, leave"
-    },
-    {
-      "id": "cook-webtoon",
-      "title": "취사병 전설이 되다",
-      "url": "https://m.comic.naver.com/webtoon/list?titleId=727188",
-      "kind": "official-work",
-      "theme": "Cooking skill progression",
-      "checked": "2026-12-05",
-      "usage": "link-only"
-    },
-    {
-      "id": "recruit-show",
-      "title": "신병",
-      "url": "https://ktena.co.kr/bbs/board.php?bo_table=variety&page=9&wr_id=31",
-      "kind": "official-work",
-      "theme": "Ensemble personalities",
-      "checked": "2026-12-05",
-      "usage": "link-only"
-    },
-    {
-      "id": "returns-tv",
-      "title": "푸른거탑 리턴즈",
-      "url": "https://tvn.cjenm.com/ko/bluetower/about/",
-      "kind": "official-work",
-      "theme": "Daily-life comedy",
-      "checked": "2026-12-05",
-      "usage": "link-only"
-    },
-    {
-      "id": "living-law",
-      "title": "군인복무기본법 제2조",
-      "url": "https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032367991",
-      "kind": "official-reference",
-      "theme": "Definition of barracks life",
-      "checked": "2026-12-05",
-      "usage": "link-only"
-    },
-    {
-      "id": "welfare-law",
-      "title": "군인복지기본법 제2조",
-      "url": "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=&chrClsCd=010202&efYd=20250107&lsiSeq=268081&urlMode=lsInfoP",
-      "kind": "official-reference",
-      "theme": "General welfare facilities",
-      "checked": "2026-12-05",
-      "usage": "link-only"
-    },
-    {
-      "id": "living-indicator",
-      "title": "병영생활관 용어",
-      "url": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=2472",
-      "kind": "official-reference",
-      "theme": "General residential use",
-      "checked": "2026-12-05",
-      "usage": "link-only"
     }
   ],
   "zones": [
