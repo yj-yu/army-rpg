@@ -1,0 +1,57 @@
+name: Stage Army RPG preview
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'integration/**'
+      - 'map/**'
+      - 'gameplay/**'
+      - 'gameplay-tests/**'
+      - 'models/**'
+      - 'content/**'
+      - 'scenery/**'
+      - 'content.json'
+      - 'stories.json'
+      - '.github/workflows/stage-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: army-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: yj-yu/world-rpg-template
+          ref: 0aebf794102e2a358e3320d9f48f64188c7e3ca5
+          path: _template
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node gameplay-tests/smoke.mjs
+      - run: node integration/build.mjs _template _site
+      - run: |
+          find _site -maxdepth 1 -name '*.js' -print0 | xargs -0 -n1 node --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: army-unverified-preview
+          path: _site
+      - run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - run: node integration/smoke.cjs _site _qa
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: army-browser-qa
+          path: _qa
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: army-browser-tested-preview
+          path: _site
