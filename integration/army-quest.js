@@ -17,7 +17,7 @@ if(message)d.append(el("p",message));if(S.saveFailed)d.append(el("p",L("저장 �
 const close=button(L("닫기","Close"),()=>d.close(),"army-quest-close");
 if(!stage){d.append(el("p",L("양말 수사 완료! 다음 이야기는 개발 중입니다.","Sock case solved! More stories are in development.")),close);return}
 d.append(el("p",local(stage)));const a=target(stage);d.append(el("p",L("대상: ","Find: ")+(a?local(a.name):stage.npc)+(a?.zone?" / "+(K.armyLife.zones.get(a.zone)?local(K.armyLife.zones.get(a.zone).name):a.zone):"")));
-function advance(choiceId){if(!near(stage))return render(L("NPC에게 가까이 가세요.","Move closer to the NPC."));if(engine.submit(arc.id,{stageId:stage.id,action:stage.action,success:true,choiceId})){save();render(L("진행 저장됨","Progress saved"))}}
+function advance(choiceId){if(!near(stage))return render(L("NPC에게 가까이 가세요.","Move closer to the NPC."));if(engine.submit(arc.id,{stageId:stage.id,action:stage.action,success:true,choiceId})){save();render(S.saveFailed?L("진행 완료 (저장 실패)","Progress made (save failed)"):L("진행 저장됨","Progress saved"))}}
 if(!near(stage)){d.append(el("p",L("NPC에게 가까이 가서 다시 열어 주세요.","Approach the NPC and reopen this journal.")));d.append(close);return}
 d.append(el("p",local(data.dialogue[stage.id])));
 if(stage.action==="talk")d.append(button(L("대화하기","Talk"),()=>advance(),"army-quest-talk"));
