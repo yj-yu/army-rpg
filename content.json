@@ -45,6 +45,27 @@
       "url": "https://tv.apple.com/kr/show/%E1%84%91%E1%85%AE%E1%84%85%E1%85%B3%E1%86%AB%E1%84%80%E1%85%A5%E1%84%90%E1%85%A1%E1%86%B8-%E1%84%85%E1%85%B5%E1%84%90%E1%85%A5%E1%86%AB%E1%84%8C%E1%85%B3/umc.cmc.1g55uvaw5ujcru21obk4cxe6k",
       "kind": "official-episode-list",
       "theme": "winter, dialects, PX, feedback, leave"
+    },
+    {
+      "id": "living-indicator",
+      "title": "군인의 지위 및 복무에 관한 기본법 제2조 제6호",
+      "url": "https://www.law.go.kr/lsInfoP.do?lsId=012438",
+      "kind": "official-law",
+      "theme": "생활관과 내무생활의 공개 정의; 생활관 자체의 건축 기준은 아님"
+    },
+    {
+      "id": "living-law",
+      "title": "군인의 지위 및 복무에 관한 기본법 제2조 제5호",
+      "url": "https://www.law.go.kr/lsInfoP.do?lsId=012438",
+      "kind": "official-law",
+      "theme": "병영생활의 정의"
+    },
+    {
+      "id": "welfare-law",
+      "title": "군인복지기본법 제2조 제3호",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?lsId=010595",
+      "kind": "official-law",
+      "theme": "군 매점의 복지시설 분류; PX 약어의 어원은 검증하지 않음"
     }
   ],
   "zones": [

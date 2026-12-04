@@ -29,7 +29,7 @@ for(const f of ["three.min.js","i18n.js","world.js","player.js","school-routes.j
 for(const f of ["city-compat.js","city-runtime.js","city-main.js","city.css","index.html","gltf-loader.js","THREE-LICENSE.txt"])copy("city/"+f,f);
 function patch(f,replacements){let s=fs.readFileSync(path.join(output,f),"utf8");for(const [a,b] of replacements){if(!s.includes(a))throw Error("Pinned adapter mismatch: "+f+" "+a);s=s.replace(a,b)}write(f,s)}
 patch("index.html",[
-["WORLD RPG","ARMY RPG"],
+["<title>WORLD RPG</title>","<title>ARMY RPG</title>"],
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),

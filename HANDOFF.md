@@ -3,3 +3,6 @@
 
 ## 2026-12-05 copy-first integration candidate
 Pinned WORLD template 0aebf794102e2a358e3320d9f48f64188c7e3ca5. New staging assembler copies existing world, player, joystick, sky, clock, weather, nature, lamps, minimap and place UI; no replacement renderer. Fictional map conversion checked in JavaScript: 7 building footprints, 8 areas and 25,921 finite terrain samples. Existing CC0 cat and bench wired to loader; actual rendering and desktop/mobile browser tests pending Actions. No live deployment yet. Interiors, quests, vehicles and multiplayer remain unconnected; do not promote to hub play button yet. Existing upstream general code redistribution terms require review before a public release. See scenery/REUSE.md. No fabricated OSM or survey data.
+
+## CI repair
+Run 47376543840 failed before assembly: three culture glossary source IDs missing from content.json. Added official law references, verified glossary/NPC/zone references; title patch now targets distinct title and loading header anchors. New Actions result pending. No test removed and no Pages claim.
