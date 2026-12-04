@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "policy": "Reuse verified local WORLD assets first. Only import needed CC0 models or assets with confirmed redistribution permission. Do not download entire packs into runtime; use shared materials, instancing, LOD and mobile texture budgets. No real military layouts or protected entertainment assets.",
+  "sources": [
+    {
+      "title": "Kenney Furniture Kit",
+      "url": "https://kenney.nl/assets/furniture-kit",
+      "scope": "interiors",
+      "use": "Beds, tables, chairs and furniture",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Kenney City Kit Industrial",
+      "url": "https://kenney.nl/assets/city-kit-industrial",
+      "scope": "exteriors",
+      "use": "Warehouse and industrial building details",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Kenney Factory Kit",
+      "url": "https://kenney.nl/assets/factory-kit",
+      "scope": "props",
+      "use": "Maintenance workshop and storage props",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Kenney Building Kit",
+      "url": "https://kenney.nl/assets/building-kit",
+      "scope": "exteriors",
+      "use": "Modular walls, roof and house details",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Quaternius Ultimate Buildings",
+      "url": "https://quaternius.com/packs/ultimatetexturedbuildings.html",
+      "scope": "village",
+      "use": "Palette-adjustable modular buildings",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Quaternius Simple Buildings",
+      "url": "https://quaternius.com/packs/simplebuildings.html",
+      "scope": "village",
+      "use": "Houses and shops",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Poly Haven Corrugated Iron",
+      "url": "https://polyhaven.com/a/corrugated_iron",
+      "scope": "materials",
+      "use": "Corrugated roofing and olive container material",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    },
+    {
+      "title": "Poly Haven Brushed Concrete 2",
+      "url": "https://polyhaven.com/a/brushed_concrete_2",
+      "scope": "materials",
+      "use": "Weathered concrete walls and floors",
+      "license": "CC0 (publisher listing)",
+      "status": "candidate-not-imported",
+      "releaseGate": "Inspect downloaded license and individual assets, preserve credits and hashes, convert to local GLB or optimized material textures, verify placement and performance."
+    }
+  ]
+}
