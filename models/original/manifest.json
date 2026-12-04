@@ -47,6 +47,72 @@
       "materials": 5,
       "source": "original authored procedural mesh; no third-party geometry or texture",
       "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "fitness_pullup",
+      "path": "models/original/fitness_pullup.glb",
+      "blob": "138bfebe726a1ffb7f5ac88fd9d8728caa8a94ab",
+      "bytes": 133976,
+      "triangles": 1816,
+      "bounds": {
+        "min": [
+          -1.659999966621399,
+          0,
+          -0.1599999964237213
+        ],
+        "max": [
+          1.659999966621399,
+          2.388000011444092,
+          0.1599999964237213
+        ]
+      },
+      "materials": 5,
+      "source": "Original authored tubular meshes, fasteners and materials; no copied geometry",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "fitness_parallel",
+      "path": "models/original/fitness_parallel.glb",
+      "blob": "4254ef54516bf230587a76bccb22172c53443b68",
+      "bytes": 159876,
+      "triangles": 2176,
+      "bounds": {
+        "min": [
+          -1.0299999713897705,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.0299999713897705,
+          1.218000054359436,
+          0.5
+        ]
+      },
+      "materials": 5,
+      "source": "Original authored tubular meshes, fasteners and materials; no copied geometry",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "fitness_bench",
+      "path": "models/original/fitness_bench.glb",
+      "blob": "00d9efd279f67c0eb3996159c04e4a21f3337027",
+      "bytes": 64976,
+      "triangles": 864,
+      "bounds": {
+        "min": [
+          -0.9300000071525574,
+          0,
+          -0.26499998569488525
+        ],
+        "max": [
+          0.9300000071525574,
+          0.5260000228881836,
+          0.26499998569488525
+        ]
+      },
+      "materials": 4,
+      "source": "Original authored tubular meshes, fasteners and materials; no copied geometry",
+      "license": "Project original; distribution terms not separately declared"
     }
   ]
 }

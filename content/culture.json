@@ -23,6 +23,13 @@
       "definitionKo": "병영을 중심으로 이루어지는 활동 전반을 가리킨다.",
       "definitionEn": "Activities centered on life in the barracks.",
       "source": "living-law"
+    },
+    {
+      "ko": "야외 체력단련",
+      "en": "Outdoor fitness",
+      "definitionKo": "가볍게 몸을 움직이고 쉬어 가는 생활체육 공간. 게임의 운동기구는 자유로운 휴식과 산책을 위한 가상 소품이다.",
+      "definitionEn": "A recreational place to move and rest. The fictional equipment is scenery for leisurely walks and breaks.",
+      "source": "outdoor-fitness-seoul"
     }
   ],
   "npcs": [
