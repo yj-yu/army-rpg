@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {terrainHeight} from "../map/terrain.mjs";
 import {shoreline,riverBank,inside} from "../map/shoreline.mjs";
-import {ROOM,PX,ROOMS,roomAt,roomInside,roomBlocked} from "../map/room.mjs";
+import {ROOM,PX,CANTEEN,ROOMS,roomAt,roomInside,roomBlocked} from "../map/room.mjs";
 function makeMap(w,content,height,layout){
  const names=new Map(content.zones.map(z=>[z.id,z]));
  const rect=(x,z,a,d)=>[[x-a/2,z-d/2],[x+a/2,z-d/2],[x+a/2,z+d/2],[x-a/2,z+d/2]];
@@ -36,7 +36,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -47,9 +47,10 @@ patch("player.js",[
  ['const cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;', 'let cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;if(indoor){const r=indoor;cx=Math.max(r.x-r.width/2+.7,Math.min(r.x+r.width/2-.7,cx));cz=Math.max(r.z-r.depth/2+.7,Math.min(r.z+r.depth/2-.7,cz));}'],
  ['camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);','if(indoor)cyy=Math.min(cyy,K.hAt(P.pos.x,P.pos.z)+3.35);camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);']
 ]);
-write("army-room-data.js","(()=>{const ROOM="+JSON.stringify(ROOM)+",PX="+JSON.stringify(PX)+",ROOMS=[ROOM,PX];"+roomAt.toString()+";"+roomInside.toString()+";"+roomBlocked.toString()+";window.ArmyRoom={ROOM,PX,ROOMS,roomAt,roomInside,roomBlocked};})();");
+write("army-room-data.js","(()=>{const ROOM="+JSON.stringify(ROOM)+",PX="+JSON.stringify(PX)+",CANTEEN="+JSON.stringify(CANTEEN)+",ROOMS=[ROOM,PX,CANTEEN];"+roomAt.toString()+";"+roomInside.toString()+";"+roomBlocked.toString()+";window.ArmyRoom={ROOM,PX,CANTEEN,ROOMS,roomAt,roomInside,roomBlocked};})();");
 fs.copyFileSync(new URL("./army-room.js",import.meta.url),path.join(output,"army-room.js"));
 fs.copyFileSync(new URL("./army-px.js",import.meta.url),path.join(output,"army-px.js"));
+fs.copyFileSync(new URL("./army-canteen.js",import.meta.url),path.join(output,"army-canteen.js"));
 patch("city-main.js",[['실제 지형을 불러오는 중','가상 병영을 불러오는 중'],['Loading real terrain','Loading fictional camp'],['data.worldType!=="neighborhood"&&data.worldType!=="city"','data.worldType!=="fictional"||data.fictional!==true']]);
 patch("player.js",[['function makeStudent(jacket = "#1a5fb4")','function makeStudent(jacket = "#5e6b43")'],['const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };','const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };\n    P.cityJump=()=>{if(!P.jumping)jumpVelocity=5.2;};']]);
 patch("city-runtime.js",[['실제 지도 및 고도 / 건물 높이 대부분 추정','가상의 병영 / 창작 지형과 건물'],['Real map and terrain / mostly estimated building heights','Fictional camp / original scenery'],['p.coordinates?L','p.local?L'],['b.disabled=!p.coordinates','b.disabled=!p.local'],['b.hs==="default"','K.D.fictional||b.hs==="default"'],['txt("b-shops",L("상가","Shops"));','txt("b-shops",L("상가","Shops"));$("b-shops").hidden=true;']]);
@@ -62,5 +63,5 @@ fs.copyFileSync(new URL("./army-props.js",import.meta.url),path.join(output,"arm
 fs.copyFileSync(new URL("./army-life.js",import.meta.url),path.join(output,"army-life.js"));
 fs.copyFileSync(new URL("./army-quest.js",import.meta.url),path.join(output,"army-quest.js"));
 patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyLife?.interact())return;']]);
-json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:true,walkableInteriors:["barracks","px"],firstDayStory:true,pxFestivalStory:true,picnicStory:true,farewellStory:true}});
+json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:true,walkableInteriors:["barracks","px","canteen"],firstDayStory:true,pxFestivalStory:true,picnicStory:true,farewellStory:true}});
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");

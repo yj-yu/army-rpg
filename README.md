@@ -4,4 +4,4 @@ ETAVERSE 마을 카테고리의 독립 3D 생활 코미디 RPG. 완전히 가상
 
 Fictional non-combat ensemble comedy. Original characters, link-only cultural references, and an accessible world for everyone.
 
-**Status:** browser-tested Pages preview. [Play preview](https://yj-yu.github.io/army-rpg/) · [last verified workflow](https://github.com/yj-yu/army-rpg/actions/runs/47434014074). Public URL reachability and hub button not independently verified. Latest changes require their own CI; one barracks interior is browser-tested; PX interior is a new candidate; other interiors and multiplayer are not implemented. See AGENTS.md and HANDOFF.md.
+**Status:** browser-tested Pages preview. [Play preview](https://yj-yu.github.io/army-rpg/) · [last verified workflow](https://github.com/yj-yu/army-rpg/actions/runs/47443670772). Public URL reachability and hub button not independently verified. Latest changes require their own CI; barracks and PX interiors are browser-tested; dining hall is a new candidate; other interiors and multiplayer are not implemented. See AGENTS.md and HANDOFF.md.

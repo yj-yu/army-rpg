@@ -152,6 +152,60 @@ export const PX={
     }
   ]
 };
-export const ROOMS=[ROOM,PX];
+export const CANTEEN={
+  "id": "canteen",
+  "x": -60,
+  "z": 55,
+  "width": 22,
+  "depth": 14,
+  "height": 4.5,
+  "wallMargin": 0.85,
+  "doorHalf": 1.15,
+  "fixtures": [
+    {
+      "kind": "table",
+      "x": -5.3,
+      "z": -2.5,
+      "rx": 2.35,
+      "rz": 1.45
+    },
+    {
+      "kind": "table",
+      "x": -5.3,
+      "z": 2.5,
+      "rx": 2.35,
+      "rz": 1.45
+    },
+    {
+      "kind": "table",
+      "x": 5.3,
+      "z": -2.5,
+      "rx": 2.35,
+      "rz": 1.45
+    },
+    {
+      "kind": "table",
+      "x": 5.3,
+      "z": 2.5,
+      "rx": 2.35,
+      "rz": 1.45
+    },
+    {
+      "kind": "serving",
+      "x": -5.5,
+      "z": -5.6,
+      "rx": 3.7,
+      "rz": 0.72
+    },
+    {
+      "kind": "return",
+      "x": 5.7,
+      "z": -5.6,
+      "rx": 2.4,
+      "rz": 0.72
+    }
+  ]
+};
+export const ROOMS=[ROOM,PX,CANTEEN];
 export function roomAt(x,z){return ROOMS.find(r=>Math.abs(x-r.x)<r.width/2&&Math.abs(z-r.z)<r.depth/2)||null}
 export function roomBlocked(x,z){const r=roomAt(x,z);if(!r)return false;const a=x-r.x,b=z-r.z,hw=r.width/2,hd=r.depth/2;if(Math.abs(a)>hw-r.wallMargin||b< -hd+r.wallMargin||(b>hd-r.wallMargin&&Math.abs(a)>r.doorHalf))return true;return (r.fixtures||[...r.beds,...r.lockers]).some(f=>Math.abs(a-f.x)<f.rx&&Math.abs(b-f.z)<f.rz)}

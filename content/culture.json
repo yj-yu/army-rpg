@@ -45,6 +45,13 @@
       "definitionEn": "The Military Welfare Framework Act includes military shops among welfare facilities. The fictional snack shop is a place to relax and enjoy stories.",
       "source": "welfare-law",
       "note": "Law Article 2 checked 2026-12-05; fictional shop has no real store layout or eligibility procedures."
+    },
+    {
+      "ko": "식당 위생과 식판 정리",
+      "en": "Dining hygiene and tray return",
+      "definitionKo": "식사 전 손을 깨끗이 씻고 조리된 음식과 날음식을 구분하는 것은 일반적인 식품 위생 습관이다. 가상 식당에는 식사 후 정리를 위한 식판 반납대가 있다.",
+      "definitionEn": "Clean hands and separating raw from prepared food are general hygiene habits. The fictional dining hall has a tray-return counter.",
+      "source": "mfds-food-hygiene"
     }
   ],
   "npcs": [
@@ -96,8 +103,8 @@
         "night": "canteen"
       },
       "dialogue": {
-        "ko": "오늘의 특식은 메뉴판이 아직 고민 중입니다.",
-        "en": "Today's special is still being debated by the menu."
+        "ko": "오늘 메뉴는 밥, 국, 그리고 메뉴판이 아직 고민 중인 반찬입니다. 식판 반납까지 하면 완벽!",
+        "en": "Rice, soup, and a side dish the menu board is still debating. Tray return completes the masterpiece!"
       }
     },
     {
