@@ -1,0 +1,518 @@
+{
+  "version": 1,
+  "fictional": true,
+  "extra": [
+    {
+      "id": "residence-a",
+      "ko": "생활관 별관 A",
+      "en": "Residence annex A",
+      "x": -108,
+      "z": -95,
+      "width": 27,
+      "depth": 14,
+      "h": 7,
+      "k": "dorm",
+      "col": "#89917c"
+    },
+    {
+      "id": "residence-b",
+      "ko": "생활관 별관 B",
+      "en": "Residence annex B",
+      "x": -70,
+      "z": -125,
+      "width": 27,
+      "depth": 14,
+      "h": 7,
+      "k": "dorm",
+      "col": "#b0b2a0"
+    },
+    {
+      "id": "residence-c",
+      "ko": "생활관 별관 C",
+      "en": "Residence annex C",
+      "x": -108,
+      "z": -125,
+      "width": 27,
+      "depth": 14,
+      "h": 7,
+      "k": "dorm",
+      "col": "#969b88"
+    },
+    {
+      "id": "laundry",
+      "ko": "세탁실",
+      "en": "Laundry",
+      "x": -32,
+      "z": -95,
+      "width": 14,
+      "depth": 11,
+      "h": 3.8,
+      "k": "other",
+      "col": "#aeb2a3"
+    },
+    {
+      "id": "lounge",
+      "ko": "휴게실",
+      "en": "Common room",
+      "x": -32,
+      "z": -125,
+      "width": 16,
+      "depth": 13,
+      "h": 4.2,
+      "k": "other",
+      "col": "#b6b7a5"
+    },
+    {
+      "id": "gym",
+      "ko": "실내 헬스장",
+      "en": "Fitness center",
+      "x": 72,
+      "z": 100,
+      "width": 29,
+      "depth": 19,
+      "h": 7.2,
+      "k": "other",
+      "col": "#899480"
+    },
+    {
+      "id": "sports-hall",
+      "ko": "실내 체육관",
+      "en": "Sports hall",
+      "x": 113,
+      "z": 92,
+      "width": 30,
+      "depth": 22,
+      "h": 9,
+      "k": "other",
+      "col": "#b0b5a4"
+    },
+    {
+      "id": "washhouse",
+      "ko": "샤워·세면실",
+      "en": "Washhouse",
+      "x": -99,
+      "z": -61,
+      "width": 17,
+      "depth": 12,
+      "h": 4,
+      "k": "other",
+      "col": "#b9b9ae"
+    },
+    {
+      "id": "snack-hall",
+      "ko": "간식 쉼터",
+      "en": "Snack lounge",
+      "x": 77,
+      "z": -65,
+      "width": 15,
+      "depth": 12,
+      "h": 4,
+      "k": "food",
+      "col": "#aca78e"
+    },
+    {
+      "id": "culture-annex",
+      "ko": "취미 활동실",
+      "en": "Hobby room",
+      "x": 92,
+      "z": 50,
+      "width": 18,
+      "depth": 13,
+      "h": 4.8,
+      "k": "other",
+      "col": "#a9ae9b"
+    },
+    {
+      "id": "workshop-annex",
+      "ko": "공예실",
+      "en": "Craft workshop",
+      "x": -140,
+      "z": 64,
+      "width": 20,
+      "depth": 14,
+      "h": 4.5,
+      "k": "other",
+      "col": "#849075"
+    },
+    {
+      "id": "storage",
+      "ko": "생활용품 창고",
+      "en": "Community storage",
+      "x": -170,
+      "z": 35,
+      "width": 16,
+      "depth": 12,
+      "h": 4.2,
+      "k": "other",
+      "col": "#738067"
+    },
+    {
+      "id": "garden-shed",
+      "ko": "텃밭 창고",
+      "en": "Garden shed",
+      "x": -161,
+      "z": -122,
+      "width": 8,
+      "depth": 6,
+      "h": 3,
+      "k": "other",
+      "col": "#87906f"
+    },
+    {
+      "id": "village-cafe",
+      "ko": "솔바람 카페",
+      "en": "Pine Breeze Cafe",
+      "x": 550,
+      "z": -250,
+      "width": 15,
+      "depth": 12,
+      "h": 5.5,
+      "k": "food",
+      "col": "#c7b79a"
+    },
+    {
+      "id": "village-market",
+      "ko": "별빛 편의점",
+      "en": "Starlight market",
+      "x": 575,
+      "z": -248,
+      "width": 17,
+      "depth": 11,
+      "h": 4.2,
+      "k": "other",
+      "col": "#c5c3ab"
+    },
+    {
+      "id": "village-diner",
+      "ko": "은빛 식당",
+      "en": "Silver River diner",
+      "x": 603,
+      "z": -251,
+      "width": 17,
+      "depth": 12,
+      "h": 5,
+      "k": "food",
+      "col": "#cdb899"
+    },
+    {
+      "id": "village-house-a",
+      "ko": "마을 집 A",
+      "en": "Village house A",
+      "x": 540,
+      "z": -308,
+      "width": 15,
+      "depth": 12,
+      "h": 5.6,
+      "k": "other",
+      "col": "#d2c7b0"
+    },
+    {
+      "id": "village-house-b",
+      "ko": "마을 집 B",
+      "en": "Village house B",
+      "x": 565,
+      "z": -308,
+      "width": 15,
+      "depth": 12,
+      "h": 5.8,
+      "k": "other",
+      "col": "#bcb6a1"
+    },
+    {
+      "id": "village-house-c",
+      "ko": "마을 집 C",
+      "en": "Village house C",
+      "x": 596,
+      "z": -308,
+      "width": 15,
+      "depth": 12,
+      "h": 5.2,
+      "k": "other",
+      "col": "#d2c4a9"
+    },
+    {
+      "id": "village-hall",
+      "ko": "작은 마을회관",
+      "en": "Village hall",
+      "x": 627,
+      "z": -300,
+      "width": 20,
+      "depth": 14,
+      "h": 5.6,
+      "k": "other",
+      "col": "#bfc5b4"
+    }
+  ],
+  "areas": [
+    {
+      "t": "track",
+      "p": [
+        [
+          -36,
+          97
+        ],
+        [
+          36,
+          97
+        ],
+        [
+          36,
+          153
+        ],
+        [
+          -36,
+          153
+        ]
+      ]
+    },
+    {
+      "t": "pitch",
+      "p": [
+        [
+          -25,
+          107
+        ],
+        [
+          25,
+          107
+        ],
+        [
+          25,
+          143
+        ],
+        [
+          -25,
+          143
+        ]
+      ]
+    },
+    {
+      "t": "pitch",
+      "p": [
+        [
+          108,
+          124
+        ],
+        [
+          142,
+          124
+        ],
+        [
+          142,
+          146
+        ],
+        [
+          108,
+          146
+        ]
+      ]
+    },
+    {
+      "t": "park",
+      "p": [
+        [
+          573,
+          -286.5
+        ],
+        [
+          607,
+          -286.5
+        ],
+        [
+          607,
+          -273.5
+        ],
+        [
+          573,
+          -273.5
+        ]
+      ]
+    },
+    {
+      "t": "parking",
+      "p": [
+        [
+          -133,
+          0.5
+        ],
+        [
+          -103,
+          0.5
+        ],
+        [
+          -103,
+          15.5
+        ],
+        [
+          -133,
+          15.5
+        ]
+      ]
+    }
+  ],
+  "paths": [
+    {
+      "t": "footway",
+      "p": [
+        [
+          -125,
+          -80
+        ],
+        [
+          -18,
+          -80
+        ],
+        [
+          0,
+          -80
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          -125,
+          -110
+        ],
+        [
+          -18,
+          -110
+        ],
+        [
+          0,
+          -110
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          45,
+          -48
+        ],
+        [
+          90,
+          -48
+        ],
+        [
+          100,
+          -36
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          40,
+          75
+        ],
+        [
+          125,
+          75
+        ],
+        [
+          125,
+          121
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          0,
+          90
+        ],
+        [
+          0,
+          96
+        ],
+        [
+          40,
+          96
+        ],
+        [
+          45,
+          75
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          -180,
+          49
+        ],
+        [
+          -155,
+          49
+        ],
+        [
+          -125,
+          49
+        ]
+      ]
+    },
+    {
+      "t": "residential",
+      "p": [
+        [
+          525,
+          -280
+        ],
+        [
+          580,
+          -280
+        ],
+        [
+          646,
+          -280
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          530,
+          -268
+        ],
+        [
+          640,
+          -268
+        ]
+      ]
+    },
+    {
+      "t": "footway",
+      "p": [
+        [
+          530,
+          -292
+        ],
+        [
+          640,
+          -292
+        ]
+      ]
+    }
+  ],
+  "reference": {
+    "url": "https://m.ohmynews.com/NWS_Web/Mobile/img_pg.aspx?CNTN_CD=IE001562040&issucd=IS01005310",
+    "note": "2013 Blue Tower set image: general locker rows, raised timber platform, folded bedding and shoe storage only; no photo, real layout or actor likeness copied."
+  },
+  "artDirection": {
+    "nextInterior": [
+      "raised timber sitting platform",
+      "pale sage steel lockers",
+      "folded olive blankets",
+      "shoe storage",
+      "fitness equipment"
+    ],
+    "assets": "Reuse CC0 furniture and Kenney industrial modules; do not use source photograph as texture."
+  }
+}

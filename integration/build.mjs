@@ -2,25 +2,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import {terrainHeight} from "../map/terrain.mjs";
-function makeMap(w,content,height){
+import {shoreline,riverBank,inside} from "../map/shoreline.mjs";
+function makeMap(w,content,height,layout){
  const names=new Map(content.zones.map(z=>[z.id,z]));
  const rect=(x,z,a,d)=>[[x-a/2,z-d/2],[x+a/2,z-d/2],[x+a/2,z+d/2],[x-a/2,z+d/2]];
  const bounds=[-w.extent[0]/2,-w.extent[1]/2,w.extent[0]/2,w.extent[1]/2],n=161,v=[];
  const lake=w.water.lake,river=w.water.river;
- const ellipse=Array.from({length:64},(_,i)=>{const a=i*Math.PI/32;return [lake.center[0]+Math.cos(a)*lake.radii[0],lake.center[1]+Math.sin(a)*lake.radii[1]]});
+ const ellipse=shoreline(lake),banks=riverBank(river);
  const distance=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)};
- const riverDist=(x,z)=>Math.min(...river.points.slice(1).map((q,i)=>distance(x,z,river.points[i],q)));
- for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=bounds[0]+i*(bounds[2]-bounds[0])/(n-1),z=bounds[1]+j*(bounds[3]-bounds[1])/(n-1);const e=Math.hypot((x-lake.center[0])/lake.radii[0],(z-lake.center[1])/lake.radii[1]);const t=Math.max(0,Math.min(1,Math.min((e-1)*8,(riverDist(x,z)-river.width/2)/25)));v.push(Math.round((9+(height(x,z)-9)*t)*100)/100)}
+ const edge=(x,z,p)=>inside(x,z,p)?0:Math.min(...p.map((q,i)=>distance(x,z,q,p[(i+1)%p.length])));
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=bounds[0]+i*(bounds[2]-bounds[0])/(n-1),z=bounds[1]+j*(bounds[3]-bounds[1])/(n-1);const t=Math.max(0,Math.min(1,Math.min(edge(x,z,ellipse)/24,edge(x,z,banks.polygon)/25)));v.push(Math.round((9+(height(x,z)-9)*t)*100)/100)}
  const types={barracks:"dorm",px:"other",canteen:"food",office:"admin",garage:"other",library:"library",booth:"other"},colors={barracks:"#81896f",px:"#a4a58b",canteen:"#c2c2ad",office:"#87917b",garage:"#67734e",library:"#a2a992",booth:"#687650"};
  const buildings=w.zones.filter(z=>types[z.id]).map(z=>({id:z.id,n:names.get(z.id).ko,en:names.get(z.id).en,c:[z.x,z.z],p:rect(z.x,z.z,z.width,z.depth),h:z.id==="barracks"?6:z.id==="booth"?3:4.5,k:types[z.id],col:colors[z.id],rcol:"#47533f",in:1}));
- const roads=[{t:"residential",p:[[-220,0],[0,0],[210,0],[360,-90],[580,-280]]},{t:"service",p:[[0,-155],[0,0],[0,96]]},{t:"footway",p:[[0,-80],[-70,-80]]},{t:"footway",p:[[0,-48],[50,-48]]},{t:"footway",p:[[0,40],[-60,40]]},{t:"footway",p:[[0,65],[65,65]]},{t:"path",p:[[210,0],[310,40],[440,75]]},{t:"path",p:[[0,125],[0,300],[0,535]]},{t:"path",p:[[-220,0],[-420,-260],[-760,-680]]},{t:"waterway",p:river.points}];
- const areas=[{t:"water",p:ellipse},{t:"water",p:river.points.map(q=>[q[0],q[1]-river.width/2]).concat(river.points.slice().reverse().map(q=>[q[0],q[1]+river.width/2]))},{t:"forest",p:rect(-480,-430,660,520)},{t:"forest",p:rect(750,-650,550,430)},{t:"park",p:rect(380,30,210,80)},{t:"pitch",p:rect(125,135,26,17)},{t:"pitch",p:rect(0,125,50,40)},{t:"garden",p:rect(-140,-120,12,10)}];
+ buildings.push(...layout.extra.map(z=>({id:z.id,n:z.ko,en:z.en,c:[z.x,z.z],p:rect(z.x,z.z,z.width,z.depth),h:z.h,k:z.k,col:z.col,rcol:"#47533f",in:1})));
+ const roads=[{t:"residential",p:[[-220,0],[0,0],[210,0],[360,-90],[580,-280]]},{t:"service",p:[[0,-155],[0,0],[0,96]]},{t:"footway",p:[[0,-80],[-70,-80]]},{t:"footway",p:[[0,-48],[50,-48]]},{t:"footway",p:[[0,40],[-60,40]]},{t:"footway",p:[[0,65],[65,65]]},{t:"path",p:[[210,0],[310,40],[440,75]]},{t:"path",p:[[0,125],[0,300],[0,535]]},{t:"path",p:[[-220,0],[-420,-260],[-760,-680]]},{t:"waterway",p:banks.points},...layout.paths];
+ const areas=[{t:"water",p:ellipse},{t:"water",p:banks.polygon},{t:"forest",p:rect(-480,-430,660,520)},{t:"forest",p:rect(750,-650,550,430)},{t:"park",p:rect(380,30,210,80)},...layout.areas,{t:"garden",p:rect(-140,-120,12,10)}];
  return {worldType:"fictional",fictional:true,bounds,hm:{n,v},b:buildings,r:roads,a:areas,poi:[],campus:[]};
 }
 const [template,output]=process.argv.slice(2);if(!template||!output||fs.existsSync(output))throw Error("Usage: node integration/build.mjs PINNED_TEMPLATE NEW_OUTPUT");
 const read=p=>JSON.parse(fs.readFileSync(new URL("../"+p,import.meta.url),"utf8"));
-const w=read("map/world.json"),content=read("content.json"),map=makeMap(w,content,terrainHeight);
-if(!w.fictional||map.hm.v.length!==161**2||!map.hm.v.every(Number.isFinite)||map.b.length!==7)throw Error("Invalid fictional world");
+const w=read("map/world.json"),content=read("content.json"),layout=read("map/leisure-expansion.json"),map=makeMap(w,content,terrainHeight,layout);
+if(!w.fictional||map.hm.v.length!==161**2||!map.hm.v.every(Number.isFinite)||map.b.length!==7+layout.extra.length)throw Error("Invalid fictional world");
 fs.mkdirSync(output,{recursive:true});
 const copy=(from,to)=>fs.copyFileSync(path.join(template,from),path.join(output,to));
 const write=(f,s)=>fs.writeFileSync(path.join(output,f),s);
@@ -39,7 +41,7 @@ patch("player.js",[['function makeStudent(jacket = "#1a5fb4")','function makeStu
 patch("city-runtime.js",[['실제 지도 및 고도 / 건물 높이 대부분 추정','가상의 병영 / 창작 지형과 건물'],['Real map and terrain / mostly estimated building heights','Fictional camp / original scenery'],['p.coordinates?L','p.local?L'],['b.disabled=!p.coordinates','b.disabled=!p.local'],['b.hs==="default"','K.D.fictional||b.hs==="default"'],['txt("b-shops",L("상가","Shops"));','txt("b-shops",L("상가","Shops"));$("b-shops").hidden=true;']]);
 fs.appendFileSync(path.join(output,"city.css"),'\n#loading,#places-close{background:#3f5035}#hint{background:#26382aee}header{border:1px solid #9aa68b}#stick{background:#394b3580}#menu button,#menu a{color:#293b28}#stick i{pointer-events:none}\n');
 write("school.js","window.SCHOOL="+JSON.stringify({id:"army",short:["군대","Army"],full:["제404 생활대대","404th Life Battalion"],campus:["가상 병영","Fictional camp"],start:w.spawn,yaw:0,colors:{main:"#5e6b43"},worldType:"fictional"})+";\n");
-json("campus.json",map);json("places.json",{places:w.zones.map(z=>({id:z.id,name:{ko:content.zones.find(a=>a.id===z.id).ko,en:content.zones.find(a=>a.id===z.id).en},local:[z.x,z.z]}))});
+json("campus.json",map);json("places.json",{places:w.zones.map(z=>({id:z.id,name:{ko:content.zones.find(a=>a.id===z.id).ko,en:content.zones.find(a=>a.id===z.id).en},local:[z.x,z.z]})).concat(layout.extra.map(z=>({id:z.id,name:{ko:z.ko,en:z.en},local:[z.x,z.z]})))});
 for(const p of ["models","content","gameplay","scenery"])fs.cpSync(new URL("../"+p,import.meta.url),path.join(output,p),{recursive:true});
 for(const f of ["content.json","stories.json"])fs.copyFileSync(new URL("../"+f,import.meta.url),path.join(output,f));
 fs.copyFileSync(new URL("./army-props.js",import.meta.url),path.join(output,"army-props.js"));

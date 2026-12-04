@@ -9,3 +9,6 @@ Run 47376543840 failed before assembly: three culture glossary source IDs missin
 
 ## Army life candidate
 Stage run 47379028381 passed build, PC/mobile movement and asset smoke tests. Added shared KRPG character/clock/action-card integration for seven human NPCs and the CC0 camp cat, period-based relocation, near-NPC dialogue and source-linked culture journal. Relocation is not continuous pathfinding; cat remains at lake. Extended desktop/mobile QA; new browser run pending. Interiors, quests, vehicles and multiplayer remain unconnected.
+
+## Fictional village density and natural shoreline candidate
+Expanded seven shells to 27 via 20 original leisure/residential/shop structures, added indoor gym and sports hall, laundry and social rooms, village shops/houses and footpaths. Deterministic 112-point lake shoreline, variable-width 49-point river centerline, terrain smoothing uses the same water polygons. Checked footprint separation and shoreline point counts in JS. Blue Tower set photo inspected for general locker/raised-platform visual motifs, recorded as reference only; no copyrighted texture or actual site layout imported. No new renderer; existing shared engine used. Browser build and public deployment of this revision pending. Building shells not interiors, and fitness equipment not yet rendered.
