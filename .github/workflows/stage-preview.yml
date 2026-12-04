@@ -1,4 +1,4 @@
-name: Stage Army RPG preview
+name: Build and deploy Army RPG
 on:
   push:
     branches: [main]
@@ -18,7 +18,7 @@ permissions:
   contents: read
 concurrency:
   group: army-preview
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   preview:
     runs-on: ubuntu-24.04
@@ -55,3 +55,26 @@ jobs:
         with:
           name: army-browser-tested-preview
           path: _site
+      - name: Configure Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/configure-pages@v5
+      - name: Package tested Pages preview
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy browser-tested preview
+        id: deployment
+        uses: actions/deploy-pages@v4
