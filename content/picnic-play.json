@@ -1,0 +1,68 @@
+{
+  "arc": "paperwork-picnic",
+  "dialogue": {
+    "request": {
+      "ko": "소풍 안내문을 만들다 보니 제목이 여섯 줄이야. 오늘은 서류 대신 소풍 준비를 해 보자!",
+      "en": "The picnic notice has a six-line title. Let's prepare the picnic instead of more paperwork!"
+    },
+    "sort": {
+      "ko": "노란 햇살 카드는 날씨함, 초록 잎사귀 카드는 자연함, 파란 물방울 카드는 물통함에 넣어 줘. 실제 서류가 아닌 소풍 놀이야.",
+      "en": "Put sunshine in Weather, the leaf in Nature and the droplet in Water. These are picnic game cards, not real paperwork."
+    },
+    "parcel": {
+      "ko": "담요와 간식 상자를 준비했어. 소풍 꾸러미를 받아 가!",
+      "en": "The blankets and snacks are ready. Collect the picnic bundle!"
+    },
+    "picnic": {
+      "ko": "고양이가 먼저 와 있어! 호숫가의 풍경을 사진으로 남기자.",
+      "en": "The cat arrived first! Capture the lakeside scenery."
+    }
+  },
+  "categories": [
+    {
+      "id": "weather",
+      "ko": "날씨함",
+      "en": "Weather"
+    },
+    {
+      "id": "nature",
+      "ko": "자연함",
+      "en": "Nature"
+    },
+    {
+      "id": "water",
+      "ko": "물통함",
+      "en": "Water"
+    }
+  ],
+  "items": [
+    {
+      "id": "sun",
+      "category": "weather",
+      "ko": "노란 햇살 카드",
+      "en": "Yellow sunshine card"
+    },
+    {
+      "id": "leaf",
+      "category": "nature",
+      "ko": "초록 잎사귀 카드",
+      "en": "Green leaf card"
+    },
+    {
+      "id": "drop",
+      "category": "water",
+      "ko": "파란 물방울 카드",
+      "en": "Blue droplet card"
+    }
+  ],
+  "collect": {
+    "stage": "parcel",
+    "ko": "소풍 꾸러미 받기",
+    "en": "Collect picnic bundle"
+  },
+  "photo": {
+    "stage": "picnic",
+    "ko": "호숫가 사진 찍기",
+    "en": "Take lakeside photo"
+  }
+}

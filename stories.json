@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "worldId": "army",
-  "status": "two-runtime-arcs-and-two-story-seeds",
+  "status": "three-runtime-arcs-and-one-story-seed",
   "base": "content.json",
   "design": "Fictional non-combat ensemble comedy; all dialogue and plots original. No real procedure or geography.",
   "arcs": [
