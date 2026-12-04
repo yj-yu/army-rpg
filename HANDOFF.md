@@ -6,3 +6,6 @@ Pinned WORLD template 0aebf794102e2a358e3320d9f48f64188c7e3ca5. New staging asse
 
 ## CI repair
 Run 47376543840 failed before assembly: three culture glossary source IDs missing from content.json. Added official law references, verified glossary/NPC/zone references; title patch now targets distinct title and loading header anchors. New Actions result pending. No test removed and no Pages claim.
+
+## Army life candidate
+Stage run 47379028381 passed build, PC/mobile movement and asset smoke tests. Added shared KRPG character/clock/action-card integration for seven human NPCs and the CC0 camp cat, period-based relocation, near-NPC dialogue and source-linked culture journal. Relocation is not continuous pathfinding; cat remains at lake. Extended desktop/mobile QA; new browser run pending. Interiors, quests, vehicles and multiplayer remain unconnected.
