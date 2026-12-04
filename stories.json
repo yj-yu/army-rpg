@@ -1,0 +1,340 @@
+{
+  "schemaVersion": 1,
+  "worldId": "army",
+  "status": "original-story-data-not-runtime",
+  "base": "content.json",
+  "design": "Fictional non-combat ensemble comedy; all dialogue and plots original. No real procedure or geography.",
+  "arcs": [
+    {
+      "id": "first-day",
+      "ko": "신병 첫날: 양말의 행방",
+      "en": "First day: the missing sock",
+      "requires": [],
+      "stages": [
+        {
+          "id": "welcome",
+          "npc": "rookie",
+          "zone": "barracks",
+          "ko": "최초심과 인사하고 생활관 물품 정리하기",
+          "en": "Meet Rookie Choi and sort shared supplies",
+          "action": "talk"
+        },
+        {
+          "id": "sock-search",
+          "npc": "senior",
+          "zone": "barracks",
+          "ko": "김말년에게 양말의 행방을 묻기. 그는 양말도 전역했다고 주장한다.",
+          "en": "Ask Senior Kim about the sock; he claims it has already retired.",
+          "action": "talk"
+        },
+        {
+          "id": "laundry",
+          "npc": "caretaker",
+          "zone": "garden",
+          "ko": "빨랫바구니에 섞인 물건 세 종류를 분류하기",
+          "en": "Sort three kinds of items in a laundry basket",
+          "action": "sort"
+        },
+        {
+          "id": "choice",
+          "npc": "rookie",
+          "zone": "barracks",
+          "ko": "찾은 양말을 돌려주거나 분실물함에 맡기기",
+          "en": "Return the sock or leave it in lost and found",
+          "action": "choice",
+          "choices": [
+            {
+              "id": "return",
+              "ko": "직접 돌려준다",
+              "en": "Return it",
+              "reward": {
+                "friendship": 3
+              }
+            },
+            {
+              "id": "lost-found",
+              "ko": "분실물함에 맡긴다",
+              "en": "Use lost and found",
+              "reward": {
+                "community": 3
+              }
+            }
+          ]
+        }
+      ],
+      "reward": {
+        "xp": 30,
+        "badge": "sock-detective"
+      }
+    },
+    {
+      "id": "px-festival",
+      "ko": "PX 요리왕: 냉동의 전설",
+      "en": "PX cook-off",
+      "requires": [
+        "first-day"
+      ],
+      "stages": [
+        {
+          "id": "menu",
+          "npc": "shop",
+          "zone": "px",
+          "ko": "세 가지 가상 식재료 카드 중 두 가지를 선택한다.",
+          "en": "Choose two of three fictional food ingredient cards.",
+          "action": "choice",
+          "choices": [
+            {
+              "id": "sweet",
+              "ko": "달콤 조합",
+              "en": "Sweet combination",
+              "reward": {
+                "creativity": 2
+              }
+            },
+            {
+              "id": "savory",
+              "ko": "고소 조합",
+              "en": "Savory combination",
+              "reward": {
+                "creativity": 2
+              }
+            }
+          ]
+        },
+        {
+          "id": "chef",
+          "npc": "cook",
+          "zone": "canteen",
+          "ko": "오셰프의 주문에 맞춰 가상 재료 카드를 순서대로 놓기",
+          "en": "Arrange fictional ingredient cards in the chef's requested order",
+          "action": "sort"
+        },
+        {
+          "id": "festival",
+          "npc": "coach",
+          "zone": "field",
+          "ko": "연병장 축제에서 요리 이름을 발표하기",
+          "en": "Present a recipe name at the field festival",
+          "action": "talk"
+        },
+        {
+          "id": "recipe",
+          "npc": "shop",
+          "zone": "px",
+          "ko": "요리 도감에 새 메뉴 등록하기",
+          "en": "Register the new recipe in the food journal",
+          "action": "collect"
+        }
+      ],
+      "reward": {
+        "xp": 50,
+        "badge": "frozen-chef"
+      }
+    },
+    {
+      "id": "paperwork-picnic",
+      "ko": "서류왕과 소풍의 역습",
+      "en": "The paperwork picnic",
+      "requires": [
+        "first-day"
+      ],
+      "stages": [
+        {
+          "id": "request",
+          "npc": "clerk",
+          "zone": "office",
+          "ko": "문서왕이 소풍 참가자 수보다 서류가 많다고 하소연한다.",
+          "en": "Clerk Moon complains that there are more forms than picnic guests.",
+          "action": "talk"
+        },
+        {
+          "id": "sort",
+          "npc": "clerk",
+          "zone": "office",
+          "ko": "실제 행정과 무관한 색깔 도장 카드 세 장 맞추기",
+          "en": "Match three fictional colored stamp cards",
+          "action": "sort"
+        },
+        {
+          "id": "parcel",
+          "npc": "caretaker",
+          "zone": "booth",
+          "ko": "소풍용 담요와 간식 상자를 찾아 안내 부스에 모으기",
+          "en": "Gather picnic blankets and snack boxes at the visitor booth",
+          "action": "collect"
+        },
+        {
+          "id": "picnic",
+          "npc": "cat",
+          "zone": "lake",
+          "ko": "호숫가에서 단체 사진 찍기. 고양이는 맨 앞자리를 차지한다.",
+          "en": "Take a group photo by the lake; the cat takes center stage.",
+          "action": "photo"
+        }
+      ],
+      "reward": {
+        "xp": 50,
+        "badge": "paperwork-wizard"
+      }
+    },
+    {
+      "id": "farewell",
+      "ko": "전역 전야: 별빛 소동",
+      "en": "Farewell under the stars",
+      "requires": [
+        "px-festival",
+        "paperwork-picnic"
+      ],
+      "stages": [
+        {
+          "id": "radio",
+          "npc": "rookie",
+          "zone": "library",
+          "ko": "동기들의 가장 웃겼던 기억을 라디오에 남기기",
+          "en": "Record friends' funniest memories for the radio",
+          "action": "talk"
+        },
+        {
+          "id": "river",
+          "npc": "senior",
+          "zone": "river",
+          "ko": "은빛 강에서 기념사진 찍기",
+          "en": "Take a commemorative photo by Silver River",
+          "action": "photo"
+        },
+        {
+          "id": "peak",
+          "npc": "senior",
+          "zone": "peak",
+          "ko": "구름봉에서 노을과 별을 감상하기",
+          "en": "Enjoy sunset and stars at Cloud Peak",
+          "action": "visit"
+        },
+        {
+          "id": "ending",
+          "npc": "rookie",
+          "zone": "barracks",
+          "ko": "편지 또는 사진첩을 선물하고 예비역 모드로 넘어가기",
+          "en": "Gift a letter or photo album before unlocking veteran mode",
+          "action": "choice",
+          "choices": [
+            {
+              "id": "letter",
+              "ko": "편지",
+              "en": "Letter",
+              "reward": {
+                "friendship": 5
+              }
+            },
+            {
+              "id": "album",
+              "ko": "사진첩",
+              "en": "Photo album",
+              "reward": {
+                "community": 5
+              }
+            }
+          ]
+        }
+      ],
+      "reward": {
+        "xp": 100,
+        "badge": "veteran",
+        "unlock": "veteran-mode"
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "snowman",
+      "ko": "눈사람이 점호에 왔다",
+      "en": "A snowman joins roll call",
+      "zone": "field",
+      "when": {
+        "weather": "snow",
+        "period": "morning"
+      },
+      "goalKo": "눈사람에 목도리를 둘러주고 사진 찍기",
+      "goalEn": "Give the snowman a scarf and take a photo",
+      "action": "photo"
+    },
+    {
+      "id": "cat-shop",
+      "ko": "고양이가 PX 사장님",
+      "en": "The cat runs the shop",
+      "zone": "px",
+      "when": {
+        "weather": "any",
+        "period": "afternoon"
+      },
+      "goalKo": "고양이와 가상 상품 카드 맞추기",
+      "goalEn": "Match fictional shop cards with the cat",
+      "action": "sort"
+    },
+    {
+      "id": "rain-radio",
+      "ko": "빗소리 공개방송",
+      "en": "Rainy radio live",
+      "zone": "library",
+      "when": {
+        "weather": "rain",
+        "period": "evening"
+      },
+      "goalKo": "빗소리와 어울리는 이야기를 선택하기",
+      "goalEn": "Choose a story for the rain",
+      "action": "talk"
+    },
+    {
+      "id": "duck-parade",
+      "ko": "오리들의 퍼레이드",
+      "en": "Duck parade",
+      "zone": "lake",
+      "when": {
+        "weather": "clear",
+        "period": "morning"
+      },
+      "goalKo": "거리를 두고 오리 가족 관찰하기",
+      "goalEn": "Watch ducks from a respectful distance",
+      "action": "photo"
+    },
+    {
+      "id": "stargazing",
+      "ko": "유성우 관측회",
+      "en": "Meteor watch",
+      "zone": "peak",
+      "when": {
+        "weather": "clear",
+        "period": "night"
+      },
+      "goalKo": "전망대에서 별자리 찾기",
+      "goalEn": "Find constellations at the viewpoint",
+      "action": "visit"
+    },
+    {
+      "id": "garden-fest",
+      "ko": "상추가 너무 잘 자랐다",
+      "en": "Too much lettuce",
+      "zone": "garden",
+      "when": {
+        "weather": "any",
+        "period": "afternoon"
+      },
+      "goalKo": "텃밭 수확물 카드 나누기",
+      "goalEn": "Share garden harvest cards",
+      "action": "sort"
+    }
+  ],
+  "actions": [
+    "talk",
+    "sort",
+    "choice",
+    "collect",
+    "photo",
+    "visit"
+  ],
+  "stateContract": {
+    "saveKey": "army.story.v1",
+    "completion": "Advance only the active stage after its action succeeds; grant reward once per arc; validate choice ID; never infer completion from proximity alone.",
+    "retry": "No time pressure or irreversible failure. Events optional; no penalty for skipping."
+  }
+}

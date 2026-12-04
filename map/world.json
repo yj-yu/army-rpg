@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 1,
+  "worldId": "army",
+  "fictional": true,
+  "units": "local meters",
+  "extent": [
+    2400,
+    2100
+  ],
+  "spawn": [
+    0,
+    0
+  ],
+  "water": {
+    "lake": {
+      "center": [
+        440,
+        250
+      ],
+      "radii": [
+        210,
+        150
+      ]
+    },
+    "river": {
+      "points": [
+        [
+          -1200,
+          650
+        ],
+        [
+          -600,
+          520
+        ],
+        [
+          0,
+          580
+        ],
+        [
+          650,
+          610
+        ],
+        [
+          1200,
+          450
+        ]
+      ],
+      "width": 36
+    }
+  },
+  "zones": [
+    {
+      "id": "barracks",
+      "x": -70,
+      "z": -95,
+      "width": 24,
+      "depth": 15
+    },
+    {
+      "id": "px",
+      "x": 50,
+      "z": -65,
+      "width": 14,
+      "depth": 10
+    },
+    {
+      "id": "canteen",
+      "x": -60,
+      "z": 55,
+      "width": 22,
+      "depth": 14
+    },
+    {
+      "id": "field",
+      "x": 0,
+      "z": 125,
+      "width": 50,
+      "depth": 40
+    },
+    {
+      "id": "office",
+      "x": 100,
+      "z": -25,
+      "width": 16,
+      "depth": 12
+    },
+    {
+      "id": "garage",
+      "x": -140,
+      "z": 35,
+      "width": 20,
+      "depth": 14
+    },
+    {
+      "id": "sports",
+      "x": 125,
+      "z": 135,
+      "width": 26,
+      "depth": 17
+    },
+    {
+      "id": "library",
+      "x": 65,
+      "z": 50,
+      "width": 18,
+      "depth": 13
+    },
+    {
+      "id": "lake",
+      "x": 440,
+      "z": 75,
+      "width": 0,
+      "depth": 0
+    },
+    {
+      "id": "river",
+      "x": 0,
+      "z": 535,
+      "width": 0,
+      "depth": 0
+    },
+    {
+      "id": "forest",
+      "x": -420,
+      "z": -260,
+      "width": 0,
+      "depth": 0
+    },
+    {
+      "id": "peak",
+      "x": -760,
+      "z": -680,
+      "width": 0,
+      "depth": 0
+    },
+    {
+      "id": "village",
+      "x": 580,
+      "z": -280,
+      "width": 0,
+      "depth": 0
+    },
+    {
+      "id": "booth",
+      "x": 210,
+      "z": -150,
+      "width": 6,
+      "depth": 5
+    },
+    {
+      "id": "garden",
+      "x": -140,
+      "z": -120,
+      "width": 12,
+      "depth": 10
+    }
+  ],
+  "note": "Invented recreational layout, not military site documentation. Building dimensions are artistic assumptions."
+}

@@ -1,0 +1,2 @@
+# Army RPG contributor instructions
+Fictional non-combat life comedy; no real military locations, security details or operational procedures. Original scenes, link-only media references. No humiliation, discrimination or hazing rewards. Korean/English. Preserve content IDs, namespace saves, validate before main, never force push. Review existing WORLD/Gwanak modules and licenses before copying. Do not edit university or city projects. Record exact tests and blockers in HANDOFF.md. No deployment until desktop/mobile browser tests pass.

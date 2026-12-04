@@ -1,0 +1,450 @@
+{
+  "schemaVersion": 1,
+  "id": "army",
+  "status": "design-seed-not-runtime",
+  "hubCategory": "neighborhood",
+  "name": {
+    "ko": "군대 RPG",
+    "en": "Army RPG"
+  },
+  "setting": {
+    "ko": "제404 가상생활대대",
+    "en": "Fictional 404th Life Battalion",
+    "geography": "fictional local meters; no real military facility",
+    "sizeMeters": [
+      2400,
+      2100
+    ],
+    "combat": false
+  },
+  "sources": [
+    {
+      "id": "soldier-rpg",
+      "title": "군인RPG",
+      "url": "https://series.naver.com/comic/detail.series?productNo=2575942",
+      "kind": "official-work",
+      "theme": "absurd adventure and progression"
+    },
+    {
+      "id": "soldier-wiki",
+      "title": "군인RPG wiki",
+      "url": "https://namu.wiki/w/군인RPG",
+      "kind": "secondary-reference",
+      "status": "Direct access failed 2026-12-05; secondary mirror consulted; official Naver listing confirms title and author."
+    },
+    {
+      "id": "blue",
+      "title": "푸른거탑",
+      "url": "https://www.tving.com/contents/P000093185",
+      "kind": "official-work",
+      "theme": "ensemble barracks comedy"
+    },
+    {
+      "id": "returns",
+      "title": "푸른거탑 리턴즈",
+      "url": "https://tv.apple.com/kr/show/%E1%84%91%E1%85%AE%E1%84%85%E1%85%B3%E1%86%AB%E1%84%80%E1%85%A5%E1%84%90%E1%85%A1%E1%86%B8-%E1%84%85%E1%85%B5%E1%84%90%E1%85%A5%E1%86%AB%E1%84%8C%E1%85%B3/umc.cmc.1g55uvaw5ujcru21obk4cxe6k",
+      "kind": "official-episode-list",
+      "theme": "winter, dialects, PX, feedback, leave"
+    },
+    {
+      "id": "cook-webtoon",
+      "title": "취사병 전설이 되다",
+      "url": "https://m.comic.naver.com/webtoon/list?titleId=727188",
+      "kind": "official-work",
+      "theme": "Cooking skill progression",
+      "checked": "2026-12-05",
+      "usage": "link-only"
+    },
+    {
+      "id": "recruit-show",
+      "title": "신병",
+      "url": "https://ktena.co.kr/bbs/board.php?bo_table=variety&page=9&wr_id=31",
+      "kind": "official-work",
+      "theme": "Ensemble personalities",
+      "checked": "2026-12-05",
+      "usage": "link-only"
+    },
+    {
+      "id": "returns-tv",
+      "title": "푸른거탑 리턴즈",
+      "url": "https://tvn.cjenm.com/ko/bluetower/about/",
+      "kind": "official-work",
+      "theme": "Daily-life comedy",
+      "checked": "2026-12-05",
+      "usage": "link-only"
+    },
+    {
+      "id": "living-law",
+      "title": "군인복무기본법 제2조",
+      "url": "https://law.go.kr/lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1032367991",
+      "kind": "official-reference",
+      "theme": "Definition of barracks life",
+      "checked": "2026-12-05",
+      "usage": "link-only"
+    },
+    {
+      "id": "welfare-law",
+      "title": "군인복지기본법 제2조",
+      "url": "https://www.law.go.kr/LSW/lsInfoP.do?ancYnChk=&chrClsCd=010202&efYd=20250107&lsiSeq=268081&urlMode=lsInfoP",
+      "kind": "official-reference",
+      "theme": "General welfare facilities",
+      "checked": "2026-12-05",
+      "usage": "link-only"
+    },
+    {
+      "id": "living-indicator",
+      "title": "병영생활관 용어",
+      "url": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=2472",
+      "kind": "official-reference",
+      "theme": "General residential use",
+      "checked": "2026-12-05",
+      "usage": "link-only"
+    }
+  ],
+  "zones": [
+    {
+      "id": "barracks",
+      "ko": "생활관",
+      "en": "Barracks"
+    },
+    {
+      "id": "px",
+      "ko": "PX",
+      "en": "Shop"
+    },
+    {
+      "id": "canteen",
+      "ko": "식당",
+      "en": "Canteen"
+    },
+    {
+      "id": "field",
+      "ko": "연병장",
+      "en": "Parade field"
+    },
+    {
+      "id": "office",
+      "ko": "행정반",
+      "en": "Office"
+    },
+    {
+      "id": "garage",
+      "ko": "정비 체험장",
+      "en": "Maintenance game"
+    },
+    {
+      "id": "sports",
+      "ko": "풋살장",
+      "en": "Sports"
+    },
+    {
+      "id": "library",
+      "ko": "군대 문화 도서관",
+      "en": "Culture library"
+    },
+    {
+      "id": "lake",
+      "ko": "별빛 호수",
+      "en": "Starlight lake"
+    },
+    {
+      "id": "river",
+      "ko": "은빛 강",
+      "en": "Silver river"
+    },
+    {
+      "id": "forest",
+      "ko": "솔바람 숲",
+      "en": "Pine forest"
+    },
+    {
+      "id": "peak",
+      "ko": "구름봉 전망대",
+      "en": "Cloud peak"
+    },
+    {
+      "id": "village",
+      "ko": "외출 마을",
+      "en": "Village"
+    },
+    {
+      "id": "booth",
+      "ko": "가상 안내 초소",
+      "en": "Visitor booth"
+    },
+    {
+      "id": "garden",
+      "ko": "텃밭",
+      "en": "Garden"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "cat",
+      "ko": "짬타이거",
+      "en": "Camp cat",
+      "zone": "lake"
+    },
+    {
+      "id": "cook",
+      "ko": "오셰프",
+      "en": "Chef Oh",
+      "zone": "canteen"
+    },
+    {
+      "id": "senior",
+      "ko": "김말년",
+      "en": "Senior Kim",
+      "zone": "barracks"
+    },
+    {
+      "id": "clerk",
+      "ko": "문서왕",
+      "en": "Clerk Moon",
+      "zone": "office"
+    },
+    {
+      "id": "shop",
+      "ko": "이냉동",
+      "en": "Frozen Lee",
+      "zone": "px"
+    },
+    {
+      "id": "coach",
+      "ko": "한열정",
+      "en": "Coach Han",
+      "zone": "sports"
+    },
+    {
+      "id": "rookie",
+      "ko": "최초심",
+      "en": "Rookie Choi",
+      "zone": "barracks"
+    },
+    {
+      "id": "caretaker",
+      "ko": "정작업",
+      "en": "Caretaker Jeong",
+      "zone": "garden"
+    }
+  ],
+  "quests": [
+    {
+      "id": "snow",
+      "ko": "제설했는데 또 눈",
+      "en": "Snow again",
+      "zone": "forest",
+      "inspiration": "returns",
+      "goalKo": "눈사람을 만들고 친구와 산책길 정리",
+      "goalEn": "Build a snowman and clear a walking path together"
+    },
+    {
+      "id": "dialect",
+      "ko": "사투리 통역왕",
+      "en": "Dialect detective",
+      "zone": "barracks",
+      "inspiration": "returns",
+      "goalKo": "지역 표현을 맞히고 서로의 뜻을 확인",
+      "goalEn": "Match regional phrases and meanings"
+    },
+    {
+      "id": "px",
+      "ko": "냉동 조합 연구소",
+      "en": "Frozen food lab",
+      "zone": "px",
+      "inspiration": "returns",
+      "goalKo": "재료 조합을 발견하고 요리 도감 완성",
+      "goalEn": "Discover food combinations"
+    },
+    {
+      "id": "feedback",
+      "ko": "소원함의 기적",
+      "en": "Wish box miracle",
+      "zone": "office",
+      "inspiration": "returns",
+      "goalKo": "익명 건의로 생활 편의 개선",
+      "goalEn": "Improve amenities via anonymous feedback"
+    },
+    {
+      "id": "leave",
+      "ko": "휴가증 대소동",
+      "en": "Leave slip puzzle",
+      "zone": "office",
+      "inspiration": "returns",
+      "goalKo": "흩어진 가상 서류를 찾아 소풍 준비",
+      "goalEn": "Find fictional forms for a picnic"
+    },
+    {
+      "id": "cat",
+      "ko": "고양이의 출근부",
+      "en": "Cat attendance",
+      "zone": "lake",
+      "inspiration": "original",
+      "goalKo": "고양이의 산책을 관찰하고 사진 기록",
+      "goalEn": "Observe the cat and collect photos"
+    },
+    {
+      "id": "burger",
+      "ko": "군대리아 연구회",
+      "en": "Burger club",
+      "zone": "canteen",
+      "inspiration": "original",
+      "goalKo": "빵과 반찬 조합으로 점심 메뉴 제작",
+      "goalEn": "Create a lunch recipe"
+    },
+    {
+      "id": "sock",
+      "ko": "사라진 양말 한 짝",
+      "en": "Lost sock",
+      "zone": "barracks",
+      "inspiration": "original",
+      "goalKo": "단서를 따라 세탁물 정리",
+      "goalEn": "Follow clues and sort laundry"
+    },
+    {
+      "id": "cup",
+      "ko": "연병장 월드컵",
+      "en": "Field cup",
+      "zone": "sports",
+      "inspiration": "original",
+      "goalKo": "친선 풋살 토너먼트",
+      "goalEn": "Play a friendly futsal tournament"
+    },
+    {
+      "id": "forms",
+      "ko": "결재의 탑",
+      "en": "Paperwork tower",
+      "zone": "office",
+      "inspiration": "soldier-rpg",
+      "goalKo": "허구의 서류 퍼즐을 풀어 전역 기념 배지 획득",
+      "goalEn": "Solve a fictional paperwork puzzle"
+    },
+    {
+      "id": "rain",
+      "ko": "비 오는 날의 라디오",
+      "en": "Rainy radio",
+      "zone": "library",
+      "inspiration": "original",
+      "goalKo": "동기들의 일상 이야기를 모아 방송 편성",
+      "goalEn": "Collect stories for a radio show"
+    },
+    {
+      "id": "stars",
+      "ko": "전역 전날 별보기",
+      "en": "Last night stars",
+      "zone": "peak",
+      "inspiration": "original",
+      "goalKo": "친구들과 전망대에 올라 기념사진 촬영",
+      "goalEn": "Take a farewell photo with friends"
+    },
+    {
+      "id": "garden",
+      "ko": "잡초의 역습",
+      "en": "Weed comeback",
+      "zone": "garden",
+      "inspiration": "original",
+      "goalKo": "텃밭 정리 후 꽃과 채소 심기",
+      "goalEn": "Tidy the garden and plant flowers"
+    },
+    {
+      "id": "booth",
+      "ko": "길 잃은 배달 상자",
+      "en": "Lost parcel",
+      "zone": "booth",
+      "inspiration": "original",
+      "goalKo": "방문 안내 부스에서 일반 물품 분류",
+      "goalEn": "Sort ordinary parcels at the visitor booth"
+    },
+    {
+      "id": "lake",
+      "ko": "오리 가족 관찰일지",
+      "en": "Duck diary",
+      "zone": "lake",
+      "inspiration": "original",
+      "goalKo": "호숫가 생태 도감 완성",
+      "goalEn": "Complete a lakeside nature journal"
+    },
+    {
+      "id": "river",
+      "ko": "은빛 강 사진 대회",
+      "en": "River photo contest",
+      "zone": "river",
+      "inspiration": "original",
+      "goalKo": "계절별 경관 촬영",
+      "goalEn": "Photograph seasonal scenery"
+    }
+  ],
+  "glossary": [
+    {
+      "ko": "짬",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "짬타이거",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "PX",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "군대리아",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "동기",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "말년",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "전역",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "휴가",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "제설",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "관물대",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "생활관",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "소원수리",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "취사병",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "행정반",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "연병장",
+      "status": "definition-and-source-review-pending"
+    },
+    {
+      "ko": "점호",
+      "status": "definition-and-source-review-pending"
+    }
+  ],
+  "rules": [
+    "fictional scenery only; no real military layouts, operational or security details",
+    "original characters and quests; external works linked only",
+    "no combat, hazing, humiliation or discrimination rewards",
+    "bilingual content; verify sources and assets; test mobile and desktop before deployment",
+    "separate from city runtime and existing university games"
+  ]
+}

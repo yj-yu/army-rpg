@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "worldId": "army",
+  "glossary": [
+    {
+      "ko": "생활관",
+      "en": "Barracks living space",
+      "definitionKo": "군인이 생활하는 공간. 게임에서는 대화와 휴식의 중심이다.",
+      "definitionEn": "A place for service members to live; in this game, a social and rest area.",
+      "source": "living-indicator"
+    },
+    {
+      "ko": "PX",
+      "en": "Military shop",
+      "definitionKo": "군 매점을 가리키는 통상적인 표현. 게임에서는 가상의 간식 상점이다.",
+      "definitionEn": "A common term for a military shop; a fictional snack shop in the game.",
+      "source": "welfare-law",
+      "note": "The statute supports the facility category, not the colloquial acronym."
+    },
+    {
+      "ko": "병영생활",
+      "en": "Barracks life",
+      "definitionKo": "병영을 중심으로 이루어지는 활동 전반을 가리킨다.",
+      "definitionEn": "Activities centered on life in the barracks.",
+      "source": "living-law"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "rookie",
+      "activities": {
+        "morning": "barracks",
+        "afternoon": "library",
+        "evening": "barracks",
+        "night": "barracks"
+      },
+      "dialogue": {
+        "ko": "오늘은 설명서를 끝까지 읽어 볼게요. 어제도 그렇게 말했지만요.",
+        "en": "Today I'll read the entire manual. I said that yesterday too."
+      }
+    },
+    {
+      "id": "senior",
+      "activities": {
+        "morning": "barracks",
+        "afternoon": "lake",
+        "evening": "barracks",
+        "night": "barracks"
+      },
+      "dialogue": {
+        "ko": "내 전역 달력은 벌써 다음 달까지 전역했어.",
+        "en": "My discharge calendar has already retired through next month."
+      }
+    },
+    {
+      "id": "shop",
+      "activities": {
+        "morning": "px",
+        "afternoon": "canteen",
+        "evening": "px",
+        "night": "px"
+      },
+      "dialogue": {
+        "ko": "간식 이름을 정하는 데만 회의가 세 번이야.",
+        "en": "Naming the snack alone took three meetings."
+      }
+    },
+    {
+      "id": "cook",
+      "activities": {
+        "morning": "canteen",
+        "afternoon": "garden",
+        "evening": "canteen",
+        "night": "canteen"
+      },
+      "dialogue": {
+        "ko": "오늘의 특식은 메뉴판이 아직 고민 중입니다.",
+        "en": "Today's special is still being debated by the menu."
+      }
+    },
+    {
+      "id": "clerk",
+      "activities": {
+        "morning": "office",
+        "afternoon": "library",
+        "evening": "office",
+        "night": "office"
+      },
+      "dialogue": {
+        "ko": "서류가 한 장 남았는데, 그게 서류 목록이야.",
+        "en": "One form remains. It's the list of forms."
+      }
+    },
+    {
+      "id": "coach",
+      "activities": {
+        "morning": "sports",
+        "afternoon": "field",
+        "evening": "sports",
+        "night": "sports"
+      },
+      "dialogue": {
+        "ko": "준비운동이 너무 즐거워서 본경기를 잊었어.",
+        "en": "The warmup was so fun I forgot the match."
+      }
+    },
+    {
+      "id": "caretaker",
+      "activities": {
+        "morning": "garden",
+        "afternoon": "forest",
+        "evening": "garden",
+        "night": "garden"
+      },
+      "dialogue": {
+        "ko": "상추가 나보다 출근을 일찍 하더라고.",
+        "en": "The lettuce got to work before I did."
+      }
+    },
+    {
+      "id": "cat",
+      "activities": {
+        "morning": "lake",
+        "afternoon": "px",
+        "evening": "lake",
+        "night": "lake"
+      },
+      "dialogue": {
+        "ko": "야옹. (간식 담당자의 의견입니다.)",
+        "en": "Meow. (Opinion of the snack supervisor.)"
+      }
+    }
+  ],
+  "note": "Fictional leisure routines, not real military schedules. Original dialogue. Unreviewed slang in base content remains pending."
+}
