@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "worldId": "army",
-  "status": "three-runtime-arcs-and-one-story-seed",
+  "status": "four-runtime-arcs",
   "base": "content.json",
   "design": "Fictional non-combat ensemble comedy; all dialogue and plots original. No real procedure or geography.",
   "arcs": [
@@ -190,32 +190,32 @@
           "id": "radio",
           "npc": "rookie",
           "zone": "library",
-          "ko": "동기들의 가장 웃겼던 기억을 라디오에 남기기",
-          "en": "Record friends' funniest memories for the radio",
+          "ko": "최초심과 만나 라디오에 웃긴 추억을 남기기",
+          "en": "Meet Rookie Choi and share a funny memory for the radio",
           "action": "talk"
         },
         {
           "id": "river",
           "npc": "senior",
           "zone": "river",
-          "ko": "은빛 강에서 기념사진 찍기",
-          "en": "Take a commemorative photo by Silver River",
+          "ko": "은빛 강의 마른 강변 전망 지점에서 기념사진 찍기",
+          "en": "Take a commemorative photo at the dry-bank viewpoint",
           "action": "photo"
         },
         {
           "id": "peak",
           "npc": "senior",
           "zone": "peak",
-          "ko": "구름봉에서 노을과 별을 감상하기",
-          "en": "Enjoy sunset and stars at Cloud Peak",
+          "ko": "구름봉 전망 지점까지 걸어가 방문 기록 남기기",
+          "en": "Walk to Cloud Peak and record the visit",
           "action": "visit"
         },
         {
           "id": "ending",
           "npc": "rookie",
           "zone": "barracks",
-          "ko": "편지 또는 사진첩을 선물하고 예비역 모드로 넘어가기",
-          "en": "Gift a letter or photo album before unlocking veteran mode",
+          "ko": "편지 또는 사진첩을 선물하고 자유 산책 기념 배지 받기",
+          "en": "Gift a letter or album and earn the free-roam commemorative badge",
           "action": "choice",
           "choices": [
             {

@@ -1,0 +1,41 @@
+{
+  "arc": "farewell",
+  "dialogue": {
+    "radio": {
+      "ko": "오늘의 마지막 방송은 누가 가장 멋지게 빨래를 접었는지에 관한 뉴스야. 너의 추억도 한 줄 남겨 줘!",
+      "en": "Tonight's radio bulletin is about the world's finest folded laundry. Leave one memory of your own!"
+    },
+    "river": {
+      "ko": "은빛 강의 풍경을 사진첩에 남겨 보자. 물가에 너무 가까이 가지 않아도 충분히 아름다워.",
+      "en": "Keep a view of Silver River in the album. The scenery is lovely from the dry bank."
+    },
+    "peak": {
+      "ko": "구름봉에 도착했어. 숨을 고르고 우리가 함께 걸어온 마을을 내려다보자.",
+      "en": "You've reached Cloud Peak. Take a moment to look back at the village we explored together."
+    },
+    "ending": {
+      "ko": "이제 편지와 사진첩 중 하나를 선물해 줘. 여기는 언제든 다시 산책하러 올 수 있는 마을이야.",
+      "en": "Choose a letter or album as a gift. You can always return to this village for another walk."
+    }
+  },
+  "photo": {
+    "stage": "river",
+    "ko": "강 풍경 사진 찍기",
+    "en": "Capture the river scenery"
+  },
+  "visit": {
+    "stage": "peak",
+    "ko": "구름봉 방문 기록하기",
+    "en": "Record the Cloud Peak visit"
+  },
+  "locations": {
+    "river": {
+      "zone": "river",
+      "radius": 12
+    },
+    "peak": {
+      "zone": "peak",
+      "radius": 15
+    }
+  }
+}

@@ -80,6 +80,13 @@
       "url": "https://tvn.cjenm.com/ko/bluetower/episodes/",
       "kind": "official-episode-list",
       "theme": "Everyday ensemble comedy, interpersonal misunderstandings and helpful choices; not plot, dialogue or operational reference."
+    },
+    {
+      "id": "returns-about",
+      "title": "푸른거탑 리턴즈 — tvN 공식 프로그램 소개",
+      "url": "https://tvn.cjenm.com/ko/bluetower/about/",
+      "kind": "official-work",
+      "theme": "Shared memories and ensemble everyday comedy. Original farewell story, no copied dialogue, characters, plot or images."
     }
   ],
   "zones": [

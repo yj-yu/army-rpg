@@ -48,5 +48,5 @@ fs.copyFileSync(new URL("./army-props.js",import.meta.url),path.join(output,"arm
 fs.copyFileSync(new URL("./army-life.js",import.meta.url),path.join(output,"army-life.js"));
 fs.copyFileSync(new URL("./army-quest.js",import.meta.url),path.join(output,"army-quest.js"));
 patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyLife?.interact())return;']]);
-json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:false,firstDayStory:true,pxFestivalStory:true,picnicStory:true}});
+json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:false,firstDayStory:true,pxFestivalStory:true,picnicStory:true,farewellStory:true}});
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");
