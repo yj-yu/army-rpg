@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "units": "meters",
+  "axis": "Y up",
+  "method": "original custom mesh modeling, GLB 2.0",
+  "assets": [
+    {
+      "id": "olive_container",
+      "path": "models/original/olive_container.glb",
+      "blob": "6b08141dde3a4706162c0577401414b0445f30a3",
+      "bytes": 190624,
+      "triangles": 2602,
+      "bounds": {
+        "min": [
+          -3.055000066757202,
+          0,
+          -1.2450000047683716
+        ],
+        "max": [
+          3.0950000286102295,
+          2.700000047683716,
+          1.2450000047683716
+        ]
+      },
+      "materials": 5,
+      "source": "original authored procedural mesh; no third-party geometry or texture",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "olive_locker",
+      "path": "models/original/olive_locker.glb",
+      "blob": "9bf49c063a509113eceb9249ed4cbda7e4d9fd17",
+      "bytes": 120796,
+      "triangles": 1632,
+      "bounds": {
+        "min": [
+          -0.5995000004768372,
+          0,
+          -0.2824999988079071
+        ],
+        "max": [
+          0.5995000004768372,
+          2.1050000190734863,
+          0.3779999911785126
+        ]
+      },
+      "materials": 5,
+      "source": "original authored procedural mesh; no third-party geometry or texture",
+      "license": "Project original; distribution terms not separately declared"
+    }
+  ]
+}
