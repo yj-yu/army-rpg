@@ -35,7 +35,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-props.js"></script><script src="army-life.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
 patch("city-main.js",[['실제 지형을 불러오는 중','가상 병영을 불러오는 중'],['Loading real terrain','Loading fictional camp'],['data.worldType!=="neighborhood"&&data.worldType!=="city"','data.worldType!=="fictional"||data.fictional!==true']]);
 patch("player.js",[['function makeStudent(jacket = "#1a5fb4")','function makeStudent(jacket = "#5e6b43")'],['const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };','const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };\n    P.cityJump=()=>{if(!P.jumping)jumpVelocity=5.2;};']]);
 patch("city-runtime.js",[['실제 지도 및 고도 / 건물 높이 대부분 추정','가상의 병영 / 창작 지형과 건물'],['Real map and terrain / mostly estimated building heights','Fictional camp / original scenery'],['p.coordinates?L','p.local?L'],['b.disabled=!p.coordinates','b.disabled=!p.local'],['b.hs==="default"','K.D.fictional||b.hs==="default"'],['txt("b-shops",L("상가","Shops"));','txt("b-shops",L("상가","Shops"));$("b-shops").hidden=true;']]);
@@ -46,6 +46,7 @@ for(const p of ["models","content","gameplay","scenery"])fs.cpSync(new URL("../"
 for(const f of ["content.json","stories.json"])fs.copyFileSync(new URL("../"+f,import.meta.url),path.join(output,f));
 fs.copyFileSync(new URL("./army-props.js",import.meta.url),path.join(output,"army-props.js"));
 fs.copyFileSync(new URL("./army-life.js",import.meta.url),path.join(output,"army-life.js"));
+fs.copyFileSync(new URL("./army-quest.js",import.meta.url),path.join(output,"army-quest.js"));
 patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyLife?.interact())return;']]);
-json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:false}});
+json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:false,firstDayStory:true}});
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");

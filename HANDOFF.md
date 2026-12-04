@@ -15,3 +15,6 @@ Expanded seven shells to 27 via 20 original leisure/residential/shop structures,
 
 ## Original mesh models
 Created original GLB container and double-door locker, with modeled folded metal, bevelled profiles, hinges, rods, labels and vent slots. Source generator and triangle/bounds manifest retained. Blender unavailable in current environment; GLB binary built directly, header/length/finite bounds/triangle checks passed. Container placement and collision candidate added using existing loader and renderer. Locker ready as standalone asset, not yet placed in a working interior. Browser verification pending.
+
+## First-day story gameplay candidate
+Prior map expansion run 47382141832 passed. Wired existing story engine to a bilingual proximity-gated story journal: two conversations, a three-object sorting minigame with incorrect-answer retry, and a final explicit choice. Uses real NPC positions, persists via army.story.v1, awards XP only on the completed arc. Other arcs remain data-only. Added desktop/mobile browser assertions for all four stages and saved XP. Data cross-references checked before commit; browser run pending. No engine rewrite or changes to other repositories.

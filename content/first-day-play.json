@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "arc": "first-day",
+  "dialogue": {
+    "welcome": {
+      "ko": "최초심: 내 양말이 한 짝 없어졌어요. 분실물 수사는 처음인데… 도와주실래요?",
+      "en": "Rookie Choi: One of my socks vanished. My first lost-property case… will you help?"
+    },
+    "sock-search": {
+      "ko": "김말년: 그 양말도 벌써 전역했나 봐. 텃밭 담당자에게 물어봐.",
+      "en": "Senior Kim: Perhaps the sock has already retired. Ask the garden caretaker."
+    },
+    "laundry": {
+      "ko": "텃밭 담당자: 빨랫바구니에 엉뚱한 물건이 섞였네. 세 가지 물건을 알맞은 곳에 넣어 줘.",
+      "en": "Caretaker: Some odd items are in the laundry basket. Sort these three objects."
+    },
+    "choice": {
+      "ko": "최초심: 찾았다! 양말도 휴가를 다녀왔군요.",
+      "en": "Rookie Choi: Found it! Apparently my sock went on vacation."
+    }
+  },
+  "categories": [
+    {
+      "id": "laundry",
+      "ko": "세탁함",
+      "en": "Laundry"
+    },
+    {
+      "id": "recycling",
+      "ko": "재활용함",
+      "en": "Recycling"
+    },
+    {
+      "id": "lost-found",
+      "ko": "분실물함",
+      "en": "Lost and found"
+    }
+  ],
+  "items": [
+    {
+      "id": "sock",
+      "ko": "짝 잃은 양말",
+      "en": "Odd sock",
+      "category": "laundry"
+    },
+    {
+      "id": "bottle",
+      "ko": "빈 페트병",
+      "en": "Empty plastic bottle",
+      "category": "recycling"
+    },
+    {
+      "id": "keyring",
+      "ko": "주인 모를 열쇠고리",
+      "en": "Unclaimed key ring",
+      "category": "lost-found"
+    }
+  ]
+}
