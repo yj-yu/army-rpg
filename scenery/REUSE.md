@@ -1,0 +1,3 @@
+# Reuse first / 재활용 우선
+
+Pinned WORLD template: https://github.com/yj-yu/world-rpg-template/tree/0aebf794102e2a358e3320d9f48f64188c7e3ca5. Import only necessary compatible world/player, UI, camera, joystick, sky, weather, minimap and nature modules; no new renderer. Preserve notices and review redistribution terms before release; never use fake real-map provenance. The six CC0 binary assets are exact copies with attribution in models/asset-import.json. Interior plan is not a working scene. Use existing interior hooks and add only missing original olive lockers, containers and building shells. Verify entry/exit, collisions, rendering and touch controls before deployment.

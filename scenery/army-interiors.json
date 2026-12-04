@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "status": "placement plan only",
+  "palette": {
+    "olive": "#5e6b43",
+    "concrete": "#a3a49b",
+    "roof": "#4b5544",
+    "container": "#65724b"
+  },
+  "rooms": [
+    {
+      "id": "barracks",
+      "assets": [
+        "bed_bunk",
+        "desk",
+        "chair_wood"
+      ],
+      "newAssets": [
+        "olive_locker"
+      ]
+    },
+    {
+      "id": "px",
+      "assets": [
+        "bookcase",
+        "desk"
+      ],
+      "newAssets": [
+        "freezer"
+      ]
+    },
+    {
+      "id": "canteen",
+      "assets": [
+        "chair_wood"
+      ],
+      "newAssets": [
+        "serving_counter",
+        "dining_table"
+      ]
+    },
+    {
+      "id": "office",
+      "assets": [
+        "desk",
+        "chair_wood",
+        "bookcase"
+      ]
+    },
+    {
+      "id": "library",
+      "assets": [
+        "bookcase",
+        "chair_wood",
+        "desk"
+      ]
+    }
+  ],
+  "outdoor": [
+    {
+      "id": "lake",
+      "assets": [
+        "cat",
+        "bench_park"
+      ]
+    }
+  ],
+  "newAssets": [
+    "olive_container",
+    "fictional_building_shells"
+  ]
+}

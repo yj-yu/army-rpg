@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "templateRevision": "0aebf794102e2a358e3320d9f48f64188c7e3ca5",
+  "verification": "Original Git blob SHA, GLB magic and byte length checked; source inventory SHA-256 retained; no rendering claim",
+  "assets": [
+    {
+      "path": "models/cc0/lib/bed_bunk.glb",
+      "bytes": 28776,
+      "sha256": "b03accf7ae3e28ae7ee8c0ee02b7711cd4e2b51c106673c1cbdd078e1e4dab97",
+      "license": "CC0-1.0",
+      "source_repo": "https://github.com/yj-yu/gwanak-rpg",
+      "source_revision": "c05f8fa18b6cc40a4de97478af67764eea96685e",
+      "id": "bed_bunk",
+      "author": "Kenney (kenney.nl)",
+      "source_url": "https://opengameart.org/content/furniture-kit",
+      "category": "furniture",
+      "triangles": 580,
+      "size_m": [
+        1.176,
+        1.75,
+        2.254
+      ],
+      "git_blob_sha": "2cee289574bfa1a01865342cd8e5274c69195e6d"
+    },
+    {
+      "path": "models/cc0/lib/bench_park.glb",
+      "bytes": 4184,
+      "sha256": "d680f0fb739d1c67745f2dd9544c1fd03860aacc6e20b97e14fe647ddd273397",
+      "license": "CC0-1.0",
+      "source_repo": "https://github.com/yj-yu/gwanak-rpg",
+      "source_revision": "c05f8fa18b6cc40a4de97478af67764eea96685e",
+      "id": "bench_park",
+      "author": "Kay Lousberg (KayKit)",
+      "source_url": "https://github.com/KayKit-Game-Assets/KayKit-City-Builder-Bits-1.0",
+      "category": "outdoor",
+      "triangles": 44,
+      "size_m": [
+        1.8,
+        0.45,
+        0.675
+      ],
+      "git_blob_sha": "cd48b51135213f57526a8f662a210dab23045d7f"
+    },
+    {
+      "path": "models/cc0/lib/bookcase.glb",
+      "bytes": 14232,
+      "sha256": "d76c19747342923b2680046bc510173a6e926f271e327831b1aa85d8fd127983",
+      "license": "CC0-1.0",
+      "source_repo": "https://github.com/yj-yu/gwanak-rpg",
+      "source_revision": "c05f8fa18b6cc40a4de97478af67764eea96685e",
+      "id": "bookcase",
+      "author": "Kenney (kenney.nl)",
+      "source_url": "https://opengameart.org/content/furniture-kit",
+      "category": "furniture",
+      "triangles": 320,
+      "size_m": [
+        0.818,
+        1.8,
+        0.511
+      ],
+      "git_blob_sha": "91c54fed9b08d3f64233fa6be1a431a8db4ebd36"
+    },
+    {
+      "path": "models/cc0/lib/cat.glb",
+      "bytes": 50896,
+      "sha256": "a915a42a2df2d858efa7137f746ea69a5a0d06bc4f8e5ac697b9e4001f8e9cc7",
+      "license": "CC0-1.0",
+      "source_repo": "https://github.com/yj-yu/gwanak-rpg",
+      "source_revision": "c05f8fa18b6cc40a4de97478af67764eea96685e",
+      "id": "cat",
+      "author": "Quaternius",
+      "source_url": "https://opengameart.org/content/animated-animales-low-poly",
+      "category": "animal",
+      "triangles": 807,
+      "size_m": [
+        0.156,
+        0.49,
+        0.62
+      ],
+      "git_blob_sha": "f62a78f780f2ccb3c289f2d038278ba9ef9b4b15"
+    },
+    {
+      "path": "models/cc0/lib/chair_wood.glb",
+      "bytes": 19600,
+      "sha256": "199b0e8cd8f8d40245b5ec5abafc0400bd77a9f82bf3bbb13b41bdc7094b09b6",
+      "license": "CC0-1.0",
+      "source_repo": "https://github.com/yj-yu/gwanak-rpg",
+      "source_revision": "c05f8fa18b6cc40a4de97478af67764eea96685e",
+      "id": "chair_wood",
+      "author": "Kay Lousberg (KayKit)",
+      "source_url": "https://github.com/KayKit-Game-Assets/KayKit-Furniture-Bits-1.0",
+      "category": "furniture",
+      "triangles": 308,
+      "size_m": [
+        0.536,
+        0.9,
+        0.604
+      ],
+      "git_blob_sha": "1a03920abcba147a2969a1956cec7c38d405bd02"
+    },
+    {
+      "path": "models/cc0/lib/desk.glb",
+      "bytes": 10788,
+      "sha256": "748bdea13c0501b4de853afbb73efa496ef3368af0391c74f564e8d697cd3f75",
+      "license": "CC0-1.0",
+      "source_repo": "https://github.com/yj-yu/gwanak-rpg",
+      "source_revision": "c05f8fa18b6cc40a4de97478af67764eea96685e",
+      "id": "desk",
+      "author": "Kenney (kenney.nl)",
+      "source_url": "https://opengameart.org/content/furniture-kit",
+      "category": "furniture",
+      "triangles": 198,
+      "size_m": [
+        1.433,
+        0.75,
+        0.765
+      ],
+      "git_blob_sha": "dac8cbec8a2b2231f04d95f89aa522fc304be413"
+    }
+  ]
+}
