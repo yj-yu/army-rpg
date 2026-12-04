@@ -94,6 +94,13 @@
       "url": "https://www.law.go.kr/ordinInfoP.do?ordinSeq=1929641",
       "kind": "official-law",
       "theme": "Public recreational exercise equipment and accessible maintenance; game geometry is artistic, not a compliant construction specification."
+    },
+    {
+      "id": "dema-residence-history",
+      "title": "국방일보: 침대형으로 바뀌는 병영생활관 (2024-10-24)",
+      "url": "https://kookbang.dema.mil.kr/newsWeb/20241025/1/ATCE_CTGR_0020040007/view.do",
+      "kind": "official-article",
+      "theme": "General historical shift from shared sleeping platforms to individual beds; no real facility geometry, layout or images copied."
     }
   ],
   "zones": [
