@@ -1,0 +1,10 @@
+import fs from "node:fs";
+import path from "node:path";
+import {fileURLToPath} from "node:url";
+import {patchFlora,patchHTML} from "./core.mjs";
+const p=process.argv[2];if(!p)throw Error("Usage: node tools/renderer-lab/stage.mjs PATH_TO_EXISTING_LOCAL_BUILD");const root=path.resolve(p);const here=path.dirname(fileURLToPath(import.meta.url));
+const source=fs.readFileSync(path.join(root,"army-flora.js"),"utf8"),html=fs.readFileSync(path.join(root,"index.html"),"utf8");const flora=patchFlora(source),page=patchHTML(html);new Function(flora);
+const outputs=[["army-flora-lab.js",flora],["army-forest-lab.js",fs.readFileSync(path.join(here,"forest-runtime.js"),"utf8")],["index-renderer-lab.html",page]];
+for(const [name] of outputs)if(fs.existsSync(path.join(root,name)))throw Error("Experimental output exists; use a fresh local build: "+name);
+for(const [name,body] of outputs)fs.writeFileSync(path.join(root,name),body,{flag:"wx"});
+console.log("Local experiment staged: index-renderer-lab.html (normal index unchanged). Do not publish this staging directory.");
