@@ -8,7 +8,7 @@ const hash=(x,z)=>{const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.fl
 K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high",SH=K.renderer.shadowMap.enabled;
  if(!K.trees||!K.trees.list)return;
  /* ---------- 아틀라스: 왼쪽 위 = 활엽수 가지(계절마다 다시 그림), 오른쪽 위 = 솔잎 뭉치, 아래 = 마른 풀 ---------- */
- const AW=LOW?512:1024,AH=AW,atlas=document.createElement("canvas");atlas.width=AW;atlas.height=AH;const A=atlas.getContext("2d");
+ const AW=1024,AH=AW,atlas=document.createElement("canvas");atlas.width=AW;atlas.height=AH;const A=atlas.getContext("2d");
  const cell=AW/2; // 칸: [0,0]=가지 [1,0]=솔잎 [0,1]=풀 [1,1]=풀2
  let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  function drawBranches(month){

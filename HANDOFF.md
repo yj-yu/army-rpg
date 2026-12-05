@@ -119,3 +119,4 @@ User asked to bring the template's new character model to Army with era-appropri
 - build.mjs: 호수와 강 바닥을 얕게 팜(물가 0.5m, 가운데 최대 3.2m), 가상 세계에서는 nature 물 높이를 물가 최저 - 0.35m로.
 - 로컬 검사: 엔진 고정본 0aebf79로 빌드, `node integration/smoke.cjs` 데스크톱, 휴대폰 모두 통과. high 화면 그리기 호출 약 190(전 150).
 - 다음: 생활관 안 극사실(모포 각, 관물대 정리, 형광등), 비와 눈 때 웅덩이, 제설 놀이, 점호 상호작용, 휴대폰 성능 확인.
+- 2~4차(같은 날): army-barracks-life.js(생활관 군화, 슬리퍼, 전투모, 시계, 거울, 소화기, TV, 수칙판), army-real.js 막사 외벽 캔버스 다시 그림, 덤불은 셰이더로 겨울 회양목 빛, army-snow.js(첫날 3월 2일 아침 눈, 겨울 다른 날 35% 새벽 눈, 땅과 지붕 눈 덮임, 길 위를 걸으면 넉가래로 치우는 마스크, 발자국, 진행률 92%면 "제설 완료, 그런데 또 눈" 방송, 저장 army.snow.v1). 눈은 ?weather=off(smoke)에서 꺼진다. 휴대폰 low 그리기 호출 62.
