@@ -5,9 +5,23 @@ const cache=new Map(),uvCache=new WeakMap();
 function uvGeometry(g){if(uvCache.has(g))return uvCache.get(g);const T=K.T,o=g.clone(),p=o.attributes.position,uv=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);uv[2*i]=Math.atan2(x,z)/(2*Math.PI)+.5;uv[2*i+1]=y*2.6+.5}o.setAttribute("uv",new T.BufferAttribute(uv,2));uvCache.set(g,o);return o}
 function wardrobe(id){if(cache.has(id))return cache.get(id);const T=K.T,p=profiles[id]||profiles.player,n=K.tier==="low"?64:128,t=new T.DataTexture(fabricPixels(p,n),n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.colorSpace=T.SRGBColorSpace;t.needsUpdate=true;
 const cloth=new T.MeshStandardMaterial({map:t,color:"#ffffff",vertexColors:true,roughness:.93}),solid=new T.MeshStandardMaterial({color:p.shade,roughness:.86}),trim=new T.MeshStandardMaterial({color:p.accent,roughness:.85}),boot=new T.MeshStandardMaterial({color:"#333a31",roughness:.76});const w={p,cloth,solid,trim,boot};cache.set(id,w);return w}
+// Keep the WORLD gait and collision root; rotate each leg at its actual hip.
+let pelvisGeometry;
+function connectHips(root,w){
+ const T=K.T,u=root.userData;
+ for(const [i,leg] of [u.legL,u.legR].entries()){
+  const hip=u.hips[i];
+  if(hip.parent!==leg||Math.abs(leg.position.y+hip.position.y-.75)>1e-6)throw Error("Army pinned hip adapter mismatch");
+  leg.position.y+=hip.position.y;hip.position.y=0;
+ }
+ u.hipRestY=0;
+ if(!pelvisGeometry){pelvisGeometry=new T.SphereGeometry(1,24,16);const n=pelvisGeometry.attributes.position.count;pelvisGeometry.setAttribute("color",new T.BufferAttribute(new Float32Array(n*3).fill(1),3));}
+ const pelvis=new T.Mesh(pelvisGeometry,w.cloth);pelvis.name="army-pelvis-cloth";pelvis.position.y=.785;pelvis.scale.set(.218,.17,.155);u.figure.add(pelvis);u.armyPelvis=pelvis;
+}
 function dress(root,id="player"){const T=K.T,u=root.userData,w=wardrobe(id),jacket=u.body.material;u.bag.visible=false;
 for(const limb of [u.legL,u.legR])limb.traverse(o=>{if(o.isMesh){if(o.geometry.boundingSphere===null)o.geometry.computeBoundingSphere();const size=o.geometry.boundingSphere.radius;if(size>.19){o.geometry=uvGeometry(o.geometry);o.material=w.cloth}else{o.material=w.boot}}});
 root.traverse(o=>{if(o.isMesh&&o.material===jacket){o.geometry=uvGeometry(o.geometry);o.material=w.cloth}});
+connectHips(root,w);
 const group=new T.Group();group.name="army-uniform-details";u.torso.add(group);
 function detail(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);group.add(o);return o}
 const box=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(1,12,8);
