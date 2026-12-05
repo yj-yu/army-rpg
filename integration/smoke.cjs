@@ -263,4 +263,39 @@ for(let r=0;r<incidentIds.length;r++){
 }
 assert.equal(incidentXP,290);assert.equal((await incidentSnapshot()).done.length,6);
 console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed");
+
+ // Clock-driven commute, after all existing regression checks. Stage the player only.
+ const commute=await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player;
+  if(a.zone!=="sports"||a.trip)throw Error("coach not at morning sports site");
+  const start={x:a.mesh.position.x,z:a.mesh.position.z};
+  const field=k.armyLife.zones.get("field").local;
+  let view=null;
+  for(let i=0;i<16;i++){
+   const angle=i*Math.PI/8,x=start.x+12*Math.cos(angle),z=start.z+12*Math.sin(angle);
+   if((x-start.x)*(field[0]-start.x)+(z-start.z)*(field[1]-start.z)>0||P.blocked(x,z)||k.waterAt(x,z)!=null)continue;
+   view={x,z};break;
+  }
+  if(!view)throw Error("no dry commute observation point");
+  P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
+  k.clock.pause();k.clock.setTime(12,0);
+  return {start,view,walked:a.walked||0};
+ });
+ await p.waitForFunction(c=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position;
+  const d=Math.hypot(v.x-c.start.x,v.z-c.start.z);
+  return a.trip?.zone==="field"&&a.zone==="sports"&&a.walked>c.walked+.3&&d>.3&&d<15&&!k.player.blocked(v.x,v.z)&&k.waterAt(v.x,v.z)==null;
+ },commute,{timeout:45000});
+ await p.screenshot({path:path.join(out,name+"-npc-scheduled-commute.png")});
+ const stopped=await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player;
+  P.clearInput();P.pos.copy(a.mesh.position);
+  return {x:a.mesh.position.x,z:a.mesh.position.z};
+ });
+ await p.waitForFunction(()=>{const a=window.__g.armyLife.actors.find(a=>a.id==="coach");return a.nearPlayer&&!a.moving&&a.trip?.zone==="field"},{},{timeout:15000});
+ assert(await p.evaluate(s=>{const a=window.__g.armyLife.actors.find(a=>a.id==="coach");return Math.hypot(a.mesh.position.x-s.x,a.mesh.position.z-s.z)<.4},stopped));
+ await p.evaluate(c=>{const k=window.__g;k.player.pos.set(c.view.x,k.hAt(c.view.x,c.view.z),c.view.z)},commute);
+ await p.waitForFunction(s=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach");return !a.nearPlayer&&a.trip?.zone==="field"&&Math.hypot(a.mesh.position.x-s.x,a.mesh.position.z-s.z)>.25},stopped,{timeout:45000});
+ console.log(name+" NPC schedule pilot: clock-triggered physical commute, approach pause and resume passed");
+
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

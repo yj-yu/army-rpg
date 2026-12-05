@@ -15,19 +15,47 @@ function turnTowards(yaw,target,dt){
  const delta=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw)),limit=3*Math.max(0,Math.min(.1,dt));
  return yaw+Math.max(-limit,Math.min(limit,delta));
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards};
+// Bounded two-corner route pilot; failure never moves the actor.
+function scheduleRoute(a,b,pass,height){
+ const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+ if(!Number.isFinite(d)||d>180)return null;
+ const clear=(p,q)=>routeClear(p,q,pass,height);
+ if(clear(a,b))return [{x:b.x,z:b.z}];
+ if(d<.1)return null;
+ for(const off of [8,-8,16,-16,32,-32,48,-48]){
+  const p={x:a.x+dx*.25-dz/d*off,z:a.z+dz*.25+dx/d*off};
+  const q={x:a.x+dx*.75-dz/d*off,z:a.z+dz*.75+dx/d*off};
+  if(clear(a,p)&&clear(p,q)&&clear(q,b))return [p,q,{x:b.x,z:b.z}];
+ }
+ return null;
+}
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
 const local=v=>L(v.ko,v.en),distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 function period(){const h=K.clock?.hour??8;return h<6||h>=22?"night":h<12?"morning":h<18?"afternoon":"evening"}
 function locate(zone,occupied){const [x,z]=zone.local,B=K.D.b.find(b=>b.id===zone.id),depth=B?Math.max(...B.p.map(p=>p[1]))-z:0;
-for(let row=0;row<6;row++)for(const off of [0,2.5,-2.5,5,-5,7.5,-7.5]){const p={x:x+off,z:z+depth+2.5+row*2.5};if(!P.blocked(p.x,p.z)&&occupied.every(o=>distance(o,p)>1.6)&&Number.isFinite(K.hAt(p.x,p.z)))return p}return null}
+for(let row=0;row<6;row++)for(const off of [0,2.5,-2.5,5,-5,7.5,-7.5]){const p={x:x+off,z:z+depth+2.5+row*2.5};if(!P.blocked(p.x,p.z)&&K.waterAt(p.x,p.z)==null&&occupied.every(o=>distance(o,p)>1.6)&&Number.isFinite(K.hAt(p.x,p.z)))return p}return null}
 function tag(name){const c=document.createElement("canvas");c.width=256;c.height=64;const ctx=c.getContext("2d");ctx.fillStyle="#1b2d24e8";ctx.fillRect(0,0,256,64);ctx.fillStyle="#eef4d9";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 25px system-ui";ctx.fillText(name,128,32,244);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.y=2.3;return s}
 function relocate(){
  const now=period();S.period=now;
- for(const a of S.actors){if(!a.mesh||a.period===now)continue;
+ for(const a of S.actors){if(!a.mesh)continue;
   const zone=S.zones.get(a.routine.activities[now]);if(!zone)continue;
+  // Pilot the sports/field commute on one role; other NPC schedules remain unchanged.
+  if(a.id==="coach"&&a.anchor){
+   if(a.trip&&a.trip.zone===zone.id){a.trip.period=now;continue}
+   if(a.trip){a.trip=null;a.target=null;a.retryAt=0}
+   if(a.zone===zone.id&&distance(a.mesh.position,a.anchor)<=2.3){a.period=now;continue}
+   if(performance.now()<(a.retryAt||0))continue;
+   a.retryAt=performance.now()+10000;
+   const occupied=S.actors.filter(o=>o!==a&&o.anchor&&o.mesh.visible).flatMap(o=>[o.anchor,o.mesh.position]);
+   const p=a.zone===zone.id?a.anchor:locate(zone,occupied);if(!p)continue;
+   const points=scheduleRoute(a.mesh.position,p,(x,z)=>!P.blocked(x,z)&&K.waterAt(x,z)==null,K.hAt);
+   if(points){a.trip={zone:zone.id,period:now,destination:{...p},points};a.target=null;a.pause=0}
+   continue;
+  }
+  if(a.period===now)continue;
   if(a.anchor&&a.zone===zone.id){a.period=now;continue}
   const occupied=S.actors.filter(o=>o!==a&&o.anchor&&o.mesh.visible).flatMap(o=>[o.anchor,o.mesh.position]);
   const p=locate(zone,occupied);if(!p)continue;
@@ -44,12 +72,27 @@ function pass(a,x,z){
 function walk(a,dt){
  const m=a.mesh,pos=m.position,d=distance(pos,P.pos);a.moving=false;
  a.nearPlayer=approachHold(a.nearPlayer,d);
- if(a.nearPlayer||d>32||document.querySelector("dialog[open]")){
+ if(a.nearPlayer||(!a.trip&&d>32)||document.querySelector("dialog[open]")){
   // Do not snap to an arbitrary angle when the player and NPC share a position.
   if(a.nearPlayer&&d>.2)m.rotation.y=turnTowards(m.rotation.y,Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z),dt);
   if(d<=32)K.humanGait?.(m,a.phase||0,false,false,0);return;
  }
  const safe=(x,z)=>pass(a,x,z),clear=(from,to)=>routeClear(from,to,safe,K.hAt);
+ // Walk every scheduled step through the existing swept collision gate.
+ if(a.trip){
+  const goal=a.trip.points[0],next=walkStep(pos,goal,dt);
+  if(clear(pos,next)){
+   const moved=distance(pos,next);
+   if(moved>0){m.rotation.y=turnTowards(m.rotation.y,Math.atan2(next.x-pos.x,next.z-pos.z),dt);
+    pos.set(next.x,K.hAt(next.x,next.z),next.z);a.phase=(a.phase||0)+moved*5;a.walked+=moved;a.moving=true;}
+   if(distance(pos,goal)<.015){
+    a.trip.points.shift();
+    if(!a.trip.points.length){a.anchor=a.trip.destination;a.zone=a.trip.zone;a.period=a.trip.period;a.trip=null;a.pause=1.4}
+   }
+  }
+  if(d<=32)K.humanGait?.(m,a.phase||0,false,false,a.moving?.55:0);
+  return;
+ }
  a.pause=Math.max(0,(a.pause||0)-dt);
  if(!a.target&&a.pause===0){
   if(distance(pos,a.anchor)>.2){if(clear(pos,a.anchor))a.target={...a.anchor}}

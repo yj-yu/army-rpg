@@ -82,3 +82,28 @@ assert(Math.abs(turnTowards(0,-Math.PI/2,.05)+.15)<1e-9);
 assert(Math.abs(turnTowards(Math.PI-.1,-Math.PI+.1,.1)-(Math.PI+.1))<1e-9);
 let heading=0;for(let i=0;i<20;i++)heading=turnTowards(heading,Math.PI/2,.05);assert(Math.abs(heading-Math.PI/2)<1e-9);
 console.log("NPC interaction: hysteresis and bounded shortest-arc facing passed");
+
+/* R04: test the production schedule route search and bounded movement. */
+const {scheduleRoute}=motionContext.window.ArmyNpcWalk;
+const home={x:0,z:0},field={x:100,z:0};
+let planned=scheduleRoute(home,field,()=>true,flat);
+assert.equal(planned.length,1);
+assert.equal(planned[0].x,100);
+const detourPass=(x,z)=>!(x>=45&&x<=55&&Math.abs(z)<5);
+planned=scheduleRoute(home,field,detourPass,flat);
+assert.equal(planned.length,3);
+let point=home;
+for(const goal of planned){
+ assert(routeClear(point,goal,detourPass,flat));
+ let n=0;
+ while(Math.hypot(goal.x-point.x,goal.z-point.z)>.015&&n++<3000){
+  const next=walkStep(point,goal,.1);
+  assert(Math.hypot(next.x-point.x,next.z-point.z)<=.11500001);
+  assert(routeClear(point,next,detourPass,flat));point=next;
+ }
+ assert(Math.hypot(goal.x-point.x,goal.z-point.z)<.015);
+}
+assert.equal(scheduleRoute(home,field,x=>x<45||x>55,flat),null);
+assert.equal(scheduleRoute(home,{x:181,z:0},()=>true,flat),null);
+assert.equal(scheduleRoute(home,field,()=>true,x=>x<45?0:2),null);
+console.log("NPC schedule pilot: direct route, detour, swept steps and unreachable rejection passed");
