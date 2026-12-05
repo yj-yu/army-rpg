@@ -5,3 +5,5 @@
 - New acceptance: actual keyboard/touch idle-to-motion-to-idle using proven pitch path; stage player near rookie/cook and require active skin with role material distinction; save actual browser captures. Full CommonJS syntax compiled; new runtime browser/Pages and screenshot review pending. Existing tests retained. No full local game run or physical phone check.
 - Next one task: verify exact candidate SHA/run, inspect actual stage and motion/NPC captures; fix any failed gate first. R04 remains open; R01/R02/R03/R06 accepted. Mobile bottom overlap, winter/roll-call dedicated tests and streak behavior, vehicle and multiplayer, scenic visuals and public hub entry remain open.
 - Army only; other repos read-only. No force push, test weakening, real facility data, schedule change or fresh-session claim. Preserve last verified release.
+
+- 47534266442 was cancelled at the 15-minute job limit; actual PC full suite and both profile motion/role skins passed, mobile remaining checks and deployment unverified. Candidate raises preview timeout to 30m only, all tests retained. Verify the exact new run before further runtime changes.
