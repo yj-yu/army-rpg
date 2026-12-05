@@ -14,7 +14,7 @@ function connectHips(root,w){
   if(hip.parent!==leg||Math.abs(leg.position.y+hip.position.y-.75)>1e-6)throw Error("Army pinned hip adapter mismatch");
   leg.position.y+=hip.position.y;hip.position.y=0;
  }
- u.hipRestY=0;
+ u.hipRestY=0;u.legRestY=.75; // 공용 캐릭터가 다리 높이로 앉음을 판단한다(기본 .36이면 늘 앉은 자세)
  if(!pelvisGeometry){pelvisGeometry=new T.SphereGeometry(1,24,16);const n=pelvisGeometry.attributes.position.count;pelvisGeometry.setAttribute("color",new T.BufferAttribute(new Float32Array(n*3).fill(1),3));}
  const pelvis=new T.Mesh(pelvisGeometry,w.cloth);pelvis.name="army-pelvis-cloth";pelvis.position.y=.785;pelvis.scale.set(.218,.17,.155);u.figure.add(pelvis);u.armyPelvis=pelvis;
 }
