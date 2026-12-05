@@ -93,10 +93,13 @@ const walker=await p.evaluate(()=>{
 assert(walker,"no dry NPC walk test position");
 await p.waitForFunction(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id),v=a.mesh.position;return a.walked>w.start+.25&&a.moving&&!k.player.blocked(v.x,v.z)&&k.waterAt(v.x,v.z)==null&&Math.hypot(v.x-a.anchor.x,v.z-a.anchor.z)<=2.21},walker,{timeout:45000});
 await p.screenshot({path:path.join(out,name+"-npc-local-walk.png")});
-await p.evaluate(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id);k.player.clearInput();k.player.pos.copy(a.mesh.position)},walker);
-await p.waitForFunction(w=>!window.__g.armyLife.actors.find(a=>a.id===w.id).moving,walker,{timeout:15000});
+// The movement flag can become false at a waypoint before the next game frame
+// observes the staged player. Wait for the actual proximity hold AND idle together.
+const localStop=await p.evaluate(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id);k.player.clearInput();k.player.pos.copy(a.mesh.position);return {id:w.id,x:a.mesh.position.x,z:a.mesh.position.z,walked:a.walked}},walker);
+await p.waitForFunction(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id);return a.nearPlayer&&!a.moving&&Math.hypot(k.player.pos.x-a.mesh.position.x,k.player.pos.z-a.mesh.position.z)<=6},localStop,{timeout:15000});
+const hold=await p.evaluate(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id);return {near:a.nearPlayer,moving:a.moving,d:Math.hypot(k.player.pos.x-a.mesh.position.x,k.player.pos.z-a.mesh.position.z),drift:Math.hypot(a.mesh.position.x-w.x,a.mesh.position.z-w.z),walked:a.walked-w.walked}},localStop);
+assert(hold.near&&!hold.moving&&hold.d<=6&&hold.drift<.4&&hold.walked<.4,JSON.stringify(hold));
 console.log(name+" NPC local walk and approach stop passed");
-assert(await p.evaluate(w=>window.__g.armyLife.actors.find(a=>a.id===w.id).nearPlayer,walker));
 // Return to the already checked dry observation point, not a manipulated NPC state.
 const resumed=await p.evaluate(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id),[x,z]=w.view;k.player.clearInput();k.player.pos.set(x,k.hAt(x,z),z);return {id:w.id,start:a.walked}},walker);
 await p.waitForFunction(w=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===w.id),v=a.mesh.position;return !a.nearPlayer&&a.moving&&a.walked>w.start+.2&&!k.player.blocked(v.x,v.z)&&k.waterAt(v.x,v.z)==null},resumed,{timeout:45000});
