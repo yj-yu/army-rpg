@@ -18,10 +18,36 @@ function connectHips(root,w){
  if(!pelvisGeometry){pelvisGeometry=new T.SphereGeometry(1,24,16);const n=pelvisGeometry.attributes.position.count;pelvisGeometry.setAttribute("color",new T.BufferAttribute(new Float32Array(n*3).fill(1),3));}
  const pelvis=new T.Mesh(pelvisGeometry,w.cloth);pelvis.name="army-pelvis-cloth";pelvis.position.y=.785;pelvis.scale.set(.218,.17,.155);u.figure.add(pelvis);u.armyPelvis=pelvis;
 }
+// R03: modest original face silhouettes; preserve the pinned rig and shared mesh caches.
+const identities={player:[1,1,1,0,"#242328"],rookie:[.96,1.025,.98,1,"#342820"],senior:[1.035,.98,1.015,2,"#202228"],shop:[1.07,.97,1.02,3,"#392b25"],cook:[1.05,.99,1.025,4,"#55514c"],clerk:[.97,1.01,.99,5,"#262522"],coach:[.99,1.015,1.01,6,"#272b30"],caretaker:[1.025,.98,1.005,7,"#57534d"]};
+const identityHair=new Map();
+function shapeIdentity(root,id){
+ const T=K.T,u=root.userData,variant=identities[id]||identities.player,[width,height,depth,style,color]=variant;
+ const head=u.torso.children.find(o=>o.isMesh&&Math.abs(o.position.y-1.65)<1e-6&&o.position.x===0&&o.scale.x===1);
+ const hair=u.torso.children.find(o=>o.isMesh&&Math.abs(o.position.y-1.69)<1e-6&&o.position.x===0&&o.scale.x===1);
+ if(!head||!hair)throw Error("Army pinned identity adapter mismatch");
+ const face=new T.Group();face.name="army-face";face.position.y=1.65;
+ const features=u.torso.children.filter(o=>o.isMesh&&o!==head&&o!==hair&&o.position.y>=1.58&&o.position.y<1.70);
+ for(const o of [head,hair,...features]){o.position.y-=1.65;face.add(o)}
+ face.scale.set(width,height,depth);u.torso.add(face);
+ if(!identityHair.has(id)){
+  const g=hair.geometry.clone(),p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+   const x=p.getX(i),y=p.getY(i),z=p.getZ(i),t=Math.max(0,Math.min(1,(y+.035)/.17));
+   const wave=Math.sin(x*18+style*.72)*Math.max(0,z+.09)*.055;
+   const lift=(style%3-1)*.009+((style===3||style===6)?x*.10:0)+wave;
+   p.setXYZ(i,x*(1+t*((style%4)-1.5)*.025),y+t*lift,z*(1+t*((style%3)-1)*.035));
+  }
+  p.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();identityHair.set(id,{g,m:new T.MeshStandardMaterial({color,roughness:.88,vertexColors:true})});
+ }
+ const h=identityHair.get(id);hair.geometry=h.g;hair.material=h.m;
+ u.armyIdentity={head,hair,face,style};
+}
 function dress(root,id="player"){const T=K.T,u=root.userData,w=wardrobe(id),jacket=u.body.material;u.bag.visible=false;
 for(const limb of [u.legL,u.legR])limb.traverse(o=>{if(o.isMesh){if(o.geometry.boundingSphere===null)o.geometry.computeBoundingSphere();const size=o.geometry.boundingSphere.radius;if(size>.19){o.geometry=uvGeometry(o.geometry);o.material=w.cloth}else{o.material=w.boot}}});
 root.traverse(o=>{if(o.isMesh&&o.material===jacket){o.geometry=uvGeometry(o.geometry);o.material=w.cloth}});
 connectHips(root,w);
+shapeIdentity(root,id);
 const group=new T.Group();group.name="army-uniform-details";u.torso.add(group);
 function detail(g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);group.add(o);return o}
 const box=new T.BoxGeometry(1,1,1),sphere=new T.SphereGeometry(1,12,8);
