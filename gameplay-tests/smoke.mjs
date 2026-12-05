@@ -59,3 +59,19 @@ console.log("Army wardrobe: all eight everyday presets available from level one 
 
 import {quotes as memeQuotes,puzzles as memePuzzles,createMemes} from "../gameplay/memes.mjs";
 const memes=createMemes(memeQuotes,memePuzzles);assert.equal(new Set(memeQuotes.map(q=>q.id)).size,16);for(const id of new Set(memeQuotes.map(q=>q.npc))){assert.notEqual(memes.talk(id).id,memes.talk(id).id);assert.equal(memes.talk(id).npc,id)}assert.equal(memes.snapshot().seen.length,16);memes.setEnabled(false);assert.equal(memes.talk("rookie"),null);for(const p of memePuzzles){assert(memes.start(p.id));assert.equal(memes.pick(p.steps[1][0]),"retry");assert.equal(memes.progress().index,0);for(let i=0;i<p.steps.length;i++)assert.equal(memes.pick(p.steps[i][0]),i===p.steps.length-1?"complete":"next");assert.equal(memes.pick("bad"),"inactive");assert(memes.start(p.id));for(const s of p.steps)memes.pick(s[0]);assert.equal(memes.snapshot().done.filter(id=>id===p.id).length,1)}assert.equal(memes.snapshot().done.length,3);assert.deepEqual(createMemes(memeQuotes,memePuzzles,memes.snapshot()).snapshot(),memes.snapshot());assert.deepEqual(createMemes(memeQuotes,memePuzzles,{seen:["bad","boot"],done:["bad","blanket"]}).snapshot().seen,["boot"]);console.log("Barracks meme collection and three optional puzzles passed");
+
+/* R04: actual runtime helper, tested without browser globals. */
+const motionContext={window:{KRPG:{onBuilt(){}}},I18N:{L(a){return a}},document:{}};
+vm.runInNewContext(fs.readFileSync(new URL("../integration/army-life.js",import.meta.url),"utf8"),motionContext,{timeout:2000});
+const {routeClear,walkStep}=motionContext.window.ArmyNpcWalk,A={x:0,z:0},B={x:2.2,z:0},flat=()=>0;
+assert(routeClear(A,B,()=>true,flat));
+assert(!routeClear(A,B,(x)=>Math.abs(x-1.1)>.11,flat),"thin wall");
+assert(!routeClear(A,B,(x,z)=>z<.29,flat),"body clearance");
+assert(!routeClear(A,B,()=>true,x=>x<1?0:2),"height discontinuity");
+assert(!routeClear(A,B,()=>true,()=>NaN),"invalid terrain");
+assert(routeClear(A,B,()=>true,x=>x*.3),"gentle slope");
+let pos=A;for(let i=0;i<40;i++){const next=walkStep(pos,B,1);assert(Math.hypot(next.x-pos.x,next.z-pos.z)<=.11500001);pos=next;}
+assert(Math.hypot(pos.x-B.x,pos.z-B.z)<1e-8);
+assert.equal(walkStep(A,B,0).x,0);assert.equal(walkStep(A,B,-1).x,0);
+assert.equal(walkStep(B,B,.1).x,B.x);
+console.log("NPC short walk: swept wall/water predicate, clearance, height and bounded step checks passed");

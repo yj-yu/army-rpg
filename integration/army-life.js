@@ -1,5 +1,15 @@
 /* ARMY culture adapter. Shared KRPG characters, clock, input and card UI. */
 (()=>{"use strict";const K=window.KRPG,L=I18N.L,$=id=>document.getElementById(id);
+// R04: short deterministic walks; sample the entire swept path rather than only its endpoint.
+function routeClear(a,b,pass,height){
+ const d=Math.hypot(b.x-a.x,b.z-a.z),n=Math.max(1,Math.ceil(d/.2));
+ let last=height(a.x,a.z);if(!Number.isFinite(last))return false;
+ for(let i=1;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,z=a.z+(b.z-a.z)*i/n,h=height(x,z);
+  if(!Number.isFinite(h)||Math.abs(h-last)>.16||![[0,0],[.3,0],[-.3,0],[0,.3],[0,-.3]].every(([dx,dz])=>pass(x+dx,z+dz)))return false;last=h;}
+ return true;
+}
+function walkStep(a,b,dt){const d=Math.hypot(b.x-a.x,b.z-a.z),m=Math.min(d,1.15*Math.max(0,Math.min(.1,dt)));return d>0?{x:a.x+(b.x-a.x)*m/d,z:a.z+(b.z-a.z)*m/d}:{x:a.x,z:a.z}}
+window.ArmyNpcWalk={routeClear,walkStep};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -8,7 +18,53 @@ function period(){const h=K.clock?.hour??8;return h<6||h>=22?"night":h<12?"morni
 function locate(zone,occupied){const [x,z]=zone.local,B=K.D.b.find(b=>b.id===zone.id),depth=B?Math.max(...B.p.map(p=>p[1]))-z:0;
 for(let row=0;row<6;row++)for(const off of [0,2.5,-2.5,5,-5,7.5,-7.5]){const p={x:x+off,z:z+depth+2.5+row*2.5};if(!P.blocked(p.x,p.z)&&occupied.every(o=>distance(o,p)>1.6)&&Number.isFinite(K.hAt(p.x,p.z)))return p}return null}
 function tag(name){const c=document.createElement("canvas");c.width=256;c.height=64;const ctx=c.getContext("2d");ctx.fillStyle="#1b2d24e8";ctx.fillRect(0,0,256,64);ctx.fillStyle="#eef4d9";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 25px system-ui";ctx.fillText(name,128,32,244);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.y=2.3;return s}
-function relocate(){const now=period();if(S.period===now)return;S.period=now;const occupied=[];for(const a of S.actors){if(!a.mesh)continue;const zone=S.zones.get(a.routine.activities[now]);const p=zone&&locate(zone,occupied);if(!p){a.mesh.visible=false;continue}occupied.push(p);a.mesh.position.set(p.x,K.hAt(p.x,p.z),p.z);a.mesh.visible=true;a.zone=zone.id;}}
+function relocate(){
+ const now=period();S.period=now;
+ for(const a of S.actors){if(!a.mesh||a.period===now)continue;
+  const zone=S.zones.get(a.routine.activities[now]);if(!zone)continue;
+  if(a.anchor&&a.zone===zone.id){a.period=now;continue}
+  const occupied=S.actors.filter(o=>o!==a&&o.anchor&&o.mesh.visible).flatMap(o=>[o.anchor,o.mesh.position]);
+  const p=locate(zone,occupied);if(!p)continue;
+  // Keep a nearby actor available for dialogue; defer schedule changes at either end.
+  if(a.anchor&&(distance(a.mesh.position,P.pos)<65||distance(p,P.pos)<65))continue;
+  a.anchor={...p};a.target=null;a.pause=.8;a.phase=0;a.walked=a.walked||0;a.moving=false;
+  a.mesh.position.set(p.x,K.hAt(p.x,p.z),p.z);a.mesh.visible=true;a.zone=zone.id;a.period=now;
+ }
+}
+function pass(a,x,z){
+ return !P.blocked(x,z)&&K.waterAt(x,z)==null&&Math.hypot(x-P.pos.x,z-P.pos.z)>4.5&&
+ S.actors.every(o=>o===a||!o.anchor||!o.mesh.visible||Math.hypot(x-o.mesh.position.x,z-o.mesh.position.z)>1.05);
+}
+function walk(a,dt){
+ const m=a.mesh,pos=m.position,d=distance(pos,P.pos);a.moving=false;
+ if(d<=6||d>32||document.querySelector("dialog[open]")){
+  if(d<=6)m.rotation.y=Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z);
+  if(d<=32)K.humanGait?.(m,a.phase||0,false,false,0);return;
+ }
+ const safe=(x,z)=>pass(a,x,z),clear=(from,to)=>routeClear(from,to,safe,K.hAt);
+ a.pause=Math.max(0,(a.pause||0)-dt);
+ if(!a.target&&a.pause===0){
+  if(distance(pos,a.anchor)>.2){if(clear(pos,a.anchor))a.target={...a.anchor}}
+  else{
+   const offset=S.actors.indexOf(a)*3+(a.routeIndex||0);
+   for(let i=0;i<8;i++){const angle=(i+offset)*Math.PI/4,p={x:a.anchor.x+2.2*Math.cos(angle),z:a.anchor.z+2.2*Math.sin(angle)};
+    if(clear(pos,p)){a.target=p;a.routeIndex=(a.routeIndex||0)+1;break;}}
+  }
+  if(!a.target)a.pause=1;
+ }
+ if(a.target){
+  const next=walkStep(pos,a.target,dt);
+  if(!clear(pos,next)){a.target=null;a.pause=1;}
+  else{
+   const moved=distance(pos,next);
+   if(moved>0){const yaw=Math.atan2(next.x-pos.x,next.z-pos.z),turn=Math.atan2(Math.sin(yaw-m.rotation.y),Math.cos(yaw-m.rotation.y));
+    m.rotation.y+=turn*Math.min(1,dt*8);pos.set(next.x,K.hAt(next.x,next.z),next.z);
+    a.phase=(a.phase||0)+moved*5;a.walked+=moved;a.moving=true;}
+   if(distance(pos,a.target)<.015){a.target=null;a.pause=1.4;}
+  }
+ }
+ K.humanGait?.(m,a.phase||0,false,false,a.moving?.55:0);
+}
 S.interact=()=>{if(!S.ready)return false;const nearest=S.actors.map(a=>({a,pos:a.id==="cat"?K.armyProps?.cat?.position:a.mesh.position})).filter(v=>v.pos&&(v.a.id==="cat"||v.a.mesh.visible)).map(v=>({...v,d:distance(v.pos,P.pos)})).sort((a,b)=>a.d-b.d)[0];if(!nearest||nearest.d>4.5)return false;P.clearInput();const a=nearest.a,c=$("card"),h=document.createElement("strong"),p=document.createElement("p"),close=document.createElement("button");h.textContent=local(a.name);p.textContent=local(a.routine.dialogue);close.textContent=L("닫기","Close");close.onclick=()=>c.hidden=true;c.replaceChildren(h,p,close);K.armyMemes?.talk(a.id,c);c.hidden=false;S.lastTalk=a.id;return true};
 function journal(data,source){const d=document.createElement("dialog"),title=document.createElement("h2");d.id="army-journal";title.id="army-journal-title";d.setAttribute("aria-labelledby",title.id);title.textContent=L("군대 문화 도감","Military-life journal");d.append(title);
 function refLink(ref){if(!ref||!/^https:\/\//.test(ref.url))return;const row=document.createElement("p"),a=document.createElement("a");a.href=ref.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=ref.title;row.append(a);d.append(row)}
@@ -16,5 +72,5 @@ for(const g of data.glossary){const h=document.createElement("h3"),p=document.cr
 const refs=document.createElement("h3");refs.textContent=L("참고 작품","Cultural references");d.append(refs);for(const ref of source.sources.filter(s=>s.kind==="official-work"||s.kind==="official-episode-list"))refLink(ref);
 K.armyMemes?.attach(d);const close=document.createElement("button");close.id="army-journal-close";close.textContent=L("닫기","Close");close.onclick=()=>d.close();d.append(close);d.addEventListener("close",()=>P.clearInput());document.body.append(d);const btn=K.addButton("army-journal",L("도감","Journal"),L("군대 문화 도감","Military-life journal"),()=>{P.clearInput();d.showModal()});btn.id="b-army-journal"}
 Promise.all([json("content/culture.json"),json("content.json"),json("places.json")]).then(([data,source,places])=>{S.zones=new Map(places.places.map(z=>[z.id,z]));for(const r of data.npcs){const n=source.npcs.find(n=>n.id===r.id);if(!n)throw Error("Missing NPC "+r.id);const a={id:r.id,routine:r,name:{ko:n.ko,en:n.en}};if(r.id!=="cat"){a.mesh=K.makeStudent(colors[r.id]||"#5e6b43",r.id);a.mesh.name="army-npc-"+r.id;if(a.mesh.userData.bag)a.mesh.userData.bag.visible=false;a.mesh.add(tag(local(a.name)));K.scene.add(a.mesh)}S.actors.push(a)}relocate();journal(data,source);S.ready=true}).catch(e=>{S.error=String(e);console.error("Army culture",e)});
-let tick=0;K.onFrame(dt=>{if(!S.ready||(tick+=dt)<.5)return;tick=0;relocate();for(const a of S.actors)if(a.mesh?.visible&&distance(a.mesh.position,P.pos)<12){a.mesh.rotation.y=Math.atan2(P.pos.x-a.mesh.position.x,P.pos.z-a.mesh.position.z);K.humanGait?.(a.mesh,0,false,false,0)}});
+let tick=0;K.onFrame(dt=>{if(!S.ready)return;const step=Math.max(0,Math.min(.1,dt));if((tick+=dt)>=.5){tick=0;relocate()}for(const a of S.actors)if(a.anchor&&a.mesh?.visible)walk(a,step)});
 });})();
