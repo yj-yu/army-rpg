@@ -333,14 +333,30 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
   window.__armyArrivalQA={x:start.x,z:start.z,walked:a.walked,samples:0};
   return {goal,start,walked:a.walked,view};
  });
- await p.waitForFunction(c=>{
+ console.log(name+" NPC arrival start "+JSON.stringify(await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach");
+  return {fps:k.fps,position:a.mesh.position.toArray(),route:a.trip?.points,destination:a.trip?.destination};
+ })));
+ try{await p.waitForFunction(c=>{
   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,s=window.__armyArrivalQA;
   const displacement=Math.hypot(v.x-s.x,v.z-s.z),walkDelta=a.walked-s.walked;
   if(!Number.isFinite(walkDelta)||walkDelta<-.001||displacement>walkDelta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)
    throw Error("invalid commute sample "+JSON.stringify({x:v.x,z:v.z,displacement,walkDelta}));
   s.x=v.x;s.z=v.z;s.walked=a.walked;s.samples++;
   return !a.trip&&a.zone==="field"&&a.period==="afternoon"&&Math.hypot(v.x-c.goal.x,v.z-c.goal.z)<.2;
- },arrival,{polling:250,timeout:480000});
+ },arrival,{polling:250,timeout:480000});}catch(e){
+  const diagnostic=await p.evaluate(c=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,t=a.trip,s=window.__armyArrivalQA;
+   const next=t?.points?.[0]?window.ArmyNpcWalk.walkStep(v,t.points[0],.05):null;
+   return {fps:k.fps,hour:k.clock.hour,zone:a.zone,period:a.period,position:v.toArray(),walked:a.walked-c.walked,samples:s?.samples,
+    remaining:Math.hypot(v.x-c.goal.x,v.z-c.goal.z),nearPlayer:a.nearPlayer,moving:a.moving,playerDistance:Math.hypot(v.x-k.player.pos.x,v.z-k.player.pos.z),
+    openDialog:document.querySelector("dialog[open]")?.id||null,route:t?.points,blockedFor:t?.blockedFor,retryAfter:t?.retryAfter,
+    next:next&&{...next,blocked:k.player.blocked(next.x,next.z),water:k.waterAt(next.x,next.z)},
+    nearbyActors:k.armyLife.actors.filter(o=>o!==a&&o.anchor&&o.mesh?.visible&&Math.hypot(v.x-o.mesh.position.x,v.z-o.mesh.position.z)<10).map(o=>({id:o.id,distance:Math.hypot(v.x-o.mesh.position.x,v.z-o.mesh.position.z)}))};
+  },arrival).catch(err=>({diagnosticError:String(err)}));
+  console.error(name+" NPC arrival failure state "+JSON.stringify(diagnostic));
+  throw e;
+ }
  const arrived=await p.evaluate(c=>{
   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position;
   const result={zone:a.zone,period:a.period,trip:!!a.trip,distance:Math.hypot(v.x-c.goal.x,v.z-c.goal.z),walked:a.walked-c.walked,minimum:Math.hypot(c.start.x-c.goal.x,c.start.z-c.goal.z),samples:window.__armyArrivalQA.samples};

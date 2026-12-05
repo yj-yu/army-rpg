@@ -9,6 +9,16 @@ function routeClear(a,b,pass,height){
  return true;
 }
 function walkStep(a,b,dt){const d=Math.hypot(b.x-a.x,b.z-a.z),m=Math.min(d,1.15*Math.max(0,Math.min(.1,dt)));return d>0?{x:a.x+(b.x-a.x)*m/d,z:a.z+(b.z-a.z)*m/d}:{x:a.x,z:a.z}}
+// The pinned WORLD frame loop caps simulation time to .1s per rendered frame.
+ // Recover part of elapsed time for long scheduled trips only, using the same swept
+ // collision checks in short steps. Limit catch-up to 5x the engine budget (.5s/frame).
+function scheduledSteps(dt,wallDt){
+ const step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
+ if(!step)return [];
+ const total=Math.max(step,Math.min(step*5,Number.isFinite(wallDt)?wallDt:step));
+ const count=Math.ceil(total/.05);
+ return Array(count).fill(total/count);
+}
 // Conversation distance hysteresis avoids rapid walk/idle switching near the boundary.
 function approachHold(held,d){return d<=(held?7:6)}
 function turnTowards(yaw,target,dt){
@@ -38,7 +48,7 @@ function retryScheduleRoute(trip,position,dt,pass,height){
  if(!points)return false;
  trip.points=points;return true;
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute};
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -132,5 +142,16 @@ for(const g of data.glossary){const h=document.createElement("h3"),p=document.cr
 const refs=document.createElement("h3");refs.textContent=L("참고 작품","Cultural references");d.append(refs);for(const ref of source.sources.filter(s=>s.kind==="official-work"||s.kind==="official-episode-list"))refLink(ref);
 K.armyMemes?.attach(d);const close=document.createElement("button");close.id="army-journal-close";close.textContent=L("닫기","Close");close.onclick=()=>d.close();d.append(close);d.addEventListener("close",()=>P.clearInput());document.body.append(d);const btn=K.addButton("army-journal",L("도감","Journal"),L("군대 문화 도감","Military-life journal"),()=>{P.clearInput();d.showModal()});btn.id="b-army-journal"}
 Promise.all([json("content/culture.json"),json("content.json"),json("places.json")]).then(([data,source,places])=>{S.zones=new Map(places.places.map(z=>[z.id,z]));for(const r of data.npcs){const n=source.npcs.find(n=>n.id===r.id);if(!n)throw Error("Missing NPC "+r.id);const a={id:r.id,routine:r,name:{ko:n.ko,en:n.en}};if(r.id!=="cat"){a.mesh=K.makeStudent(colors[r.id]||"#5e6b43",r.id);a.mesh.name="army-npc-"+r.id;if(a.mesh.userData.bag)a.mesh.userData.bag.visible=false;a.mesh.add(tag(local(a.name)));K.scene.add(a.mesh)}S.actors.push(a)}relocate();journal(data,source);S.ready=true}).catch(e=>{S.error=String(e);console.error("Army culture",e)});
-let tick=0;K.onFrame(dt=>{if(!S.ready)return;const step=Math.max(0,Math.min(.1,dt));if((tick+=dt)>=.5){tick=0;relocate()}for(const a of S.actors)if(a.anchor&&a.mesh?.visible)walk(a,step)});
+let tick=0;K.onFrame((dt,_end,wallDt)=>{
+ if(!S.ready)return;
+ const step=Math.max(0,Math.min(.1,dt));
+ if((tick+=dt)>=.5){tick=0;relocate()}
+ for(const a of S.actors)if(a.anchor&&a.mesh?.visible){
+  if(!a.trip){walk(a,step);continue}
+  for(const sub of scheduledSteps(step,wallDt)){
+   walk(a,sub);
+   if(!a.trip||a.nearPlayer)break;
+  }
+ }
+});
 });})();

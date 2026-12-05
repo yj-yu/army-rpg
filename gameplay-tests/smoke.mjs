@@ -136,3 +136,31 @@ for(const goal of trip.points){assert(routeClear(retryPoint,goal,detourPass,flat
 assert.equal(retryPoint.x,destination.x);assert.equal(retryPoint.z,destination.z);
 assert.equal(trip.period,"afternoon");
 console.log("NPC commute retry: bounded search, failed-route retention, safe detour and backoff passed");
+
+// The pinned WORLD loop provides elapsed wallDt separately from its capped dt.
+// Reproduce the long-trip slowdown at two rendered frames per second.
+const {scheduledSteps}=motionContext.window.ArmyNpcWalk;
+assert.deepEqual(Array.from(scheduledSteps(.025,.025)),[.025]);
+assert.deepEqual(Array.from(scheduledSteps(.05,undefined)),[.05]);
+assert.equal(scheduledSteps(0,5).length,0);
+assert.equal(scheduledSteps(NaN,5).length,0);
+assert(Math.abs(scheduledSteps(.05,100).reduce((s,v)=>s+v,0)-.25)<1e-9);
+assert(scheduledSteps(.05,.25).every(v=>v<=.05));
+const longGoal={x:125,z:0};let slow={x:0,z:0},recoveredPos={x:0,z:0};
+for(let i=0;i<500;i++){ // 125s of elapsed time, two .05s hooks per .5s frame
+ slow=walkStep(slow,longGoal,.05);
+ for(const sub of scheduledSteps(.05,.25)){
+  const next=walkStep(recoveredPos,longGoal,sub);
+  assert(Math.hypot(next.x-recoveredPos.x,next.z-recoveredPos.z)<=.05750001);
+  assert(routeClear(recoveredPos,next,()=>true,flat));
+  recoveredPos=next;
+ }
+}
+assert(slow.x<30&&Math.abs(recoveredPos.x-125)<1e-8);
+let blockedPos={x:0,z:0};
+for(let i=0;i<20;i++)for(const sub of scheduledSteps(.05,.25)){
+ const next=walkStep(blockedPos,{x:10,z:0},sub);
+ if(routeClear(blockedPos,next,x=>x<1,flat))blockedPos=next;
+}
+assert(blockedPos.x>0&&blockedPos.x<.71,"catch-up cannot cross blocked clearance");
+console.log("NPC commute time: 2fps reproduction, bounded recovery, normal-speed compatibility and swept barrier passed");
