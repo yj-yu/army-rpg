@@ -36,7 +36,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -49,6 +49,7 @@ patch("player.js",[
 ]);
 write("army-room-data.js","(()=>{const ROOM="+JSON.stringify(ROOM)+",PX="+JSON.stringify(PX)+",CANTEEN="+JSON.stringify(CANTEEN)+",GYM="+JSON.stringify(GYM)+",ROOMS=[ROOM,PX,CANTEEN,GYM];"+roomAt.toString()+";"+roomInside.toString()+";"+roomBlocked.toString()+";window.ArmyRoom={ROOM,PX,CANTEEN,GYM,ROOMS,roomAt,roomInside,roomBlocked};})();");
 fs.copyFileSync(new URL("./army-materials.js",import.meta.url),path.join(output,"army-materials.js"));
+fs.copyFileSync(new URL("./army-village.js",import.meta.url),path.join(output,"army-village.js"));
 fs.copyFileSync(new URL("./army-room.js",import.meta.url),path.join(output,"army-room.js"));
 fs.copyFileSync(new URL("./army-px.js",import.meta.url),path.join(output,"army-px.js"));
 fs.copyFileSync(new URL("./army-canteen.js",import.meta.url),path.join(output,"army-canteen.js"));
@@ -70,3 +71,6 @@ json("build-evidence.json",{status:"unverified-preview",fictional:true,templateR
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");
 
 fs.appendFileSync(path.join(output,"city.css"),'\n#army-fitness{background:#f4f4e9;color:#26382a}#army-fitness progress{width:100%;accent-color:#687b4c}#army-fitness h2{font-size:24px;margin:0 0 10px}.army-fitness-sequence,.army-fitness-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.army-fitness-sequence span{width:38px;height:38px;display:grid;place-items:center;border-radius:8px;color:#1a2b23;font-size:20px}.army-fitness-sequence .current{outline:3px solid #26382a;outline-offset:2px}.army-fitness-sequence .finished{opacity:.4}.army-fitness-buttons button,#army-fitness-close{min-height:44px}#army-fitness-close{margin-top:12px}\n');
+
+// Higher near-field foliage geometry only on high, preserving far LOD and low-tier budget.
+patch("campus-nature.js",[['LOW ? 0 : 1, -2.4, 2.4, LOW ? .06 : .1','LOW ? 0 : HIGH ? 2 : 1, -2.4, 2.4, LOW ? .06 : .12'],['LOW ? 5 : 7, 1, true','LOW ? 5 : 10, 1, true'],['LOW ? 6 : 8);','LOW ? 6 : HIGH ? 12 : 10);']]);
