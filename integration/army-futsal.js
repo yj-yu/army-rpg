@@ -1,0 +1,30 @@
+/* Actual on-field dribbling and shooting. Original football and goal geometry. */
+(()=>{"use strict";const K=window.KRPG,L=I18N.L;
+K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyFutsal={ready:false};import("./gameplay/futsal.mjs").then(({createFutsal})=>{
+const key="army.futsal.v1";let best=0;try{best=JSON.parse(localStorage.getItem(key)||"0")}catch(_){}const game=createFutsal(best),F=game.F;
+const group=new T.Group();group.name="army-futsal-pitch";K.scene.add(group);
+const white=new T.MeshStandardMaterial({color:"#eae8d8",roughness:.7}),dark=new T.MeshStandardMaterial({color:"#303a39",roughness:.8}),orange=new T.MeshStandardMaterial({color:"#d29d52",roughness:.7});
+const ball=new T.Mesh(new T.SphereGeometry(.23,24,16),white);ball.name="army-futsal-ball";ball.castShadow=K.renderer.shadowMap.enabled;group.add(ball);
+const patchGeo=new T.CircleGeometry(.092,5);for(const v of [[0,1,0],[0,-1,0],[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[.58,.58,.58],[-.58,.58,-.58],[.58,-.58,-.58],[-.58,-.58,.58]]){const n=new T.Vector3(...v).normalize(),o=new T.Mesh(patchGeo,dark);o.position.copy(n.clone().multiplyScalar(.232));o.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),n);ball.add(o)}
+function tube(a,b,r,m=white){const p=new T.Vector3(...a),q=new T.Vector3(...b),v=q.clone().sub(p),o=new T.Mesh(new T.CylinderGeometry(r,r,v.length(),12),m);o.position.copy(p.add(q).multiplyScalar(.5));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());group.add(o)}
+const y=K.hAt(F.goalX,F.goalZ),g1=F.goalZ-F.half,g2=F.goalZ+F.half;
+for(const z of [g1,g2]){tube([F.goalX,y,z],[F.goalX,y+2.1,z],.055);tube([F.goalX,y+2.1,z],[F.goalX+1.45,y+.15,z],.035);tube([F.goalX,y+.04,z],[F.goalX+1.45,y+.04,z],.035)}
+tube([F.goalX,y+2.1,g1],[F.goalX,y+2.1,g2],.055);
+const net=[];for(let i=0;i<=15;i++){const z=g1+(g2-g1)*i/15;net.push(F.goalX,y+2.1,z,F.goalX+1.45,y+.05,z)}for(let i=0;i<=8;i++){const t=i/8;net.push(F.goalX+1.45*t,y+2.1-2.05*t,g1,F.goalX+1.45*t,y+2.1-2.05*t,g2)}const ng=new T.BufferGeometry();ng.setAttribute("position",new T.Float32BufferAttribute(net,3));group.add(new T.LineSegments(ng,new T.LineBasicMaterial({color:"#e5dfc5",transparent:true,opacity:.65})));
+const keeper=new T.Group();keeper.name="army-futsal-goalie";const body=new T.Mesh(new T.CapsuleGeometry(.23,.7,5,12),orange);body.position.y=.92;keeper.add(body);const head=new T.Mesh(new T.SphereGeometry(.19,16,12),dark);head.position.y=1.58;keeper.add(head);const arms=new T.Mesh(new T.CapsuleGeometry(.085,.75,4,10),orange);arms.rotation.z=Math.PI/2;arms.position.y=1.15;keeper.add(arms);group.add(keeper);
+// Small nonmodal, pitch-only controls. Existing keyboard E and touch action both supported.
+const hud=document.createElement("div");hud.id="army-futsal-hud";hud.style.cssText="position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:5;max-width:90vw;background:#1c342be8;color:#fff6df;border:1px solid #9ba889;border-radius:12px;padding:8px 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center";document.body.append(hud);
+const status=document.createElement("span");status.setAttribute("role","status");const startBtn=document.createElement("button");startBtn.id="army-futsal-start";startBtn.textContent=L("도전 시작","Start challenge");const shoot=document.createElement("button");shoot.id="army-futsal-kick";shoot.textContent=L("슛 (E)","Shoot (E)");const leave=document.createElement("button");leave.id="army-futsal-stop";leave.textContent=L("그만","Leave");hud.append(status,startBtn,shoot,leave);
+function near(){return Math.abs(P.pos.x-125)<20&&Math.abs(P.pos.z-135)<15}
+function play(){if(!near()){K.toast(L("풋살장으로 가면 도전할 수 있어요.","Visit the futsal pitch to play."));return false}P.clearInput();game.start();return true}
+function kick(){if(!near())return false;const s=game.state();if(s.phase!=="dribble")return false;return game.kick(P.pos.x,P.pos.z)}
+startBtn.onclick=play;shoot.onclick=()=>{if(!kick())K.toast(L("공 가까이에서, 원하는 방향 뒤에 서서 슛!","Stand close behind the ball to aim and shoot!"))};leave.onclick=()=>game.stop();
+S.interact=kick;S.snapshot=game.state;S.ready=true;const menu=K.addButton("army-futsal",L("풋살","Futsal"),L("5회 슛 도전","Five-shot challenge"),()=>{if(game.state().phase==="idle"||game.state().phase==="complete")play();else K.toast(L("공 가까이에서 E 또는 슛 버튼을 누르세요.","Press E or Shoot near the ball."))});menu.id="b-army-futsal";
+let px=P.pos.x,pz=P.pos.z,lastBest=game.state().best,lastResult=null,lastText="";
+K.onFrame(dt=>{const before=game.state();if(before.phase!=="idle"&&before.phase!=="complete"&&!near())game.stop();const dx=P.pos.x-px,dz=P.pos.z-pz;px=P.pos.x;pz=P.pos.z;if(Math.hypot(dx,dz)<1.1&&near())game.dribble(px-dx,pz-dz,dx,dz);game.update(dt);const s=game.state();
+ball.visible=s.phase==="dribble"||s.phase==="shot";keeper.visible=s.phase!=="idle";ball.position.set(s.x,K.hAt(s.x,s.z)+.24,s.z);ball.rotation.z-=s.vx*dt/.23;ball.rotation.x+=s.vz*dt/.23;keeper.position.set(F.keeperX,K.hAt(F.keeperX,s.keeperZ),s.keeperZ);keeper.rotation.y=-Math.PI/2;
+if(s.best>lastBest){lastBest=s.best;try{localStorage.setItem(key,JSON.stringify(s.best))}catch(_){}}
+const active=s.phase==="dribble"||s.phase==="shot";hud.style.display=near()?"flex":"none";startBtn.hidden=active;shoot.hidden=!active;shoot.disabled=s.phase!=="dribble"||Math.hypot(s.x-px,s.z-pz)>1.85;leave.hidden=!active;
+const result=s.result==="goal"?L("골!","GOAL!") : s.result==="saved"?L("막혔다!","Saved!") : s.result==="wide"?L("빗나갔다!","Wide!"):"";
+const str=(active?L("5회 슛","Five shots")+" "+s.attempts+"/5 · "+L("골","Goals")+" "+s.goals: L("솔바람 풋살","Pine Breeze futsal"))+" · "+L("최고","Best")+" "+s.best+(result?" · "+result:"");if(str!==lastText){status.textContent=str;lastText=str}if(s.result&&s.result!==lastResult){K.toast(result)}lastResult=s.result;
+});}).catch(e=>{S.error=String(e);console.error("Army futsal",e)});});})();

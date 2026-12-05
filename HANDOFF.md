@@ -69,3 +69,6 @@ At 0a5be9a2bf82c4f79eac6e2e1007ddcc2798a98a, workflow 47478500324 completed succ
 
 ## Ralph R01 regression candidate
 Added actual keyboard/touch exit through the barracks doorway, four persisted RPG subsystem comparisons after reload, replay/no duplicate incident XP, and no duplicate collected relic XP checks. Existing entry and quest tests preserved. Runtime unchanged. New browser run required; no local browser or completed CI claimed. R01 remains unchecked in IMPLEMENTATION_PLAN.md.
+
+## R06 physical futsal candidate
+R01 run 47479963127 actual browser and Pages jobs succeeded. Prioritized R06 after user feedback about fun. Added original 3D ball, goal and net, moving practice goalkeeper, free movement dribble, aim from player-to-ball direction, E/touch shots, fixed-substep ball movement/drag, five-shot personal record and retry/leave. 24 pure state checks passed in JS. Browser candidate asserts keyboard and touch kick and resolved outcome; actual dribble walking/score record reload and visual quality still require targeted verification. New CI pending. No new engine, other repos unchanged.
