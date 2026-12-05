@@ -108,6 +108,13 @@
       "url": "https://www.mfds.go.kr/brd/m_827/view.do?seq=3609&sz=64",
       "kind": "official-public-guidance",
       "theme": "General food hygiene; no real military catering layout."
+    },
+    {
+      "id": "kspo-fitness-class",
+      "title": "국민체육진흥공단 국민체력100 — 체력증진교실 이용안내",
+      "url": "https://nfa.kspo.or.kr/classroom/program/selectProgramInfo.kspo",
+      "kind": "official-public-guidance",
+      "theme": "Public voluntary fitness programs; not a real military layout or exercise prescription. Verified 2026-12-05."
     }
   ],
   "zones": [

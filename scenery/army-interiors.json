@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "status": "placement plan only",
+  "status": "Mixed: barracks, PX and canteen browser-tested; gym candidate; other rooms placement plans.",
   "palette": {
     "olive": "#5e6b43",
     "concrete": "#a3a49b",
@@ -54,6 +54,18 @@
         "chair_wood",
         "desk"
       ]
+    },
+    {
+      "id": "gym",
+      "status": "candidate",
+      "assets": [],
+      "newAssets": [
+        "original_runtime_treadmill",
+        "original_runtime_bike",
+        "original_runtime_bench",
+        "original_runtime_dumbbell_rack"
+      ],
+      "note": "Original material-batched meshes, no external texture; static equipment."
     }
   ],
   "outdoor": [

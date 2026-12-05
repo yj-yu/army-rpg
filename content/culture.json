@@ -52,6 +52,13 @@
       "definitionKo": "식사 전 손을 깨끗이 씻고 조리된 음식과 날음식을 구분하는 것은 일반적인 식품 위생 습관이다. 가상 식당에는 식사 후 정리를 위한 식판 반납대가 있다.",
       "definitionEn": "Clean hands and separating raw from prepared food are general hygiene habits. The fictional dining hall has a tray-return counter.",
       "source": "mfds-food-hygiene"
+    },
+    {
+      "ko": "체력단련과 자율적인 참여",
+      "en": "Fitness and voluntary participation",
+      "definitionKo": "국민체력100은 전문 운동처방사가 진행하는 대면·비대면 체력증진 프로그램을 제공한다. 게임의 체력단련실은 자유롭게 방문하는 가상의 공간이다.",
+      "definitionEn": "National Fitness 100 offers in-person and online fitness programs led by exercise specialists. The game's fitness center is fictional and open to voluntary visits.",
+      "source": "kspo-fitness-class"
     }
   ],
   "npcs": [
@@ -129,8 +136,8 @@
         "night": "sports"
       },
       "dialogue": {
-        "ko": "준비운동이 너무 즐거워서 본경기를 잊었어.",
-        "en": "The warmup was so fun I forgot the match."
+        "ko": "솔바람 헬스장에서는 운동도 각자 편한 만큼! 러닝머신은 잘 돌아가는데 내 농담은 안 돌아가네.",
+        "en": "At Pine Breeze Fitness, everyone moves at their own pace. The treadmill runs better than my jokes!"
       }
     },
     {
