@@ -283,11 +283,27 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
   P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
   // Aim the real chase camera toward the coach, not the unrelated futsal goal.
   P.cam.yaw=Math.atan2(view.x-start.x,view.z-start.z)+.15;P.cam.pitch=.12;P.cam.dist=7;
+  const clerk=k.armyLife.actors.find(a=>a.id==="clerk"),v=clerk.mesh.position;
+  if(clerk.zone!=="office"||clerk.trip)throw Error("clerk not at morning office");
+  const qa=window.__armyClerkQA={start:{x:v.x,z:v.z},x:v.x,z:v.z,initialWalked:clerk.walked,walked:clerk.walked,samples:0,departed:false,goal:null};
+  window.__sampleArmyClerk=()=>{
+   const c=k.armyLife.actors.find(a=>a.id==="clerk"),p=c.mesh.position,delta=c.walked-qa.walked;
+   const moved=Math.hypot(p.x-qa.x,p.z-qa.z);
+   if(!Number.isFinite(delta)||delta<-.001||moved>delta+.05||P.blocked(p.x,p.z)||k.waterAt(p.x,p.z)!=null)
+    throw Error("invalid clerk commute sample "+JSON.stringify({x:p.x,z:p.z,moved,delta}));
+   qa.x=p.x;qa.z=p.z;qa.walked=c.walked;qa.samples++;
+   if(c.trip?.zone==="library"&&c.zone==="office"&&Math.hypot(p.x-qa.start.x,p.z-qa.start.z)>.3){
+    qa.departed=true;qa.goal={...c.trip.destination};
+   }
+   return qa.departed&&qa.goal&&!c.trip&&c.zone==="library"&&c.period==="afternoon"&&
+    Math.hypot(c.anchor.x-qa.goal.x,c.anchor.z-qa.goal.z)<.02&&Math.hypot(p.x-c.anchor.x,p.z-c.anchor.z)<=2.21;
+  };
   k.clock.pause();k.clock.setTime(12,0);
   return {start,view,walked:a.walked||0};
  });
  await p.waitForFunction(c=>{
   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position;
+  window.__sampleArmyClerk();
   const d=Math.hypot(v.x-c.start.x,v.z-c.start.z);
   return a.trip?.zone==="field"&&a.zone==="sports"&&a.walked>c.walked+.3&&d>.3&&d<15&&!k.player.blocked(v.x,v.z)&&k.waterAt(v.x,v.z)==null;
  },commute,{timeout:45000});
@@ -339,6 +355,7 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
  })));
  try{await p.waitForFunction(c=>{
   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,s=window.__armyArrivalQA;
+  window.__sampleArmyClerk();
   const displacement=Math.hypot(v.x-s.x,v.z-s.z),walkDelta=a.walked-s.walked;
   if(!Number.isFinite(walkDelta)||walkDelta<-.001||displacement>walkDelta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)
    throw Error("invalid commute sample "+JSON.stringify({x:v.x,z:v.z,displacement,walkDelta}));
@@ -383,6 +400,41 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
  await p.screenshot({path:path.join(out,name+"-npc-arrival-dialogue.png")});
  await p.locator("#card button").click();
  console.log(name+" NPC arrival and normal-input dialogue passed "+JSON.stringify(arrived));
+
+ // The clerk travelled concurrently with the coach. Allow only the remaining normal-speed trip.
+ try{await p.waitForFunction(()=>window.__sampleArmyClerk(),{},{polling:250,timeout:180000});}
+ catch(e){
+  console.error(name+" clerk commute failure "+JSON.stringify(await p.evaluate(()=>{
+   const a=window.__g.armyLife.actors.find(a=>a.id==="clerk");
+   return {qa:window.__armyClerkQA,zone:a.zone,period:a.period,position:a.mesh.position.toArray(),trip:a.trip,nearPlayer:a.nearPlayer,fps:window.__g.fps};
+  }).catch(err=>({error:String(err)}))));
+  throw e;
+ }
+ const clerkArrival=await p.evaluate(()=>{
+  const k=window.__g,c=k.armyLife.actors.find(a=>a.id==="clerk"),qa=window.__armyClerkQA;
+  return {zone:c.zone,period:c.period,departed:qa.departed,samples:qa.samples,walked:c.walked-qa.initialWalked,minimum:Math.hypot(qa.goal.x-qa.start.x,qa.goal.z-qa.start.z)};
+ });
+ assert(clerkArrival.departed&&clerkArrival.zone==="library"&&clerkArrival.period==="afternoon"&&clerkArrival.samples>10&&clerkArrival.walked>=clerkArrival.minimum-.1,JSON.stringify(clerkArrival));
+ await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="clerk"),P=k.player,v=a.mesh.position;
+  let q=null;
+  for(let i=0;i<16;i++){
+   const t=i*Math.PI/8,x=v.x+2.5*Math.cos(t),z=v.z+2.5*Math.sin(t);
+   if(P.blocked(x,z)||k.waterAt(x,z)!=null||!Number.isFinite(k.hAt(x,z)))continue;
+   if(k.armyLife.actors.some(o=>o!==a&&o.mesh?.visible&&Math.hypot(x-o.mesh.position.x,z-o.mesh.position.z)<=3))continue;
+   q={x,z};break;
+  }
+  if(!q)throw Error("no dry clerk dialogue approach");
+  P.clearInput();P.pos.set(q.x,k.hAt(q.x,q.z),q.z);
+  P.cam.yaw=Math.atan2(q.x-v.x,q.z-v.z)+.4;P.cam.pitch=.12;P.cam.dist=4;
+ });
+ await p.waitForFunction(()=>{const a=window.__g.armyLife.actors.find(a=>a.id==="clerk");return a.zone==="library"&&a.nearPlayer&&!a.moving},{},{timeout:15000});
+ if(name==="desktop")await p.keyboard.press("e");else await p.locator("#b-act").click();
+ await p.waitForFunction(()=>window.__g.armyLife.lastTalk==="clerk"&&!document.getElementById("card").hidden,{},{timeout:15000});
+ await p.screenshot({path:path.join(out,name+"-clerk-library-dialogue.png")});
+ await p.locator("#card button").click();
+ console.log(name+" clerk office-to-library physical commute and normal-input dialogue passed "+JSON.stringify(clerkArrival));
+ await p.evaluate(()=>{delete window.__armyClerkQA;delete window.__sampleArmyClerk;});
 
 
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

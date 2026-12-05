@@ -61,8 +61,8 @@ function relocate(){
  const now=period();S.period=now;
  for(const a of S.actors){if(!a.mesh)continue;
   const zone=S.zones.get(a.routine.activities[now]);if(!zone)continue;
-  // Pilot the sports/field commute on one role; other NPC schedules remain unchanged.
-  if(a.id==="coach"&&a.anchor){
+  // Two bounded pilots: coach sports/field and clerk office/library. Other schedules unchanged.
+  if((a.id==="coach"||a.id==="clerk")&&a.anchor){
    if(a.trip&&a.trip.zone===zone.id){a.trip.period=now;continue}
    if(a.trip){a.trip=null;a.target=null;a.retryAt=0}
    if(a.zone===zone.id&&distance(a.mesh.position,a.anchor)<=2.3){a.period=now;continue}
