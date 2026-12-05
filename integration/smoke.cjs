@@ -111,6 +111,41 @@ console.log(name+" futsal: physical dribble, input shot, positive record and res
  await readyAvatar();
  const liveSkin=await p.evaluate(()=>{const a=window.__g.avatar;let n=0;a.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton?.bones.length&&o.geometry?.attributes?.skinWeight)n++});return {n,preset:a.profile.preset}});
  assert(liveSkin.n>0&&liveSkin.preset==="army-combat",JSON.stringify(liveSkin));
+ // RIG-004: drive the visible shared skin through idle -> locomotion -> idle.
+ // Reuse the already-proven dry pitch path; do not inject speed or animation clips.
+ await p.evaluate(()=>{const k=window.__g;k.player.clearInput();k.player.pos.set(119,k.hAt(119,135),135);k.player.cam.yaw=0;k.player.cam.dist=5.5;});
+ await p.waitForFunction(()=>window.__g.avatar.clip==="Idle",{},{timeout:15000});
+ await p.screenshot({path:path.join(out,name+"-shared-idle.png")});
+ const movingSkin=()=>p.waitForFunction(()=>{const k=window.__g,a=k.avatar;return k.player.pos.x>119.25&&["Walk","Run"].includes(a.clip)&&a.model&&a.skinCount>0&&!k.player.mesh.userData.figure.visible},{},{timeout:30000});
+ if(name==="desktop"){
+  await p.keyboard.down("d");try{await movingSkin();await p.screenshot({path:path.join(out,name+"-shared-motion.png")})}finally{await p.keyboard.up("d")}
+ }else{
+  const box=await p.locator("#stick").boundingBox();assert(box);
+  const cdp=await p.context().newCDPSession(p);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(box.x+box.width*.83),y:Math.round(box.y+box.height/2),id:1}]});
+  try{await movingSkin();await p.screenshot({path:path.join(out,name+"-shared-motion.png")})}finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach()}
+ }
+ await p.waitForFunction(()=>window.__g.avatar.clip==="Idle",{},{timeout:15000});
+ console.log(name+" shared avatar: real input idle/motion/idle passed");
+ // NPCs are approached by staging the player only, leaving their normal schedule,
+ // distance budget, skin loading and material selection intact.
+ for(const id of ["rookie","cook"]){
+  await p.evaluate(id=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id),m=a.mesh;
+   if(!m.visible||k.player.blocked(m.position.x,m.position.z)||k.waterAt(m.position.x,m.position.z)!=null)throw Error("Invalid NPC approach "+id);
+   k.player.clearInput();k.player.pos.copy(m.position);k.player.cam.dist=5.5;
+  },id);
+  await p.waitForFunction(id=>{const m=window.__g.armyLife.actors.find(a=>a.id===id).mesh,w=m.getObjectByName("etaverse-avatar");return m.visible&&w?.visible&&!m.userData.figure.visible&&w.children.length>0},id,{timeout:30000});
+  const info=await p.evaluate(id=>{
+   const m=window.__g.armyLife.actors.find(a=>a.id===id).mesh,w=m.getObjectByName("etaverse-avatar");
+   let skins=0,camo=0;w.traverse(o=>{if(o.isSkinnedMesh&&o.visible&&o.skeleton?.bones.length&&o.geometry?.attributes?.skinWeight){skins++;for(const mat of [].concat(o.material||[]))if(mat.customProgramCacheKey?.()==="army-camo-1")camo++;}});
+   return {skins,camo};
+  },id);
+  assert(info.skins>0&&(id==="rookie"?info.camo>0:info.camo===0),id+" actual role skin "+JSON.stringify(info));
+  await p.screenshot({path:path.join(out,name+"-shared-npc-"+id+".png")});
+  console.log(name+" shared NPC "+id+": "+JSON.stringify(info));
+ }
+ await p.evaluate(()=>{const k=window.__g;k.player.cam.dist=14;});
+
  const wardrobe=async(label,preset)=>{
   await p.evaluate(()=>window.__g.avatar.open());
   const dialog=p.locator("#avatar-wardrobe");await dialog.waitFor({state:"visible"});
