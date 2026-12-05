@@ -92,7 +92,7 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
   // 아래는 회갈 껍질, 위로 갈수록 붉은 소나무 껍질
   parts.push({g:tube,u0:0,v0:0,us:4,vs:3,c:[1,1,1],shade:y=>1,red:1});
   const clumps=LOW?[[0,8.4,0,3.6],[1.6,7.3,.8,2.8],[-1.4,7.6,-.6,2.9],[.4,6.4,-1.5,2.6]]:[[0,8.6,0,3.6],[1.7,7.4,.9,2.9],[-1.5,7.7,-.7,3],[.5,6.5,-1.6,2.6],[-.8,6.2,1.4,2.5],[1.1,8.9,-.9,2.4],[-1.9,6.6,.6,2.2]];
-  for(const [x,y,z,s] of clumps){const c=curve.getPoint(Math.max(0,Math.min(1,y/8.2)));
+  for(const [x,y,z,s] of clumps){const c=curve.getPoint(Math.max(0,Math.min(1,y/8.2)));if(!LOW&&Math.hypot(x,z)>.6){const a=curve.getPoint(Math.max(0,Math.min(1,(y-1.05)/8.2))),b=new T.Vector3(c.x*.6+x,y-.15,c.z*.6+z),v=b.clone().sub(a);const branch=new T.CylinderGeometry(.035,.095,v.length(),HIGH?9:6,1,true);branch.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.clone().normalize()));branch.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);parts.push({g:branch,u0:0,v0:0,us:1,vs:1.5,c:[.92,.83,.73]})}
    for(let i=0;i<2;i++)parts.push({g:xf(new T.PlaneGeometry(s,s*.8),c.x*.6+x,y,c.z*.6+z,0,i*Math.PI/2+x,0),...ND,card:1});
    parts.push({g:xf(new T.PlaneGeometry(s*.95,s*.95),c.x*.6+x,y+.15,c.z*.6+z,-Math.PI/2,0,x),...ND,card:1,c:[.9,.95,.9]})}
   const g=build(parts);
@@ -100,7 +100,7 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
   const P=g.attributes.position,C=g.attributes.color,n=g.groups[0].count;for(let i=0;i<n;i++){const y=P.getY(g.index.getX(i)),t=Math.min(1,Math.max(0,(y-2)/5));const vi=g.index.getX(i);C.setXYZ(vi,.82+.5*t,.78+.08*t,.74-.1*t)}
   return g})();
  /* ---------- 자리: 엔진 나무 자리를 그대로 쓴다(바람, 길, 건물 피하기 이미 됨) ---------- */
- const list=K.trees.list,pl=[],dl=[];for(const t of list)(t.sp==="pine"||t.sp==="meta"?pl:dl).push(t);
+ const extra=window.ArmyScenicGroves(K.D,K.trees.list,K.tier,(x,z)=>!!K.buildingAt(x,z)||K.waterAt(x,z)!=null);F.extraTrees=extra.length;F.extraSites=extra;const list=K.trees.list.concat(extra),pl=[],dl=[];for(const t of list)(t.sp==="pine"||t.sp==="meta"?pl:dl).push(t);
  // 숲 영역은 소나무 비율을 높인다(한국 산 = 소나무 + 참나무)
  for(const t of dl.slice())if(hash(t.x*.1,t.z*.1)<.25){pl.push(t);dl.splice(dl.indexOf(t),1)}
  const mk=(geo,arr,name)=>{const m=new T.InstancedMesh(geo,[trunkMat,fol],Math.max(1,arr.length));m.name=name;m.castShadow=HIGH&&SH;m.receiveShadow=SH;m.customDepthMaterial=depth;

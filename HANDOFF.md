@@ -127,3 +127,6 @@ User asked to bring the template's new character model to Army with era-appropri
 - 세 마디: 번호(8명 중 내 차례에 스페이스, E, 단추. 빠르거나 1.1초 늦으면 "번호 다시", 세 번이면 지적), 관물대 점검(8칸 중 3~4개 흐트러짐, 7초, 연습은 9초), 결과(이상 무면 소등). 벌이나 괴롭힘 없음.
 - 생활관 안에서 🫡 단추(#b-army-rollcall)로 연습(기록 안 남음). `ArmyRollcall.start(kind)`.
 - 함정: 이 엔진은 onFrame dt가 0으로 올 때가 있어(일시정지 등) 주기 확인은 performance.now로.
+
+## Scenic realism: woodland density candidate (2026-12-05)
+Latest roll-call runtime 9c023ed4, workflow 47522383881 actual preview and Pages jobs succeeded. User requested extreme visual realism; added deterministic irregular woodland clusters at fictional lake, forest paths and civilian village outskirts, with three species and varied scale/rotation, existing tree clearance, building/road/water exclusion, caps 180/320/480 per graphics tier, and tapered modeled pine branches on mid/high. Shared engine unchanged. 2949 synthetic placement assertions passed in JS; additional pure and PC/mobile smoke assertions committed. Actual world count, visual screenshot review and new Pages run pending. No new sensitive facility or distress mechanics.
