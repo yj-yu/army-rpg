@@ -36,7 +36,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -52,6 +52,7 @@ fs.copyFileSync(new URL("./army-room.js",import.meta.url),path.join(output,"army
 fs.copyFileSync(new URL("./army-px.js",import.meta.url),path.join(output,"army-px.js"));
 fs.copyFileSync(new URL("./army-canteen.js",import.meta.url),path.join(output,"army-canteen.js"));
 fs.copyFileSync(new URL("./army-gym.js",import.meta.url),path.join(output,"army-gym.js"));
+fs.copyFileSync(new URL("./army-fitness.js",import.meta.url),path.join(output,"army-fitness.js"));
 patch("city-main.js",[['실제 지형을 불러오는 중','가상 병영을 불러오는 중'],['Loading real terrain','Loading fictional camp'],['data.worldType!=="neighborhood"&&data.worldType!=="city"','data.worldType!=="fictional"||data.fictional!==true']]);
 patch("player.js",[['function makeStudent(jacket = "#1a5fb4")','function makeStudent(jacket = "#5e6b43")'],['const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };','const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };\n    P.cityJump=()=>{if(!P.jumping)jumpVelocity=5.2;};']]);
 patch("city-runtime.js",[['실제 지도 및 고도 / 건물 높이 대부분 추정','가상의 병영 / 창작 지형과 건물'],['Real map and terrain / mostly estimated building heights','Fictional camp / original scenery'],['p.coordinates?L','p.local?L'],['b.disabled=!p.coordinates','b.disabled=!p.local'],['b.hs==="default"','K.D.fictional||b.hs==="default"'],['txt("b-shops",L("상가","Shops"));','txt("b-shops",L("상가","Shops"));$("b-shops").hidden=true;']]);
@@ -63,6 +64,8 @@ for(const f of ["content.json","stories.json"])fs.copyFileSync(new URL("../"+f,i
 fs.copyFileSync(new URL("./army-props.js",import.meta.url),path.join(output,"army-props.js"));
 fs.copyFileSync(new URL("./army-life.js",import.meta.url),path.join(output,"army-life.js"));
 fs.copyFileSync(new URL("./army-quest.js",import.meta.url),path.join(output,"army-quest.js"));
-patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyLife?.interact())return;']]);
+patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyFitness?.interact()||K.armyLife?.interact())return;']]);
 json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:true,walkableInteriors:["barracks","px","canteen","gym"],firstDayStory:true,pxFestivalStory:true,picnicStory:true,farewellStory:true}});
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");
+
+fs.appendFileSync(path.join(output,"city.css"),'\n#army-fitness{background:#f4f4e9;color:#26382a}#army-fitness progress{width:100%;accent-color:#687b4c}#army-fitness h2{font-size:24px;margin:0 0 10px}.army-fitness-sequence,.army-fitness-buttons{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.army-fitness-sequence span{width:38px;height:38px;display:grid;place-items:center;border-radius:8px;color:#1a2b23;font-size:20px}.army-fitness-sequence .current{outline:3px solid #26382a;outline-offset:2px}.army-fitness-sequence .finished{opacity:.4}.army-fitness-buttons button,#army-fitness-close{min-height:44px}#army-fitness-close{margin-top:12px}\n');

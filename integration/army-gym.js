@@ -22,5 +22,10 @@ for(const b of batches.values()){const g=new T.BufferGeometry();g.setAttribute("
 function sign(title,subtitle,w,h,x,y,z){const c=document.createElement("canvas");c.width=512;c.height=160;const ctx=c.getContext("2d");ctx.fillStyle="#40543f";ctx.fillRect(0,0,512,160);ctx.fillStyle="#f1edda";ctx.textAlign="center";ctx.font="bold 45px sans-serif";ctx.fillText(title,256,65,480);ctx.font="27px sans-serif";ctx.fillText(subtitle,256,125,480);const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.CanvasTexture(c)}));o.position.set(x,y,z);root.add(o)}
 
 sign("솔바람 체력단련실","PINE BREEZE FITNESS",6.2,1.25,0,3.93,hd+.17);sign("천천히, 즐겁게","MOVE AT YOUR OWN PACE",4.1,1.15,0,2.48,-hd+.22);
+// Original wall display: training chalkboard, painted lane graphics and a warm illuminated sign.
+sign("오늘의 운동 기록","PERSONAL BEST / NO RANKINGS",4.2,1.2,-7,2.65,-hd+.22);
+sign("짬보다 중요한 것은 건강","HEALTH BEFORE SENIORITY",4.2,1.2,7,2.65,-hd+.22);
+const decalCanvas=document.createElement("canvas");decalCanvas.width=512;decalCanvas.height=256;const dc=decalCanvas.getContext("2d");dc.clearRect(0,0,512,256);dc.strokeStyle="#deded1";dc.lineWidth=4;dc.strokeRect(12,12,488,232);dc.setLineDash([14,10]);dc.beginPath();dc.moveTo(256,16);dc.lineTo(256,240);dc.stroke();dc.setLineDash([]);dc.fillStyle="#f1edda";dc.font="bold 28px sans-serif";dc.textAlign="center";dc.fillText("404 FITNESS",256,112);dc.font="20px sans-serif";dc.fillText("MOVE • REST • REPEAT",256,151);
+const decal=new T.Mesh(new T.PlaneGeometry(4.4,2.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(decalCanvas),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));decal.rotation.x=-Math.PI/2;decal.position.set(0,.025,1.5);root.add(decal);S.floorGraphic=true;
 const lamp=new T.PointLight("#fff1dc",1.8,24,1.4);lamp.position.set(0,4.4,0);root.add(lamp);function sync(){S.active=window.ArmyRoom.roomAt(P.pos.x,P.pos.z)?.id===R.id;roof.visible=!S.active;lamp.visible=S.active}K.onFrame(sync);sync();S.ready=true;
 });})();
