@@ -20,4 +20,4 @@ Baseline: `0a5be9a2bf82c4f79eac6e2e1007ddcc2798a98a`; successful workflow [47478
 
 ## Iteration record
 - R00: created persistent acceptance-driven queue and agent prompt; confirmed baseline Actions successful. No game runtime changed in this setup commit.
-- Next: R01. If baseline CI becomes red, fix that before R01.
+- R01 candidate: added physical barracks exit on keyboard and CDP touch, actual browser reload with four saved-state comparisons, incident replay/no extra XP and relic no duplicate reward. Existing tests retained. Pending new CI/Pages evidence; do not mark complete yet. Next iteration verifies the candidate, repairs failure if any, then proceeds to R02.

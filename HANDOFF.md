@@ -66,3 +66,6 @@ Player and seven human NPCs use the existing sculpted body rig and gait with ori
 
 ## Ralph baseline
 At 0a5be9a2bf82c4f79eac6e2e1007ddcc2798a98a, workflow 47478500324 completed successfully; previous incident run 47478169607 succeeded too. Created persistent PROMPT_build.md and IMPLEMENTATION_PLAN.md for single-scope iterations with explicit gates, safe main updates and bounded retry. Setup changes docs only; no new game build claimed. Next R01 save and exit regression.
+
+## Ralph R01 regression candidate
+Added actual keyboard/touch exit through the barracks doorway, four persisted RPG subsystem comparisons after reload, replay/no duplicate incident XP, and no duplicate collected relic XP checks. Existing entry and quest tests preserved. Runtime unchanged. New browser run required; no local browser or completed CI claimed. R01 remains unchecked in IMPLEMENTATION_PLAN.md.
