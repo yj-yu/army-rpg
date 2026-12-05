@@ -9,7 +9,13 @@ function routeClear(a,b,pass,height){
  return true;
 }
 function walkStep(a,b,dt){const d=Math.hypot(b.x-a.x,b.z-a.z),m=Math.min(d,1.15*Math.max(0,Math.min(.1,dt)));return d>0?{x:a.x+(b.x-a.x)*m/d,z:a.z+(b.z-a.z)*m/d}:{x:a.x,z:a.z}}
-window.ArmyNpcWalk={routeClear,walkStep};
+// Conversation distance hysteresis avoids rapid walk/idle switching near the boundary.
+function approachHold(held,d){return d<=(held?7:6)}
+function turnTowards(yaw,target,dt){
+ const delta=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw)),limit=3*Math.max(0,Math.min(.1,dt));
+ return yaw+Math.max(-limit,Math.min(limit,delta));
+}
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -27,7 +33,7 @@ function relocate(){
   const p=locate(zone,occupied);if(!p)continue;
   // Keep a nearby actor available for dialogue; defer schedule changes at either end.
   if(a.anchor&&(distance(a.mesh.position,P.pos)<65||distance(p,P.pos)<65))continue;
-  a.anchor={...p};a.target=null;a.pause=.8;a.phase=0;a.walked=a.walked||0;a.moving=false;
+  a.anchor={...p};a.target=null;a.pause=.8;a.phase=0;a.walked=a.walked||0;a.moving=false;a.nearPlayer=false;
   a.mesh.position.set(p.x,K.hAt(p.x,p.z),p.z);a.mesh.visible=true;a.zone=zone.id;a.period=now;
  }
 }
@@ -37,8 +43,10 @@ function pass(a,x,z){
 }
 function walk(a,dt){
  const m=a.mesh,pos=m.position,d=distance(pos,P.pos);a.moving=false;
- if(d<=6||d>32||document.querySelector("dialog[open]")){
-  if(d<=6)m.rotation.y=Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z);
+ a.nearPlayer=approachHold(a.nearPlayer,d);
+ if(a.nearPlayer||d>32||document.querySelector("dialog[open]")){
+  // Do not snap to an arbitrary angle when the player and NPC share a position.
+  if(a.nearPlayer&&d>.2)m.rotation.y=turnTowards(m.rotation.y,Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z),dt);
   if(d<=32)K.humanGait?.(m,a.phase||0,false,false,0);return;
  }
  const safe=(x,z)=>pass(a,x,z),clear=(from,to)=>routeClear(from,to,safe,K.hAt);
