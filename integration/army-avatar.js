@@ -36,6 +36,8 @@ S.avatar={
  swatch:{top:["#5d6847","#3f4733","#8a8660","#9aa0a6","#f2f0e8","#2b2f36","#1a5fb4","#c0392b"],bottom:["#5d6847","#3f4733","#25282c","#8a8660","#d9d6cb","#1f2430","#344b5e","#5d5a52"],shoes:["#1d1d1d","#3a3226","#2a2d31","#f2f2f2","#6b4426"]},
  crowd:{hats:["patrolcap","patrolcap","patrolcap","armyhelmet"],hatRate:200,back:[],outer:["liner"],outerRate:40,glassRate:12,faces:[1,1,2,3,4,9,10,11,12],hair:["#1d1b1a","#1d1b1a","#1d1b1a","#2b211c"]},
  // 병영 사람들은 전투복이 기본, 가끔 깔깔이
+ // 먼 사람(한 자세로 구운 캐릭터)은 무늬 셰이더를 못 쓰니 전투복을 국방색 단색으로
+ far(look){const u=id=>UNIFORM.has(String(id||"").split("-")[1]);return {top:u(look.top)&&!look.colors?.top?"#5b6545":undefined,legs:u(look.legs)&&!look.colors?.bottom?"#535c3f":undefined,feet:u(look.feet)?"#24221f":undefined};},
  seed(raw){raw.top=raw.body==="f"?"f-soldier-top":"m-swat-top";raw.legs=raw.body==="f"?"f-soldier-legs":"m-swat-legs";raw.feet=raw.body==="f"?"f-soldier-feet":"m-swat-feet";raw.head=raw.body==="f"?"f-soldier-head":"m-suit-head";raw.hair=null;raw.tie=0;},
  // 이야기 NPC: 역할마다 모습
  lookFor(rig){const id=/^army-npc-(\w+)/.exec(rig?.name||"")?.[1];if(!id)return null;
