@@ -107,3 +107,32 @@ assert.equal(scheduleRoute(home,field,x=>x<45||x>55,flat),null);
 assert.equal(scheduleRoute(home,{x:181,z:0},()=>true,flat),null);
 assert.equal(scheduleRoute(home,field,()=>true,x=>x<45?0:2),null);
 console.log("NPC schedule pilot: direct route, detour, swept steps and unreachable rejection passed");
+
+// A dynamic obstruction must not leave the active commute stuck forever or warp its actor.
+const {retryScheduleRoute}=motionContext.window.ArmyNpcWalk;
+const pausedAt={x:40,z:0},destination={x:100,z:0};
+const trip={zone:"field",period:"afternoon",destination,points:[destination]};
+const initialPoints=trip.points;
+let checks=0;
+const blockedPass=(x,z)=>{checks++;return x<45||x>55};
+assert.equal(retryScheduleRoute(trip,pausedAt,1,blockedPass,flat),false);
+for(let i=0;i<28;i++)assert.equal(retryScheduleRoute(trip,pausedAt,.1,blockedPass,flat),false);
+assert.equal(checks,0,"no early route-search cost");
+for(let i=0;i<2;i++)retryScheduleRoute(trip,pausedAt,.1,blockedPass,flat);
+assert(checks>0,"retry after sustained blockage");
+assert.equal(trip.points,initialPoints,"retain current route on failed search");
+assert.equal(trip.destination,destination);
+assert.equal(trip.zone,"field");
+assert.equal(pausedAt.x,40,"no position mutation");
+const failedChecks=checks;
+for(let i=0;i<90;i++)assert.equal(retryScheduleRoute(trip,pausedAt,.1,blockedPass,flat),false);
+assert.equal(checks,failedChecks,"back off after failed search");
+let recovered=false;
+for(let i=0;i<12;i++)if(retryScheduleRoute(trip,pausedAt,.1,detourPass,flat)){recovered=true;break}
+assert(recovered,"recover by finding a safe detour");
+assert.equal(trip.points.length,3);
+let retryPoint=pausedAt;
+for(const goal of trip.points){assert(routeClear(retryPoint,goal,detourPass,flat));retryPoint=goal}
+assert.equal(retryPoint.x,destination.x);assert.equal(retryPoint.z,destination.z);
+assert.equal(trip.period,"afternoon");
+console.log("NPC commute retry: bounded search, failed-route retention, safe detour and backoff passed");

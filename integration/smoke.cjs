@@ -281,6 +281,8 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
   }
   if(!view)throw Error("no dry commute observation point");
   P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
+  // Aim the real chase camera toward the coach, not the unrelated futsal goal.
+  P.cam.yaw=Math.atan2(view.x-start.x,view.z-start.z)+.15;P.cam.pitch=.12;P.cam.dist=7;
   k.clock.pause();k.clock.setTime(12,0);
   return {start,view,walked:a.walked||0};
  });
@@ -289,6 +291,11 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
   const d=Math.hypot(v.x-c.start.x,v.z-c.start.z);
   return a.trip?.zone==="field"&&a.zone==="sports"&&a.walked>c.walked+.3&&d>.3&&d<15&&!k.player.blocked(v.x,v.z)&&k.waterAt(v.x,v.z)==null;
  },commute,{timeout:45000});
+ await p.waitForFunction(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach");
+  const v=new k.T.Vector3(a.mesh.position.x,a.mesh.position.y+1.1,a.mesh.position.z).project(k.camera);
+  return a.mesh.visible&&v.z>-1&&v.z<1&&Math.abs(v.x)<.9&&Math.abs(v.y)<.9;
+ },{},{timeout:15000});
  await p.screenshot({path:path.join(out,name+"-npc-scheduled-commute.png")});
  const stopped=await p.evaluate(()=>{
   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player;

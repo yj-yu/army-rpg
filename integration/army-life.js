@@ -29,7 +29,16 @@ function scheduleRoute(a,b,pass,height){
  }
  return null;
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute};
+// Only retry after sustained blockage; keep the current destination and never warp.
+function retryScheduleRoute(trip,position,dt,pass,height){
+ trip.blockedFor=(trip.blockedFor||0)+Math.max(0,Math.min(.1,dt));
+ if(trip.blockedFor<(trip.retryAfter||3))return false;
+ trip.blockedFor=0;trip.retryAfter=10;
+ const points=scheduleRoute(position,trip.destination,pass,height);
+ if(!points)return false;
+ trip.points=points;return true;
+}
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -83,13 +92,13 @@ function walk(a,dt){
   const goal=a.trip.points[0],next=walkStep(pos,goal,dt);
   if(clear(pos,next)){
    const moved=distance(pos,next);
-   if(moved>0){m.rotation.y=turnTowards(m.rotation.y,Math.atan2(next.x-pos.x,next.z-pos.z),dt);
+   if(moved>0){a.trip.blockedFor=0;a.trip.retryAfter=3;m.rotation.y=turnTowards(m.rotation.y,Math.atan2(next.x-pos.x,next.z-pos.z),dt);
     pos.set(next.x,K.hAt(next.x,next.z),next.z);a.phase=(a.phase||0)+moved*5;a.walked+=moved;a.moving=true;}
    if(distance(pos,goal)<.015){
     a.trip.points.shift();
     if(!a.trip.points.length){a.anchor=a.trip.destination;a.zone=a.trip.zone;a.period=a.trip.period;a.trip=null;a.pause=1.4}
    }
-  }
+  }else retryScheduleRoute(a.trip,pos,dt,safe,K.hAt);
   if(d<=32)K.humanGait?.(m,a.phase||0,false,false,a.moving?.55:0);
   return;
  }
