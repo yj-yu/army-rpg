@@ -120,3 +120,10 @@ User asked to bring the template's new character model to Army with era-appropri
 - 로컬 검사: 엔진 고정본 0aebf79로 빌드, `node integration/smoke.cjs` 데스크톱, 휴대폰 모두 통과. high 화면 그리기 호출 약 190(전 150).
 - 다음: 생활관 안 극사실(모포 각, 관물대 정리, 형광등), 비와 눈 때 웅덩이, 제설 놀이, 점호 상호작용, 휴대폰 성능 확인.
 - 2~4차(같은 날): army-barracks-life.js(생활관 군화, 슬리퍼, 전투모, 시계, 거울, 소화기, TV, 수칙판), army-real.js 막사 외벽 캔버스 다시 그림, 덤불은 셰이더로 겨울 회양목 빛, army-snow.js(첫날 3월 2일 아침 눈, 겨울 다른 날 35% 새벽 눈, 땅과 지붕 눈 덮임, 길 위를 걸으면 넉가래로 치우는 마스크, 발자국, 진행률 92%면 "제설 완료, 그런데 또 눈" 방송, 저장 army.snow.v1). 눈은 ?weather=off(smoke)에서 꺼진다. 휴대폰 low 그리기 호출 62.
+
+## 극사실 5차: 점호 (2026-12-05)
+- `integration/army-rollcall.js`(build.mjs가 army-snow 뒤에 넣음, `?real=off`로 끔). 저장 `army.rollcall.v1` {done, clean, streak, best, last}.
+- 게임 시각 06:30(아침), 22:00(저녁)에 열림. 생활관 밖이면 "현재원 일곱 명" 방송, 15분 안에 생활관(ArmyRoom.roomInside)에 들어오면 시작, 넘기면 연속 기록 끊김.
+- 세 마디: 번호(8명 중 내 차례에 스페이스, E, 단추. 빠르거나 1.1초 늦으면 "번호 다시", 세 번이면 지적), 관물대 점검(8칸 중 3~4개 흐트러짐, 7초, 연습은 9초), 결과(이상 무면 소등). 벌이나 괴롭힘 없음.
+- 생활관 안에서 🫡 단추(#b-army-rollcall)로 연습(기록 안 남음). `ArmyRollcall.start(kind)`.
+- 함정: 이 엔진은 onFrame dt가 0으로 올 때가 있어(일시정지 등) 주기 확인은 performance.now로.
