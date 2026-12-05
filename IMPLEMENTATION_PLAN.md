@@ -1,0 +1,23 @@
+# ARMY RPG implementation plan — Ralph loop
+
+Baseline: `0a5be9a2bf82c4f79eac6e2e1007ddcc2798a98a`; successful workflow [47478500324](https://github.com/yj-yu/army-rpg/actions/runs/47478500324). Prior incident and free-roam workflows also succeeded. Public live URL is not independently verified from the previous execution environment. Mark a task complete only with its actual acceptance evidence.
+
+## Priority queue (one item per iteration)
+- [ ] R01 — PC/mobile regression coverage: reload restores story, exploration, incident and fitness saves; no duplicate XP/claims; real walking through a room exit. Add assertions and verify actual CI/Pages steps.
+- [ ] R02 — Validate all six incident routes: each can spawn four reachable objects, accept near-only pickup, reject distant return, save/restore partial progress, finish once and replay without extra XP. Browser or deterministic plus targeted browser evidence.
+- [ ] R03 — Character identity: original smooth head/hair variants and role-specific silhouettes; existing gait, jump and collisions stay unchanged; verify player and seven NPCs render on PC/mobile.
+- [ ] R04 — Natural NPC animation: short safe walks and expressive idle gestures with no wall/water penetration; maintain dialogue and quest reachability, no teleport in camera view if feasible.
+- [ ] R05 — RPG unified progress: display story, incident, fitness and exploration achievements in one clear HUD/journal; existing save keys migrate safely, no repeated reward duplication; give new players a short first objective.
+- [ ] R06 — Actual movement-based minigame: a fictional futsal dribble/goal game with touch and keyboard, visible ball, scoring, restart and saved personal best. Non-combat; no forced exercise.
+- [ ] R07 — Friendly NPC relationship and original recurring dialogue choices, with distinct roles and non-punitive progress; save across reload, new content unlocked by interactions.
+- [ ] R08 — Detailed civilian village/living-quarter exterior geometry: door frames, modeled window reveals, eaves, material variation and weathering; preserve collision and entrances. Capture before/after PC and mobile images; no claim of photographic realism without review.
+- [ ] R09 — Lake/river/forest art pass: varied shoreline vegetation, gentle water reflection/highlight, no obstruction of walkable quest points; tiered cost; review screenshots.
+- [ ] R10 — Add one original walkable communal interior (laundry, library or lounge) with detailed custom furniture, lighting, interactable activity and real doorway tests.
+- [ ] R11 — Rotating in-game-time community events and meaningful repeatable rewards without streak penalties; validate deterministic schedule and one-time claims.
+- [ ] R12 — Inventory/crafting/snack interactions: benign original items, resource conservation and saved ownership; no real money.
+- [ ] R13 — Shared engine compatible social/coop prototype only if supported backend and permission exist; verify join/leave/reconnect. Do not fake multiplayer.
+- [ ] R14 — Release review: high/mid/low graphics, actual mobile input and regression, public Pages reachability if accessible, hub entry verification. Record objective limitations and remaining visual/gameplay targets.
+
+## Iteration record
+- R00: created persistent acceptance-driven queue and agent prompt; confirmed baseline Actions successful. No game runtime changed in this setup commit.
+- Next: R01. If baseline CI becomes red, fix that before R01.

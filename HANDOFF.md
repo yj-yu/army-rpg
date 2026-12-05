@@ -63,3 +63,6 @@ Previous free-roam run 47467363912 succeeded. Six original fictional life-comedy
 
 ## Original character uniform candidate
 Player and seven human NPCs use the existing sculpted body rig and gait with original role-specific uniform cloth patterns, mapped sleeves/trousers, modeled cap/visor, chest pockets, collar, buttons and name patch; cook apron, no student backpack or visible straps. Fictional palette, not a replica of an official uniform or rank insignia. 32 deterministic fabric checks passed. Pinned upstream hook anchors validated, browser checks extended for profiles, map and existing rig. New CI pending; no facial rig/animation or new body skeleton, real frame performance and visual quality unverified. Army repo only.
+
+## Ralph baseline
+At 0a5be9a2bf82c4f79eac6e2e1007ddcc2798a98a, workflow 47478500324 completed successfully; previous incident run 47478169607 succeeded too. Created persistent PROMPT_build.md and IMPLEMENTATION_PLAN.md for single-scope iterations with explicit gates, safe main updates and bounded retry. Setup changes docs only; no new game build claimed. Next R01 save and exit regression.
