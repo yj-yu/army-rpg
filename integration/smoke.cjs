@@ -307,5 +307,66 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
  await p.evaluate(c=>{const k=window.__g;k.player.pos.set(c.view.x,k.hAt(c.view.x,c.view.z),c.view.z)},commute);
  await p.waitForFunction(s=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach");return !a.nearPlayer&&a.trip?.zone==="field"&&Math.hypot(a.mesh.position.x-s.x,a.mesh.position.z-s.z)>.25},stopped,{timeout:45000});
  console.log(name+" NPC schedule pilot: clock-triggered physical commute, approach pause and resume passed");
+ // Finish the actual trip at normal NPC speed; do not set actor coordinates, route,
+ // gait or clock speed. Move the player off the remaining path to observe arrival.
+ const arrival=await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player;
+  if(!a.trip||a.trip.zone!=="field")throw Error("expected active coach commute");
+  const goal={...a.trip.destination},start={x:a.mesh.position.x,z:a.mesh.position.z};
+  const route=[start,...a.trip.points];
+  const segmentDistance=(p,u,v)=>{
+   const dx=v.x-u.x,dz=v.z-u.z,t=Math.max(0,Math.min(1,((p.x-u.x)*dx+(p.z-u.z)*dz)/(dx*dx+dz*dz||1)));
+   return Math.hypot(p.x-u.x-t*dx,p.z-u.z-t*dz);
+  };
+  const dry=(x,z)=>!P.blocked(x,z)&&k.waterAt(x,z)==null&&Number.isFinite(k.hAt(x,z));
+  let view=null;
+  for(const radius of [10,12,15]){for(let i=0;i<16;i++){
+   const angle=i*Math.PI/8,q={x:goal.x+radius*Math.cos(angle),z:goal.z+radius*Math.sin(angle)};
+   if(!dry(q.x,q.z)||route.slice(1).some((v,j)=>segmentDistance(q,route[j],v)<8.5))continue;
+   if(!window.ArmyNpcWalk.routeClear(q,goal,dry,k.hAt))continue;
+   if(k.armyLife.actors.some(o=>o!==a&&o.mesh?.visible&&Math.hypot(q.x-o.mesh.position.x,q.z-o.mesh.position.z)<2))continue;
+   view=q;break;
+  }if(view)break}
+  if(!view)throw Error("no safe off-route arrival viewpoint");
+  P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
+  P.cam.yaw=Math.atan2(view.x-goal.x,view.z-goal.z)-.13;P.cam.pitch=.1;P.cam.dist=5;
+  window.__armyArrivalQA={x:start.x,z:start.z,walked:a.walked,samples:0};
+  return {goal,start,walked:a.walked,view};
+ });
+ await p.waitForFunction(c=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,s=window.__armyArrivalQA;
+  const displacement=Math.hypot(v.x-s.x,v.z-s.z),walkDelta=a.walked-s.walked;
+  if(!Number.isFinite(walkDelta)||walkDelta<-.001||displacement>walkDelta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)
+   throw Error("invalid commute sample "+JSON.stringify({x:v.x,z:v.z,displacement,walkDelta}));
+  s.x=v.x;s.z=v.z;s.walked=a.walked;s.samples++;
+  return !a.trip&&a.zone==="field"&&a.period==="afternoon"&&Math.hypot(v.x-c.goal.x,v.z-c.goal.z)<.2;
+ },arrival,{polling:250,timeout:480000});
+ const arrived=await p.evaluate(c=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position;
+  const result={zone:a.zone,period:a.period,trip:!!a.trip,distance:Math.hypot(v.x-c.goal.x,v.z-c.goal.z),walked:a.walked-c.walked,minimum:Math.hypot(c.start.x-c.goal.x,c.start.z-c.goal.z),samples:window.__armyArrivalQA.samples};
+  delete window.__armyArrivalQA;return result;
+ },arrival);
+ assert(arrived.zone==="field"&&arrived.period==="afternoon"&&!arrived.trip&&arrived.distance<.2&&arrived.walked>=arrived.minimum-.1&&arrived.samples>10,JSON.stringify(arrived));
+ await p.screenshot({path:path.join(out,name+"-npc-scheduled-arrival.png")});
+ // Prove the moved quest NPC is still reachable using the usual input.
+ await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player,v=a.mesh.position;
+  let q=null;
+  for(let i=0;i<16;i++){
+   const t=i*Math.PI/8,x=v.x+2.5*Math.cos(t),z=v.z+2.5*Math.sin(t);
+   if(P.blocked(x,z)||k.waterAt(x,z)!=null||!Number.isFinite(k.hAt(x,z)))continue;
+   if(k.armyLife.actors.some(o=>o!==a&&o.mesh?.visible&&Math.hypot(x-o.mesh.position.x,z-o.mesh.position.z)<=3))continue;
+   q={x,z};break;
+  }
+  if(!q)throw Error("no safe coach dialogue approach after arrival");
+  P.clearInput();P.pos.set(q.x,k.hAt(q.x,q.z),q.z);
+ });
+ await p.waitForFunction(()=>{const a=window.__g.armyLife.actors.find(a=>a.id==="coach");return a.zone==="field"&&a.nearPlayer&&!a.moving},{},{timeout:15000});
+ if(name==="desktop")await p.keyboard.press("e");else await p.locator("#b-act").click();
+ await p.waitForFunction(()=>window.__g.armyLife.lastTalk==="coach"&&!document.getElementById("card").hidden,{},{timeout:15000});
+ await p.screenshot({path:path.join(out,name+"-npc-arrival-dialogue.png")});
+ await p.locator("#card button").click();
+ console.log(name+" NPC arrival and normal-input dialogue passed "+JSON.stringify(arrived));
+
 
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
