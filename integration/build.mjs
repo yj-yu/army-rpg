@@ -36,7 +36,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="army-journey.js"></script><script src="army-incidents.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-character.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="army-journey.js"></script><script src="army-incidents.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -49,6 +49,7 @@ patch("player.js",[
 ]);
 write("army-room-data.js","(()=>{const ROOM="+JSON.stringify(ROOM)+",PX="+JSON.stringify(PX)+",CANTEEN="+JSON.stringify(CANTEEN)+",GYM="+JSON.stringify(GYM)+",ROOMS=[ROOM,PX,CANTEEN,GYM];"+roomAt.toString()+";"+roomInside.toString()+";"+roomBlocked.toString()+";window.ArmyRoom={ROOM,PX,CANTEEN,GYM,ROOMS,roomAt,roomInside,roomBlocked};})();");
 fs.copyFileSync(new URL("./army-materials.js",import.meta.url),path.join(output,"army-materials.js"));
+fs.copyFileSync(new URL("./army-character.js",import.meta.url),path.join(output,"army-character.js"));
 fs.copyFileSync(new URL("./army-village.js",import.meta.url),path.join(output,"army-village.js"));
 fs.copyFileSync(new URL("./army-room.js",import.meta.url),path.join(output,"army-room.js"));
 fs.copyFileSync(new URL("./army-px.js",import.meta.url),path.join(output,"army-px.js"));
@@ -56,7 +57,7 @@ fs.copyFileSync(new URL("./army-canteen.js",import.meta.url),path.join(output,"a
 fs.copyFileSync(new URL("./army-gym.js",import.meta.url),path.join(output,"army-gym.js"));
 fs.copyFileSync(new URL("./army-fitness.js",import.meta.url),path.join(output,"army-fitness.js"));
 patch("city-main.js",[['실제 지형을 불러오는 중','가상 병영을 불러오는 중'],['Loading real terrain','Loading fictional camp'],['data.worldType!=="neighborhood"&&data.worldType!=="city"','data.worldType!=="fictional"||data.fictional!==true']]);
-patch("player.js",[['function makeStudent(jacket = "#1a5fb4")','function makeStudent(jacket = "#5e6b43")'],['const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };','const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };\n    P.cityJump=()=>{if(!P.jumping)jumpVelocity=5.2;};']]);
+patch("player.js",[['function makeStudent(jacket = "#1a5fb4")','function makeStudent(jacket = "#5e6b43", profile = "player")'],['const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };','const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };\n    P.cityJump=()=>{if(!P.jumping)jumpVelocity=5.2;};']]);
 patch("city-runtime.js",[['실제 지도 및 고도 / 건물 높이 대부분 추정','가상의 병영 / 창작 지형과 건물'],['Real map and terrain / mostly estimated building heights','Fictional camp / original scenery'],['p.coordinates?L','p.local?L'],['b.disabled=!p.coordinates','b.disabled=!p.local'],['b.hs==="default"','K.D.fictional||b.hs==="default"'],['txt("b-shops",L("상가","Shops"));','txt("b-shops",L("상가","Shops"));$("b-shops").hidden=true;']]);
 fs.appendFileSync(path.join(output,"city.css"),'\n#loading,#places-close{background:#3f5035}#hint{background:#26382aee}header{border:1px solid #9aa68b}#stick{background:#394b3580}#menu button,#menu a{color:#293b28}#stick i{pointer-events:none}\n');
 write("school.js","window.SCHOOL="+JSON.stringify({id:"army",short:["군대","Army"],full:["제404 생활대대","404th Life Battalion"],campus:["가상 병영","Fictional camp"],start:w.spawn,yaw:0,colors:{main:"#5e6b43"},worldType:"fictional"})+";\n");
@@ -76,3 +77,5 @@ fs.appendFileSync(path.join(output,"city.css"),'\n#army-fitness{background:#f4f4
 
 // Higher near-field foliage geometry only on high, preserving far LOD and low-tier budget.
 patch("campus-nature.js",[['LOW ? 0 : 1, -2.4, 2.4, LOW ? .06 : .1','LOW ? 0 : HIGH ? 2 : 1, -2.4, 2.4, LOW ? .06 : .12'],['LOW ? 5 : 7, 1, true','LOW ? 5 : 10, 1, true'],['LOW ? 6 : 8);','LOW ? 6 : HIGH ? 12 : 10);']]);
+
+patch("player.js",[['const strap=detail(torso,"#353b40",side*.155,1.13,.116,.026,.265,.018);','const strap=detail(torso,"#353b40",side*.155,1.13,.116,.026,.265,.018);strap.visible=false;'],['g.traverse(o => { if (o.isMesh) o.castShadow = true; });\n      return g;','window.ArmyCharacter.dress(g,profile);g.traverse(o => { if (o.isMesh) o.castShadow = true; });\n      return g;']]);
