@@ -36,7 +36,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -48,6 +48,7 @@ patch("player.js",[
  ['camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);','if(indoor)cyy=Math.min(cyy,K.hAt(P.pos.x,P.pos.z)+3.35);camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);']
 ]);
 write("army-room-data.js","(()=>{const ROOM="+JSON.stringify(ROOM)+",PX="+JSON.stringify(PX)+",CANTEEN="+JSON.stringify(CANTEEN)+",GYM="+JSON.stringify(GYM)+",ROOMS=[ROOM,PX,CANTEEN,GYM];"+roomAt.toString()+";"+roomInside.toString()+";"+roomBlocked.toString()+";window.ArmyRoom={ROOM,PX,CANTEEN,GYM,ROOMS,roomAt,roomInside,roomBlocked};})();");
+fs.copyFileSync(new URL("./army-materials.js",import.meta.url),path.join(output,"army-materials.js"));
 fs.copyFileSync(new URL("./army-room.js",import.meta.url),path.join(output,"army-room.js"));
 fs.copyFileSync(new URL("./army-px.js",import.meta.url),path.join(output,"army-px.js"));
 fs.copyFileSync(new URL("./army-canteen.js",import.meta.url),path.join(output,"army-canteen.js"));
