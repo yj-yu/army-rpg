@@ -36,7 +36,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-character.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="army-journey.js"></script><script src="army-incidents.js"></script><script src="army-futsal.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-character.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="army-journey.js"></script><script src="army-incidents.js"></script><script src="army-futsal.js"></script><script src="army-avatar.js"></script><script src="campus-style.js"></script><script src="campus-avatar.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -70,6 +70,10 @@ fs.copyFileSync(new URL("./army-quest.js",import.meta.url),path.join(output,"arm
 fs.copyFileSync(new URL("./army-journey.js",import.meta.url),path.join(output,"army-journey.js"));
 fs.copyFileSync(new URL("./army-incidents.js",import.meta.url),path.join(output,"army-incidents.js"));
 fs.copyFileSync(new URL("./army-futsal.js",import.meta.url),path.join(output,"army-futsal.js"));
+// Shared character kit copied verbatim from yj-yu/univ-rpg-template (see integration/avatar/SOURCE.md); Army outfits live in army-avatar.js.
+fs.copyFileSync(new URL("./army-avatar.js",import.meta.url),path.join(output,"army-avatar.js"));
+for(const f of ["campus-style.js","campus-avatar.js"])fs.copyFileSync(new URL("./avatar/"+f,import.meta.url),path.join(output,f));
+fs.cpSync(new URL("./avatar/avatar-assets",import.meta.url),path.join(output,"avatar-assets"),{recursive:true});
 patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyFutsal?.interact()||K.armyFitness?.interact()||K.armyLife?.interact())return;']]);
 json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:true,walkableInteriors:["barracks","px","canteen","gym"],firstDayStory:true,pxFestivalStory:true,picnicStory:true,farewellStory:true}});
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");
