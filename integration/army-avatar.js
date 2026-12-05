@@ -21,6 +21,8 @@ const camoMat=T=>{if(!capCamo){capCamo=new T.MeshStandardMaterial({color:"#fffff
 const UNIFORM=new Set(["swat","soldier"]);
 S.avatar={
  key:"army.avatar.v1",varsity:false,replacePresets:true,start:"army-combat",
+ // Everyday fictional uniforms are available from level one, including after changing clothes.
+ unlocks:{swat:0,soldier:0},
  outfits:["swat","soldier","casual2","casualhoodie","casual","suit","formal"],
  everyday:["swat","soldier"],
  presets:[

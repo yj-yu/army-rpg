@@ -105,10 +105,37 @@ assert(await p.evaluate(best=>{const s=window.__g.armyFutsal.snapshot();return s
 await p.locator("#army-futsal-stop").click();
 console.log(name+" futsal: physical dribble, input shot, positive record and restart passed");
 
+
+ // RIG-004: test the visible shared skeletal character, not only its hidden fallback.
+ const readyAvatar=()=>p.waitForFunction(()=>{const k=window.__g,a=k?.avatar;return a?.status==="ready"&&a.skinCount>0&&a.model&&k.player.mesh.getObjectByName("etaverse-avatar")&&!k.player.mesh.userData.figure.visible;},{},{timeout:30000});
+ await readyAvatar();
+ const liveSkin=await p.evaluate(()=>{const a=window.__g.avatar;let n=0;a.model.traverse(o=>{if(o.isSkinnedMesh&&o.skeleton?.bones.length&&o.geometry?.attributes?.skinWeight)n++});return {n,preset:a.profile.preset}});
+ assert(liveSkin.n>0&&liveSkin.preset==="army-combat",JSON.stringify(liveSkin));
+ const wardrobe=async(label,preset)=>{
+  await p.evaluate(()=>window.__g.avatar.open());
+  const dialog=p.locator("#avatar-wardrobe");await dialog.waitFor({state:"visible"});
+  const option=dialog.locator(".aw-chip").filter({hasText:label});
+  assert.equal(await option.count(),1,"Unique outfit "+preset);
+  assert(await option.isEnabled(),"Ordinary outfit must not require level six: "+preset);
+  await option.click();
+  await dialog.locator(".aw-ok").click();
+  await dialog.waitFor({state:"hidden",timeout:30000});
+  await readyAvatar();
+  assert.equal(await p.evaluate(()=>window.__g.avatar.profile.preset),preset);
+  assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem("army.avatar.v1")).preset),preset);
+ };
+ await wardrobe(/^(체육복|PT kit)$/,"army-pt");
+ await p.screenshot({path:path.join(out,name+"-wardrobe-pt.png")});
+ console.log(name+" shared avatar: visible skeletal model and PT wardrobe saved");
+
 const snapshots=()=>p.evaluate(()=>{const k=window.__g;return {story:k.armyQuest.snapshot(),journey:k.armyJourney.snapshot(),incidents:k.armyIncidents.snapshot(),fitness:{...k.armyFitness.records},futsalBest:k.armyFutsal.snapshot().best}});
 const beforeReload=await snapshots();assert.equal(beforeReload.story.xp,230);assert.equal(beforeReload.incidents.xp,45);assert.equal(beforeReload.fitness.treadmill,90);
 await p.evaluate(()=>{const k=window.__g;k.player.clearInput();k.player.pos.set(0,k.hAt(0,0),0)});
 await p.reload();await p.waitForFunction(()=>{const k=window.__g;return k?.armyQuest?.ready&&k?.armyJourney?.ready&&k?.armyIncidents?.ready&&k?.armyFitness?.ready&&k?.armyFutsal?.ready&&k?.armyLife?.ready&&k?.armyProps?.ready&&k?.renderer.info.render.calls>0},{},{timeout:90000});
+await readyAvatar();assert.equal(await p.evaluate(()=>window.__g.avatar.profile.preset),"army-pt","PT outfit restored on actual reload");
+await wardrobe(/^(전투복|Combat uniform)$/,"army-combat");
+await p.screenshot({path:path.join(out,name+"-wardrobe-combat.png")});
+console.log(name+" shared avatar: PT reload and return to combat uniform passed");
 const restored=await snapshots();assert.deepEqual(restored,beforeReload,"Saved RPG progress including futsal record must survive actual browser reload");assert.equal(restored.futsalBest,futsalBest.best);console.log(name+" futsal: record restored after reload");
 await p.locator("#b-army-quest").click();assert.equal(await p.locator("#army-quest-talk").count(),0);await p.locator("#army-quest-close").click();
 await p.locator("#b-army-incidents").click();await p.locator("#army-incident-start-laundry").click();for(let i=0;i<4;i++){await p.evaluate(i=>{const k=window.__g,o=k.armyIncidents.objects[i].mesh;k.player.pos.set(o.position.x,k.hAt(o.position.x,o.position.z),o.position.z)},i);await p.waitForFunction(i=>window.__g.armyIncidents.snapshot().found.includes(i),i)}await p.evaluate(()=>{const k=window.__g,[x,z]=k.armyIncidents.home;k.player.pos.set(x,k.hAt(x,z),z)});await p.locator("#b-army-incidents").click();await p.locator("#army-incident-finish").click();assert.equal(await p.evaluate(()=>window.__g.armyIncidents.snapshot().xp),45,"Replay must not grant additional XP");await p.locator("#army-incidents-close").click();

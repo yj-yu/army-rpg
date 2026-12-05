@@ -41,3 +41,18 @@ import {scenicGroves} from "../map/scenic-groves.mjs";
 const sceneTest={"bounds":[-1200,-1050,1200,1050],"a":[{"t":"water","p":[[230,100],[650,100],[650,400],[230,400]]}],"b":[{"p":[[530,-320],[650,-320],[650,-230],[530,-230]]}],"r":[{"t":"path","p":[[0,0],[440,75]]}]};
 for(const tier of ["low","mid","high"]){const a=scenicGroves(sceneTest,[],tier);assert.deepEqual(a,scenicGroves(sceneTest,[],tier));assert(a.length>0&&a.length<=({low:180,mid:320,high:480}[tier]));for(let i=0;i<a.length;i++){const p=a[i];assert(Number.isFinite(p.x+p.z+p.s));assert(a.slice(0,i).every(q=>Math.hypot(p.x-q.x,p.z-q.z)>=(tier==="low"?7:5.8)-1e-8));assert(!(p.x>=230&&p.x<=650&&p.z>=100&&p.z<=400));}}
 console.log("Scenic woodland deterministic placement and tier budgets passed");
+
+/* RIG-004: Army's ordinary outfits must not inherit campus level-six SWAT/soldier locks. */
+const uniformConfig={window:{SCHOOL:{}}};
+vm.runInNewContext(fs.readFileSync(new URL("../integration/army-avatar.js",import.meta.url),"utf8"),uniformConfig,{timeout:2000});
+const armyAvatarConfig=uniformConfig.window.SCHOOL.avatar;
+const avatarManifest=read("../integration/avatar/avatar-assets/manifest.json");
+const avatarParts=new Map(avatarManifest.parts.map(p=>[p.id,p]));
+const outfitUnlocks={...avatarManifest.unlocks,...armyAvatarConfig.unlocks};
+assert.equal(armyAvatarConfig.presets.length,8);
+for(const preset of armyAvatarConfig.presets)for(const slot of ["head","top","legs","feet"]){
+ const part=avatarParts.get(preset[slot]);
+ assert(part&&part.body===preset.body&&part.slot===slot,preset.id+" missing compatible "+slot);
+ assert.equal(outfitUnlocks[part.outfit]||0,0,preset.id+" must be selectable at level one: "+slot);
+}
+console.log("Army wardrobe: all eight everyday presets available from level one (32 part checks)");
