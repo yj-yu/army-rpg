@@ -55,4 +55,66 @@ const restored=await snapshots();assert.deepEqual(restored,beforeReload,"Saved R
 await p.locator("#b-army-quest").click();assert.equal(await p.locator("#army-quest-talk").count(),0);await p.locator("#army-quest-close").click();
 await p.locator("#b-army-incidents").click();await p.locator("#army-incident-start-laundry").click();for(let i=0;i<4;i++){await p.evaluate(i=>{const k=window.__g,o=k.armyIncidents.objects[i].mesh;k.player.pos.set(o.position.x,k.hAt(o.position.x,o.position.z),o.position.z)},i);await p.waitForFunction(i=>window.__g.armyIncidents.snapshot().found.includes(i),i)}await p.evaluate(()=>{const k=window.__g,[x,z]=k.armyIncidents.home;k.player.pos.set(x,k.hAt(x,z),z)});await p.locator("#b-army-incidents").click();await p.locator("#army-incident-finish").click();assert.equal(await p.evaluate(()=>window.__g.armyIncidents.snapshot().xp),45,"Replay must not grant additional XP");await p.locator("#army-incidents-close").click();
 await p.evaluate(()=>{const k=window.__g,a=k.armyJourney.markers.find(a=>a.id==="sock");k.player.pos.set(a.mesh.position.x,k.hAt(a.mesh.position.x,a.mesh.position.z),a.mesh.position.z)});await p.waitForFunction(()=>!window.__g.armyJourney.markers.find(a=>a.id==="sock").mesh.visible);assert.equal(await p.evaluate(()=>window.__g.armyJourney.snapshot().xp),beforeReload.journey.xp,"Already collected relic must not award XP after reload");
+
+// R02: real game objects, proximity gates, and saved incident state for all six routes.
+// Position staging is deliberate here; existing physical movement/joystick tests remain intact.
+const incidentIds=["laundry","snacks","paper","football","cleanup","cat"];
+const incidentRewards=[45,45,50,50,40,60];
+let incidentXP=45;
+const incidentSnapshot=()=>p.evaluate(()=>window.__g.armyIncidents.snapshot());
+const stageIncident=async target=>p.evaluate(target=>{
+ const k=window.__g,s=k.armyIncidents;let pos;
+ if(target==="home")pos=s.home;
+ else if(target==="far"){pos=s.objects.map(a=>[a.mesh.position.x,a.mesh.position.z]).find(a=>Math.hypot(a[0]-s.home[0],a[1]-s.home[1])>5.5);}
+ else {const m=s.objects[target].mesh;pos=[m.position.x,m.position.z];}
+ if(!pos||k.player.blocked(...pos)||k.waterAt(...pos)!=null)throw Error("Invalid incident staging point "+target);
+ k.player.clearInput();k.player.pos.set(pos[0],k.hAt(...pos),pos[1]);
+},target);
+for(let r=0;r<incidentIds.length;r++){
+ const id=incidentIds[r];
+ // Move away before starting so a previous route cannot cause an instant pickup.
+ await p.evaluate(()=>{const k=window.__g;k.player.clearInput();k.player.pos.set(0,k.hAt(0,0),0)});
+ await p.locator("#b-army-incidents").click();
+ await p.locator("#army-incident-start-"+id).click();
+ const placement=await p.evaluate(()=>{
+  const k=window.__g,s=k.armyIncidents;
+  const points=[s.home,...s.objects.map(a=>[a.mesh.position.x,a.mesh.position.z])];
+  return {count:s.objects.length,visible:s.objects.every(a=>a.mesh.visible),valid:points.every(a=>a&&a.every(Number.isFinite)&&!k.player.blocked(...a)&&k.waterAt(...a)==null),separated:points.every((a,i)=>points.slice(0,i).every(b=>Math.hypot(a[0]-b[0],a[1]-b[1])>3))};
+ });
+ assert(placement.count===4&&placement.visible&&placement.valid&&placement.separated,id+" invalid route placement "+JSON.stringify(placement));
+ await stageIncident("home");
+ await p.waitForTimeout(500);
+ assert.deepEqual((await incidentSnapshot()).found,[],id+" remote pickup at home");
+ await p.locator("#b-army-incidents").click();
+ assert(await p.locator("#army-incident-finish").isDisabled(),id+" premature return");
+ await p.locator("#army-incidents-close").click();
+ for(let i=0;i<4;i++){
+  await stageIncident(i);
+  await p.waitForFunction(i=>window.__g.armyIncidents.snapshot().found.includes(i)&&!window.__g.armyIncidents.objects[i].mesh.visible,i,{timeout:30000});
+  if(id==="cat"&&i===1){
+   const partial=await incidentSnapshot();
+   assert.deepEqual(partial.found,[0,1]);
+   await p.reload();
+   await p.waitForFunction(()=>{const k=window.__g;return k?.armyIncidents?.ready&&k?.armyQuest?.ready&&k?.armyJourney?.ready&&k?.armyLife?.ready&&k?.renderer.info.render.calls>0},{},{timeout:90000});
+   assert.deepEqual(await incidentSnapshot(),partial,"partial incident reload");
+   assert.deepEqual(await p.evaluate(()=>window.__g.armyIncidents.objects.map(a=>a.mesh.visible)),[false,false,true,true],"partial mesh visibility restored");
+  }
+ }
+ assert.equal((await incidentSnapshot()).found.length,4);
+ await stageIncident("far");
+ await p.locator("#b-army-incidents").click();
+ assert(await p.locator("#army-incident-finish").isDisabled(),id+" distant return allowed");
+ await p.locator("#army-incidents-close").click();
+ await stageIncident("home");
+ await p.locator("#b-army-incidents").click();
+ await p.locator("#army-incident-finish").click();
+ if(r!==0)incidentXP+=incidentRewards[r];
+ const finished=await incidentSnapshot();
+ assert.equal(finished.active,null);assert(finished.done.includes(id));assert.equal(finished.xp,incidentXP,id+" incorrect XP");
+ assert.equal(await p.evaluate(()=>window.__g.armyIncidents.objects.length),0);
+ await p.locator("#army-incidents-close").click();
+ console.log(name+" incident "+id+": placement, proximity, return and XP passed");
+}
+assert.equal(incidentXP,290);assert.equal((await incidentSnapshot()).done.length,6);
+console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed");
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
