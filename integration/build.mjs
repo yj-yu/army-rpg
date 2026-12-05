@@ -4,6 +4,7 @@ import path from "node:path";
 import {terrainHeight} from "../map/terrain.mjs";
 import {shoreline,riverBank,inside} from "../map/shoreline.mjs";
 import {scenicGroves} from "../map/scenic-groves.mjs";
+import {quotes,puzzles,createMemes} from "../gameplay/memes.mjs";
 import {ROOM,PX,CANTEEN,GYM,ROOMS,roomAt,roomInside,roomBlocked} from "../map/room.mjs";
 function makeMap(w,content,height,layout){
  const names=new Map(content.zones.map(z=>[z.id,z]));
@@ -39,7 +40,7 @@ patch("index.html",[
 ["<strong>WORLD RPG</strong>","<strong>ARMY RPG</strong>"],
 ['<a id="attr" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a>','<span id="attr">Fictional world / 가상 세계</span>'],
 ...["city-roads.js","city-surroundings.js","city-facades.js","city-storefronts.js","city-street-assets.js"].map(f=>['<script src="'+f+'"></script>',""]),
-['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-real.js"></script><script src="army-grove-data.js"></script><script src="army-flora.js"></script><script src="army-base.js"></script><script src="army-character.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-barracks-life.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="army-journey.js"></script><script src="army-routine.js"></script><script src="army-snow.js"></script><script src="army-rollcall.js"></script><script src="army-incidents.js"></script><script src="army-futsal.js"></script><script src="army-avatar.js"></script><script src="campus-style.js"></script><script src="campus-avatar.js"></script><script src="city-main.js"></script>']]);
+['<script src="city-main.js"></script>','<script src="army-room-data.js"></script><script src="army-materials.js"></script><script src="army-real.js"></script><script src="army-grove-data.js"></script><script src="army-flora.js"></script><script src="army-base.js"></script><script src="army-character.js"></script><script src="army-village.js"></script><script src="army-room.js"></script><script src="army-barracks-life.js"></script><script src="army-px.js"></script><script src="army-canteen.js"></script><script src="army-gym.js"></script><script src="army-fitness.js"></script><script src="army-props.js"></script><script src="army-meme-data.js"></script><script src="army-memes.js"></script><script src="army-life.js"></script><script src="army-quest.js"></script><script src="army-journey.js"></script><script src="army-routine.js"></script><script src="army-snow.js"></script><script src="army-rollcall.js"></script><script src="army-incidents.js"></script><script src="army-futsal.js"></script><script src="army-avatar.js"></script><script src="campus-style.js"></script><script src="campus-avatar.js"></script><script src="city-main.js"></script>']]);
 patch("world.js",[
  ['const pal = PAL[b.k] || PAL.other;', 'if (!b.armyInterior) {\n      const pal = PAL[b.k] || PAL.other;'],
  ['let cx = 0, cz = 0; for (const q of p)', '}\n      let cx = 0, cz = 0; for (const q of p)'],
@@ -70,6 +71,8 @@ json("campus.json",map);json("places.json",{places:w.zones.map(z=>({id:z.id,name
 for(const p of ["models","content","gameplay","scenery"])fs.cpSync(new URL("../"+p,import.meta.url),path.join(output,p),{recursive:true});
 for(const f of ["content.json","stories.json"])fs.copyFileSync(new URL("../"+f,import.meta.url),path.join(output,f));
 fs.copyFileSync(new URL("./army-props.js",import.meta.url),path.join(output,"army-props.js"));
+write("army-meme-data.js","window.ArmyMemeData={quotes:"+JSON.stringify(quotes)+",puzzles:"+JSON.stringify(puzzles)+",createMemes:"+createMemes.toString()+"};\n");
+fs.copyFileSync(new URL("./army-memes.js",import.meta.url),path.join(output,"army-memes.js"));
 fs.copyFileSync(new URL("./army-life.js",import.meta.url),path.join(output,"army-life.js"));
 fs.copyFileSync(new URL("./army-quest.js",import.meta.url),path.join(output,"army-quest.js"));
 fs.copyFileSync(new URL("./army-journey.js",import.meta.url),path.join(output,"army-journey.js"));

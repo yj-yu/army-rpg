@@ -7,3 +7,5 @@
 - Army only; other repos read-only. No force push, test weakening, real facility data, schedule change or fresh-session claim. Preserve last verified release.
 
 - 47534266442 was cancelled at the 15-minute job limit; actual PC full suite and both profile motion/role skins passed, mobile remaining checks and deployment unverified. Candidate raises preview timeout to 30m only, all tests retained. Verify the exact new run before further runtime changes.
+
+- Previous full QA 47537099927 passed. New barracks memories candidate: sixteen optional NPC jokes, saved journal and three sequence puzzles. Pure state/syntax checked; exact new PC/mobile and deploy pending. Verify before another runtime change.
