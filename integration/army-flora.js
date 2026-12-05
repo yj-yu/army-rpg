@@ -112,7 +112,10 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
  // 엔진 나무는 숨긴다(자리 정보 K.trees.list 는 다른 모듈이 계속 쓴다)
  const hide=()=>{for(const k of ["leaf","leafFar","trunk","conifer"])if(K.trees[k])K.trees[k].visible=false;scene.traverse(o=>{if(o.name==="nature-flowers"||o.name==="nature-grass")o.visible=false})};hide();
  // 덤불: 분홍, 연두 동글이 대신 칙칙한 회갈, 검녹색
- const shrubTone=()=>scene.traverse(o=>{if(o.name==="nature-shrubs"&&o.instanceColor){const a=o.instanceColor.array;for(let i=0;i<a.length;i+=3){const h=hash(i,7);a[i]=.8+h*.4;a[i+1]=.8+h*.4;a[i+2]=.8+h*.3}o.instanceColor.needsUpdate=true}});shrubTone();
+ // (엔진이 매 프레임 인스턴스 색을 다시 써서, 셰이더에서 색만 바꾼다: 밝기 결은 남기고 겨울 회양목 빛으로)
+ const shrubTone=()=>scene.traverse(o=>{if(o.name!=="nature-shrubs"||!o.material||o.material.userData.armyTone)return;const m=o.material,prev=m.onBeforeCompile;m.userData.armyTone=1;
+  m.onBeforeCompile=(sh,r)=>{if(prev)prev(sh,r);sh.fragmentShader=sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n { float l = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = vec3(0.17, 0.21, 0.13) * clamp(0.3 + l * 0.9, 0.3, 0.95); }")};
+  const ck=m.customProgramCacheKey?m.customProgramCacheKey.bind(m):null;m.customProgramCacheKey=()=>(ck?ck():"")+"+armyshrub";m.needsUpdate=true});shrubTone();
  /* ---------- 마른 풀 포기: 사람 둘레에만, 움직이면 다시 심는다 ---------- */
  const mask=document.createElement("canvas"),[X0,Z0,X1,Z1]=K.bounds,MS=.5;mask.width=Math.ceil((X1-X0)*MS);mask.height=Math.ceil((Z1-Z0)*MS);
  {const m=mask.getContext("2d");m.fillStyle="#fff";m.fillRect(0,0,mask.width,mask.height);m.fillStyle="#000";m.strokeStyle="#000";m.lineCap="round";
@@ -134,7 +137,7 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
  let t=0;
  K.onFrame(dt=>{windU.value+=dt*(.6+(K.wind?K.wind.strength:.3));t+=dt;
   const P=K.player;if(P&&Math.hypot(P.pos.x-gcx,P.pos.z-gcz)>GR*.25)plant(P.pos.x,P.pos.z);
-  if(t>2){t=0;hide();const m=month();if(m!==lastM){lastM=m;drawBranches(m);tex.needsUpdate=true;shrubTone()}}
+  if(t>2){t=0;hide();shrubTone();const m=month();if(m!==lastM){lastM=m;drawBranches(m);tex.needsUpdate=true;shrubTone()}}
  });
  F.ready=true;
 });})();

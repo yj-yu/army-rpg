@@ -32,8 +32,8 @@ K.onBuilt(()=>{const T=K.T,D=K.D,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier===
  // 먼 산: 초록 무더기 대신 겨울 산(갈색 활엽수림 + 검푸른 솔숲 얼룩)
  scene.traverse(o=>{
   if(o.name==="nature-mountains"&&o.geometry.attributes.color){const c=o.geometry.attributes.color,p=o.geometry.attributes.position;
-   for(let i=0;i<c.count;i++){const x=p.getX(i),z=p.getZ(i),n=fbm(x*.004,z*.004,3),pine=n>.55?1:0;const k=(c.getX(i)+c.getY(i)+c.getZ(i))/3/.3;
-    const r=pine?.17:.33+.05*n,g=pine?.2:.29+.04*n,b=pine?.17:.24+.03*n;c.setXYZ(i,r*k,g*k,b*k)}c.needsUpdate=true}
+   for(let i=0;i<c.count;i++){const x=p.getX(i),z=p.getZ(i),n=fbm(x*.0015,z*.0015,3),pine=clamp((n-.45)*2.5,0,.75);const k=(c.getX(i)+c.getY(i)+c.getZ(i))/3/.3;
+    const r=.3*(1-pine)+.17*pine,g=.28*(1-pine)+.2*pine,b=.23*(1-pine)+.17*pine;c.setXYZ(i,r*k,g*k,b*k)}c.needsUpdate=true}
  });
  // 지도 밖 먼 들판(엔진 기본 연두색)
  scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.isMeshBasicMaterial&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===9000)o.material.color.set("#776f55")});
@@ -110,11 +110,36 @@ K.onBuilt(()=>{const T=K.T,D=K.D,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier===
   };
   const ck=gm.customProgramCacheKey?gm.customProgramCacheKey.bind(gm):null;gm.customProgramCacheKey=()=>(ck?ck():"")+"+armyreal";gm.needsUpdate=true;gm.roughness=1;
  }
+ /* ---------- 4. 건물 외벽: 캠퍼스 유리창 무늬 대신 칠 바랜 시멘트 막사 벽(작은 알루미늄 창, 창 밑 녹물, 금 간 칠) ---------- */
+ const BM=K.buildingMeshes;
+ if(BM&&BM.facade&&BM.facade.image&&BM.facade.image.getContext){const c=BM.facade.image,x=c.getContext("2d"),N=c.width,k=N/256;x.save();x.setTransform(k,0,0,k,0,0);
+  x.fillStyle="#efebe0";x.fillRect(0,0,256,256);
+  for(let i=0;i<1600;i++){const v=hash(i,1)<.5?"0,0,0":"255,255,255";x.fillStyle=`rgba(${v},${.02+hash(i,2)*.05})`;x.fillRect(hash(i,3)*256,hash(i,4)*256,1+hash(i,5)*4,1+hash(i,6)*3)}
+  // 층 사이 띠(돌출 슬래브)와 물때
+  x.fillStyle="#d9d4c6";x.fillRect(0,236,256,14);x.fillStyle="rgba(0,0,0,.16)";x.fillRect(0,250,256,6);
+  // 창(유리 자리는 밤 불빛 맵과 같게: 가로 .14~.48, .52~.86, 세로 .27~.69)
+  x.fillStyle="#7d7a72";x.fillRect(33,66,190,114);
+  x.fillStyle="#d7d8d4";x.fillRect(35,68,186,110);
+  for(const [gx,gw] of [[38,84],[134,84]]){const gr=x.createLinearGradient(0,71,0,175);gr.addColorStop(0,"#5f6a73");gr.addColorStop(1,"#3f474f");x.fillStyle=gr;x.fillRect(gx,71,gw,104);
+   x.fillStyle="rgba(255,255,255,.1)";x.fillRect(gx+4,74,gw*.3,98);
+   // 방충망 결
+   x.strokeStyle="rgba(30,30,30,.12)";x.lineWidth=1;for(let yy=73;yy<175;yy+=3){x.beginPath();x.moveTo(gx,yy);x.lineTo(gx+gw,yy);x.stroke()}
+   x.fillStyle="#d7d8d4";x.fillRect(gx,118,gw,3)}
+  x.fillStyle="#c9cac5";x.fillRect(124,68,8,110);
+  // 창턱과 그 밑으로 흘러내린 녹물, 때 자국
+  x.fillStyle="#cfcabd";x.fillRect(28,180,200,7);x.fillStyle="rgba(0,0,0,.2)";x.fillRect(30,187,196,4);
+  for(let i=0;i<9;i++){const sx=40+hash(i,7)*176,len=20+hash(i,8)*44,g=x.createLinearGradient(0,188,0,188+len);g.addColorStop(0,hash(i,9)<.4?"rgba(120,70,40,.35)":"rgba(60,55,45,.25)");g.addColorStop(1,"rgba(60,55,45,0)");x.fillStyle=g;x.fillRect(sx,188,2+hash(i,10)*4,len)}
+  // 벽 아래쪽 비 튄 얼룩, 칠 갈라짐
+  const g2=x.createLinearGradient(0,196,0,236);g2.addColorStop(0,"rgba(90,80,60,0)");g2.addColorStop(1,"rgba(90,80,60,.12)");x.fillStyle=g2;x.fillRect(0,196,256,40);
+  x.strokeStyle="rgba(70,65,55,.35)";x.lineWidth=.8;for(let i=0;i<6;i++){let px=hash(i,11)*256,py=hash(i,12)*60;x.beginPath();x.moveTo(px,py);for(let j=0;j<5;j++){px+=(hash(i,j)-.5)*14;py+=4+hash(j,i)*6;x.lineTo(px,py)}x.stroke()}
+  x.restore();BM.facade.needsUpdate=true;
+  if(BM.walls&&BM.walls.material){BM.walls.material.roughness=.95}
+ }
  // 물: 하늘을 비추는 하늘색 대신 탁한 산골 저수지 빛
  const water=scene.getObjectByName("nature-water");
  if(water&&water.material.uniforms){const u=water.material.uniforms;K.onFrame(()=>{const f=scene.fog.color;if(u.uSky)u.uSky.value.copy(f).multiplyScalar(.72);if(u.uDeep)u.uDeep.value.setRGB(.07,.085,.065)})}
  // 화단: 개나리, 철쭉 색 덤불 대신 겨울 회양목(검푸른 잎)
- const shrubs=scene.getObjectByName("nature-shrubs");if(shrubs){shrubs.material.vertexColors=false;shrubs.material.color.setRGB(.2,.24,.16);shrubs.material.needsUpdate=true;if(shrubs.instanceColor){shrubs.instanceColor.array.fill(1);shrubs.instanceColor.needsUpdate=true}}
+ scene.traverse(shrubs=>{if(shrubs.name!=="nature-shrubs"||!shrubs.material)return;shrubs.material.vertexColors=false;shrubs.material.needsUpdate=true;if(shrubs.instanceColor){shrubs.instanceColor.array.fill(1);shrubs.instanceColor.needsUpdate=true}});
  // 잔디 포기(엔진 nature-grass)와 화단 꽃은 겨울 짚빛으로, 동화풍 꽃은 줄인다
  scene.traverse(o=>{if(o.name==="nature-flowers")o.visible=false;});
  R.ready=true;
