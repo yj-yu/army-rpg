@@ -611,7 +611,12 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
   if(name==="desktop")await p.keyboard.press("e");else await p.locator("#b-act").click();
   await p.waitForFunction(()=>window.__g.armyLife.lastTalk==="coach"&&!document.getElementById("card").hidden,{},{timeout:15000});
   assert(await p.evaluate(()=>{const a=window.ArmyNpcWalk.roleActivity("coach","sports",true),p=document.querySelector("#card > p");return p&&(p.textContent===a.ko||p.textContent===a.en)}),"wet role dialogue");
+  const cardLayout=await p.evaluate(()=>{const c=document.getElementById("card"),r=c.getBoundingClientRect();const hits=["#hud header","#mini","#gk-time","#menu","#stick","#b-act","#b-jump"].filter(sel=>{const e=document.querySelector(sel);if(!e||!e.getClientRects().length)return false;const a=e.getBoundingClientRect();return r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top});return {hits,width:r.width,height:r.height,bottom:r.bottom,viewport:innerHeight}});
+  assert(cardLayout.width>0&&cardLayout.height>0&&cardLayout.bottom<=cardLayout.viewport-179&&cardLayout.hits.length===0,"NPC dialogue/control overlap "+JSON.stringify(cardLayout));
   await p.screenshot({path:path.join(out,name+"-npc-wet-dialogue.png")});
+  await p.locator("#card button").scrollIntoViewIfNeeded();
+  assert(await p.locator("#card button").evaluate(b=>{const r=b.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&b.contains(hit)}),"NPC dialogue close target blocked");
+  console.log(name+" NPC wet dialogue layout and close hit target passed "+JSON.stringify(cardLayout));
   await p.locator("#card button").click();
   console.log(name+" NPC wet arrival and normal-input shelter dialogue passed "+JSON.stringify(wetArrival));
   await p.evaluate(()=>{
