@@ -535,7 +535,7 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
   if(!view)throw Error("no dry weather observation point");
   P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
   P.cam.yaw=Math.atan2(view.x-start.x,view.z-start.z)+.15;P.cam.pitch=.12;P.cam.dist=7;
-  window.__armyWeatherQA={x:start.x,z:start.z,walked:a.walked,initial:a.walked,samples:0};
+  window.__armyWeatherQA={x:start.x,z:start.z,start:{x:start.x,z:start.z},view,walked:a.walked,initial:a.walked,samples:0,goal:null};
   const old=k.weather.kind;k.weather.kind="rain";return old;
  });
  try{
@@ -547,16 +547,96 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
    return k.armyLife.wetSchedule&&a.trip?.zone==="sports"&&a.zone==="field"&&a.moving&&a.walked>q.initial+3&&Math.hypot(v.x-a.anchor.x,v.z-a.anchor.z)>3;
   },{},{timeout:45000});
   await p.screenshot({path:path.join(out,name+"-npc-weather-departure.png")});
-  await p.evaluate(()=>{window.__g.weather.kind="clear"});
+  // Observe the full wet trip at normal speed, without moving the NPC or changing its clock.
+  await p.evaluate(()=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player,q=window.__armyWeatherQA;
+   if(a.trip?.zone!=="sports")throw Error("expected active wet commute");
+   const goal=q.goal={...a.trip.destination},route=[a.mesh.position,...a.trip.points];
+   const dry=(x,z)=>!P.blocked(x,z)&&k.waterAt(x,z)==null&&Number.isFinite(k.hAt(x,z));
+   const segmentDistance=(p,u,v)=>{
+    const dx=v.x-u.x,dz=v.z-u.z,t=Math.max(0,Math.min(1,((p.x-u.x)*dx+(p.z-u.z)*dz)/(dx*dx+dz*dz||1)));
+    return Math.hypot(p.x-u.x-t*dx,p.z-u.z-t*dz);
+   };
+   let view=null;
+   for(const radius of [10,12,15]){
+    for(let i=0;i<16;i++){
+     const angle=i*Math.PI/8,c={x:goal.x+radius*Math.cos(angle),z:goal.z+radius*Math.sin(angle)};
+     if(!dry(c.x,c.z)||route.slice(1).some((v,j)=>segmentDistance(c,route[j],v)<8.5))continue;
+     if(!window.ArmyNpcWalk.routeClear(c,goal,dry,k.hAt))continue;
+     if(k.armyLife.actors.some(o=>o!==a&&o.mesh?.visible&&Math.hypot(c.x-o.mesh.position.x,c.z-o.mesh.position.z)<3))continue;
+     view=c;break;
+    }
+    if(view)break;
+   }
+   if(!view)throw Error("no safe wet arrival observation point");
+   P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
+   P.cam.yaw=Math.atan2(view.x-goal.x,view.z-goal.z)-.13;P.cam.pitch=.1;P.cam.dist=5;
+  });
+  try{
+   await p.waitForFunction(()=>{
+    const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,q=window.__armyWeatherQA;
+    const moved=Math.hypot(v.x-q.x,v.z-q.z),delta=a.walked-q.walked;
+    if(!Number.isFinite(delta)||delta<-.001||moved>delta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)throw Error("invalid wet arrival sample");
+    q.x=v.x;q.z=v.z;q.walked=a.walked;q.samples++;
+    return k.armyLife.wetSchedule&&!a.trip&&a.zone==="sports"&&a.period==="afternoon"&&
+     Math.hypot(v.x-q.goal.x,v.z-q.goal.z)<=.2&&Math.hypot(a.anchor.x-q.goal.x,a.anchor.z-q.goal.z)<=.02;
+   },{},{polling:250,timeout:480000});
+  }catch(e){
+   console.error(name+" wet arrival failure "+JSON.stringify(await p.evaluate(()=>{
+    const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach");
+    return {qa:window.__armyWeatherQA,fps:k.fps,zone:a.zone,position:a.mesh.position.toArray(),trip:a.trip,nearPlayer:a.nearPlayer,wet:k.armyLife.wetSchedule};
+   }).catch(err=>({error:String(err)}))));
+   throw e;
+  }
+  const wetArrival=await p.evaluate(()=>{
+   const a=window.__g.armyLife.actors.find(a=>a.id==="coach"),q=window.__armyWeatherQA;
+   return {walked:a.walked-q.initial,minimum:Math.hypot(q.start.x-q.goal.x,q.start.z-q.goal.z),samples:q.samples};
+  });
+  assert(wetArrival.minimum>3&&wetArrival.walked>=wetArrival.minimum-.1&&wetArrival.samples>10,JSON.stringify(wetArrival));
+  await p.screenshot({path:path.join(out,name+"-npc-wet-arrival.png")});
+  await p.evaluate(()=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player,v=a.mesh.position;
+   let q=null;
+   for(let i=0;i<16;i++){
+    const t=i*Math.PI/8,x=v.x+2.5*Math.cos(t),z=v.z+2.5*Math.sin(t);
+    if(P.blocked(x,z)||k.waterAt(x,z)!=null||!Number.isFinite(k.hAt(x,z)))continue;
+    if(k.armyLife.actors.some(o=>o!==a&&o.mesh?.visible&&Math.hypot(x-o.mesh.position.x,z-o.mesh.position.z)<=3))continue;
+    q={x,z};break;
+   }
+   if(!q)throw Error("no dry coach dialogue approach at wet destination");
+   P.clearInput();P.pos.set(q.x,k.hAt(q.x,q.z),q.z);
+   P.cam.yaw=Math.atan2(q.x-v.x,q.z-v.z)+.4;P.cam.pitch=.12;P.cam.dist=4;
+  });
+  await p.waitForFunction(()=>{const a=window.__g.armyLife.actors.find(a=>a.id==="coach");return a.zone==="sports"&&a.nearPlayer&&!a.moving},{},{timeout:15000});
+  if(name==="desktop")await p.keyboard.press("e");else await p.locator("#b-act").click();
+  await p.waitForFunction(()=>window.__g.armyLife.lastTalk==="coach"&&!document.getElementById("card").hidden,{},{timeout:15000});
+  assert(await p.evaluate(()=>{const a=window.ArmyNpcWalk.roleActivity("coach","sports",true),p=document.querySelector("#card > p");return p&&(p.textContent===a.ko||p.textContent===a.en)}),"wet role dialogue");
+  await p.screenshot({path:path.join(out,name+"-npc-wet-dialogue.png")});
+  await p.locator("#card button").click();
+  console.log(name+" NPC wet arrival and normal-input shelter dialogue passed "+JSON.stringify(wetArrival));
+  await p.evaluate(()=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player,q=window.__armyWeatherQA,v=a.mesh.position;
+   q.returnStart={x:v.x,z:v.z};q.returnInitial=a.walked;q.returnGoal=null;
+   P.clearInput();P.pos.set(q.view.x,k.hAt(q.view.x,q.view.z),q.view.z);
+   P.cam.yaw=Math.atan2(q.view.x-q.start.x,q.view.z-q.start.z)+.15;P.cam.pitch=.12;P.cam.dist=7;
+   k.weather.kind="clear";
+  });
   await p.waitForFunction(()=>{
    const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,q=window.__armyWeatherQA;
    const moved=Math.hypot(v.x-q.x,v.z-q.z),delta=a.walked-q.walked;
    if(!Number.isFinite(delta)||delta<-.001||moved>delta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)throw Error("invalid clear-weather return sample");
    q.x=v.x;q.z=v.z;q.walked=a.walked;q.samples++;
-   return !k.armyLife.wetSchedule&&!a.trip&&a.zone==="field"&&a.period==="afternoon"&&Math.hypot(v.x-a.anchor.x,v.z-a.anchor.z)<=.2;
-  },{},{timeout:60000});
+   if(a.trip?.zone==="field"&&a.zone==="sports")q.returnGoal={...a.trip.destination};
+   return q.returnGoal&&!k.armyLife.wetSchedule&&!a.trip&&a.zone==="field"&&a.period==="afternoon"&&
+    Math.hypot(v.x-a.anchor.x,v.z-a.anchor.z)<=.2&&Math.hypot(a.anchor.x-q.returnGoal.x,a.anchor.z-q.returnGoal.z)<=.02;
+  },{},{polling:250,timeout:480000});
+  const returned=await p.evaluate(()=>{
+   const a=window.__g.armyLife.actors.find(a=>a.id==="coach"),q=window.__armyWeatherQA;
+   return {walked:a.walked-q.returnInitial,minimum:Math.hypot(q.returnStart.x-q.returnGoal.x,q.returnStart.z-q.returnGoal.z)};
+  });
+  assert(returned.minimum>3&&returned.walked>=returned.minimum-.1,JSON.stringify(returned));
   await p.screenshot({path:path.join(out,name+"-npc-weather-return.png")});
-  console.log(name+" NPC synthetic rain: physical shelter departure and clear-weather field return passed "+JSON.stringify(await p.evaluate(()=>window.__armyWeatherQA)));
+  console.log(name+" NPC synthetic rain: full physical shelter arrival, dialogue and clear-weather field return passed "+JSON.stringify(await p.evaluate(()=>window.__armyWeatherQA)));
  }finally{await p.evaluate(kind=>{window.__g.weather.kind=kind;delete window.__armyWeatherQA},old)}
 }
 
