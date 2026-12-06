@@ -167,7 +167,7 @@ console.log("NPC commute time: 2fps reproduction, bounded recovery, normal-speed
 
 /* R04: real role activity policy, including no gestures while away from the anchor. */
 const {roleActivity,roleGesture}=motionContext.window.ArmyNpcWalk;
-for(const [id,zone] of [["coach","field"],["clerk","library"],["cook","canteen"],["cook","garden"]]){
+for(const [id,zone] of [["coach","field"],["clerk","library"],["cook","canteen"],["cook","garden"],["shop","px"],["shop","canteen"]]){
  const a=roleActivity(id,zone);assert(a&&a.ko&&a.en&&a.pause>a.gesture&&a.rate>0);
  assert.equal(roleGesture(id,zone,a.pause,true),a.rate);
  assert.equal(roleGesture(id,zone,a.pause-a.gesture/2,true),a.rate);
@@ -175,11 +175,12 @@ for(const [id,zone] of [["coach","field"],["clerk","library"],["cook","canteen"]
  assert.equal(roleGesture(id,zone,a.pause,false),0);
  assert.equal(roleGesture(id,zone,0,true),0);
  assert.equal(roleGesture(id,zone,a.pause+.01,true),0);
- assert.equal(roleGesture(id,"px",a.pause,true),0);
+ assert.equal(roleGesture(id,id==="shop"?"garden":"px",a.pause,true),0);
 }
 assert.equal(roleActivity("rookie","field"),null);
 assert.equal(roleActivity("cook","px"),null);assert.equal(roleActivity("cook","__proto__"),null);assert.notEqual(roleActivity("cook","canteen").ko,roleActivity("cook","garden").ko);
 assert.notEqual(roleActivity("coach","field").rate,roleActivity("clerk","library").rate);
+assert.equal(roleActivity("shop","garden"),null);assert.equal(roleActivity("shop","__proto__"),null);assert.notEqual(roleActivity("shop","px").ko,roleActivity("shop","canteen").ko);
 console.log("NPC role activity: bilingual location-specific policy, bounded gesture window and stationary gate passed");
 
 // Local role loops must not starve on a slow renderer; non-role and normal-speed
