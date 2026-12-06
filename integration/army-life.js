@@ -67,8 +67,13 @@ const cookActivities={
  canteen:{zone:"canteen",pause:4.2,gesture:2.1,rate:.9,ko:"식판 수를 세었는데 국자가 하나 더 있네. 잠깐 정리할게.",en:"I counted the trays, but there is an extra ladle. Let me tidy up."},
  garden:{zone:"garden",pause:4.8,gesture:2.4,rate:.75,ko:"상추가 오늘도 메뉴 회의에 출석했네. 잘 자라고 있어!",en:"The lettuce made it to the menu meeting again. Growing nicely!"}
 };
+// Original shopkeeper gestures at the two existing routine locations; no new trips or save fields.
+const shopActivities={
+ px:{zone:"px",pause:4.5,gesture:2.2,rate:.8,ko:"과자 진열을 끝냈는데 제일 먼저 팔린 건 빈 상자였으면 좋겠네. 또 정리해야지!",en:"Shelves stocked. If only the empty box sold first! Time to tidy up again."},
+ canteen:{zone:"canteen",pause:4.3,gesture:2.0,rate:.95,ko:"오늘 식당 메뉴랑 간식 궁합을 연구 중이야. 맛있는 건 논문이 필요 없겠지?",en:"Researching snack pairings for today's lunch. Good food probably doesn't need a thesis!"}
+};
 const wetCoachActivity={zone:"sports",pause:4.1,gesture:2.0,rate:.85,ko:"비나 눈이 오면 연병장 대신 체육관 옆에서 쉬어 가자. 운동화도 쉬는 날이 있어야지.",en:"Rain or snow? Let's rest by the gym instead of the field. Even trainers deserve a day off."};
-function roleActivity(id,zone,wetAfternoon=false){if(id==="cook")return Object.hasOwn(cookActivities,zone)?cookActivities[zone]:null;if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
+function roleActivity(id,zone,wetAfternoon=false){if(id==="cook")return Object.hasOwn(cookActivities,zone)?cookActivities[zone]:null;if(id==="shop")return Object.hasOwn(shopActivities,zone)?shopActivities[zone]:null;if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
 function roleGesture(id,zone,pause,atAnchor,wetAfternoon=false){const a=roleActivity(id,zone,wetAfternoon);return a&&atAnchor&&pause>0&&pause>a.pause-a.gesture&&pause<=a.pause?a.rate:0}
 const socialScripts=[
  [{ko:"오늘 양말 찾았어요!",en:"Found my socks!"},{ko:"달력도 찾아 줘.",en:"Find my calendar too."}],

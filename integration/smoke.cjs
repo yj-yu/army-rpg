@@ -480,7 +480,9 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
  // Observe role-specific arrival actions using real avatar animation actions, not NPC staging.
  const cookZone=await p.evaluate(()=>window.__g.armyLife.actors.find(a=>a.id==="cook").zone);
  assert(["canteen","garden"].includes(cookZone),"cook must remain in a scheduled location");
- for(const [id,zone] of [["coach","field"],["clerk","library"],["cook",cookZone]]){
+ const shopZone=await p.evaluate(()=>window.__g.armyLife.actors.find(a=>a.id==="shop").zone);
+ assert(["px","canteen"].includes(shopZone),"shopkeeper must remain in a scheduled location");
+ for(const [id,zone] of [["coach","field"],["clerk","library"],["cook",cookZone],["shop",shopZone]]){
   const observe=await p.evaluate(id=>{
    const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id),P=k.player,v=a.anchor;
    let q=null;
