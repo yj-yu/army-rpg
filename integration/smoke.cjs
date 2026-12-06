@@ -480,10 +480,20 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
    return q;
   },id);
   const role={id,zone};
+  try{
   await p.waitForFunction(({id,zone})=>{
    const a=window.__g.armyLife.actors.find(a=>a.id===id),u=a.mesh.userData;
    return a.zone===zone&&!a.trip&&!a.moving&&!a.nearPlayer&&Math.hypot(a.mesh.position.x-a.anchor.x,a.mesh.position.z-a.anchor.z)<=.2&&u.armyNpcGesture>0&&u.armyNpcRenderedClip==="interact"&&u.armyNpcClipRunning;
   },role,{timeout:45000});
+  }catch(error){
+   const state=await p.evaluate(id=>{
+    const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id),u=a.mesh.userData;
+    return {fps:k.fps,hour:k.clock.hour,zone:a.zone,period:a.period,position:a.mesh.position.toArray(),anchor:a.anchor,target:a.target,pause:a.pause,moving:a.moving,nearPlayer:a.nearPlayer,trip:!!a.trip,walked:a.walked,player:k.player.pos.toArray(),gesture:u.armyNpcGesture,clip:u.armyNpcRenderedClip,running:u.armyNpcClipRunning};
+   },id);
+   console.error(name+" role activity timeout "+id+" "+JSON.stringify(state));
+   await p.screenshot({path:path.join(out,name+"-"+id+"-role-timeout.png")});
+   throw error;
+  }
   const first=await p.evaluate(id=>window.__g.armyLife.actors.find(a=>a.id===id).mesh.userData.armyNpcClipTime,id);
   await p.waitForFunction(({id,first})=>{const u=window.__g.armyLife.actors.find(a=>a.id===id).mesh.userData;return u.armyNpcRenderedClip==="interact"&&u.armyNpcClipRunning&&Math.abs(u.armyNpcClipTime-first)>.04},{id,first},{timeout:45000});
   await p.screenshot({path:path.join(out,name+"-"+id+"-role-activity.png")});

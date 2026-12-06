@@ -19,6 +19,12 @@ function scheduledSteps(dt,wallDt){
  const count=Math.ceil(total/.05);
  return Array(count).fill(total/count);
 }
+// Nearby role actors also need bounded elapsed-time recovery during local loops.
+function localRoleSteps(dt,wallDt,active){
+ const step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
+ if(!active||!Number.isFinite(wallDt)||wallDt<=step)return step?[step]:[];
+ return scheduledSteps(step,wallDt);
+}
 // Conversation distance hysteresis avoids rapid walk/idle switching near the boundary.
 function approachHold(held,d){return d<=(held?7:6)}
 function turnTowards(yaw,target,dt){
@@ -89,7 +95,7 @@ function socialCaptionRect(w,h,width,height,blocks){
  }
  candidates.sort((a,b)=>a.score-b.score);const best=candidates[0];return best?{x:best.x,y:best.y}:null;
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,localRoleSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -248,7 +254,14 @@ let tick=0;K.onFrame((dt,_end,wallDt)=>{
  updateSocial(step);
  for(const a of S.actors)if(a.anchor&&a.mesh?.visible){
   if(S.social?.actors.includes(a))continue;
-  if(!a.trip){walk(a,step);continue}
+  if(!a.trip){
+   const active=distance(a.mesh.position,P.pos)<=32&&!!roleActivity(a.id,a.zone,wetAfternoon());
+   for(const sub of localRoleSteps(step,wallDt,active)){
+    walk(a,sub);
+    if(a.nearPlayer||document.querySelector("dialog[open]"))break;
+   }
+   continue;
+  }
   for(const sub of scheduledSteps(step,wallDt)){
    walk(a,sub);
    if(!a.trip||a.nearPlayer)break;

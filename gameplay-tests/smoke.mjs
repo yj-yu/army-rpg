@@ -182,6 +182,38 @@ assert.equal(roleActivity("cook","px"),null);assert.equal(roleActivity("cook","_
 assert.notEqual(roleActivity("coach","field").rate,roleActivity("clerk","library").rate);
 console.log("NPC role activity: bilingual location-specific policy, bounded gesture window and stationary gate passed");
 
+// Local role loops must not starve on a slow renderer; non-role and normal-speed
+// actors keep the original one-step behavior. No change to the browser timeout.
+const {localRoleSteps}=motionContext.window.ArmyNpcWalk;
+assert.deepEqual(Array.from(localRoleSteps(.05,.05,true)),[.05]);
+assert.deepEqual(Array.from(localRoleSteps(.1,1,false)),[.1]);
+assert.deepEqual(Array.from(localRoleSteps(.1,undefined,true)),[.1]);
+assert.equal(localRoleSteps(0,1,true).length,0);
+assert(localRoleSteps(.1,1,true).every(v=>v<=.05));
+assert(Math.abs(localRoleSteps(.1,1,true).reduce((sum,v)=>sum+v,0)-.5)<1e-9);
+function localRoleRoundTrip(recover){
+ let p={x:0,z:0},target={x:2.2,z:0},pause=0,returning=false,gesture=false;
+ const a=roleActivity("cook","garden");
+ for(let frame=0;frame<45;frame++){
+  for(const dt of recover?localRoleSteps(.1,1,true):[.1]){
+   if(target){
+    const next=walkStep(p,target,dt);
+    assert(routeClear(p,next,()=>true,flat));p=next;
+    if(Math.hypot(p.x-target.x,p.z-target.z)<.015){target=null;pause=returning?a.pause:1.4;}
+   }else{
+    pause=Math.max(0,pause-dt);
+    if(returning&&roleGesture("cook","garden",pause,true)>0)gesture=true;
+    if(!returning&&pause===0){returning=true;target={x:0,z:0};}
+   }
+  }
+ }
+ return gesture;
+}
+assert.equal(localRoleRoundTrip(false),false,"capped local loop reproduces role-window starvation at 1fps");
+assert.equal(localRoleRoundTrip(true),true,"bounded recovery reaches the role window at 1fps");
+console.log("NPC local role time: slow-renderer round-trip reproduction and bounded recovery passed");
+
+
 import {npcLines,createDialogue} from "../gameplay/npc-dialogue.mjs";
 const npcDialog=createDialogue(npcLines);
 for(const id of Object.keys(npcLines))for(const period of ["morning","afternoon","evening","night"]){let a=npcDialog.next(id,period);assert.equal(a.kind,period);for(let i=0;i<20;i++){const b=npcDialog.next(id,period);assert.notEqual(b.id,a.id);assert(b.kind===period||b.kind==="repeat");a=b}}
