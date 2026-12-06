@@ -267,6 +267,28 @@ for(let r=0;r<incidentIds.length;r++){
 assert.equal(incidentXP,290);assert.equal((await incidentSnapshot()).done.length,6);
 console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed");
 
+
+// Observe the normal morning pair; only stage the player, not NPC coordinates.
+const socialView=await p.evaluate(()=>{
+ const k=window.__g,S=k.armyLife,P=k.player,[a,b]=["rookie","senior"].map(id=>S.actors.find(o=>o.id===id));
+ if(a.zone!=="barracks"||b.zone!=="barracks")throw Error("social pilot requires morning barracks pair");
+ const v=a.anchor,q=b.anchor,mx=(v.x+q.x)/2,mz=(v.z+q.z)/2;
+ for(let i=0;i<24;i++){const angle=i*Math.PI/12,x=mx+14*Math.cos(angle),z=mz+14*Math.sin(angle);
+  if(P.blocked(x,z)||k.waterAt(x,z)!=null)continue;
+  P.clearInput();P.pos.set(x,k.hAt(x,z),z);P.cam.yaw=Math.atan2(x-mx,z-mz);P.cam.pitch=.12;P.cam.dist=7;return {x,z};
+ }throw Error("No dry social observation site");
+});
+await p.waitForFunction(()=>{const s=window.__g.armyLife.social;return s?.phase===0&&s.bubble?.parent===s.actors[0].mesh&&s.bubble.visible},{},{timeout:45000});
+const socialStart=await p.evaluate(()=>{const s=window.__g.armyLife.social;return {started:s.started,positions:s.actors.map(a=>[a.mesh.position.x,a.mesh.position.z]),walked:s.actors.map(a=>a.walked)}});
+await p.waitForFunction(t=>{const s=window.__g.armyLife.social;return s?.started===t&&s.phase===1&&s.bubble?.parent===s.actors[1].mesh&&s.bubble.visible},socialStart.started,{timeout:10000});
+assert(await p.evaluate(q=>{const s=window.__g.armyLife.social;return !!s&&s.actors.every((a,i)=>!a.moving&&Math.hypot(a.mesh.position.x-q.positions[i][0],a.mesh.position.z-q.positions[i][1])<.02&&a.walked===q.walked[i])},socialStart),"NPCs must stop rather than warp during social exchange");
+await p.screenshot({path:path.join(out,name+"-npc-social-exchange.png")});
+await p.evaluate(()=>{const k=window.__g,a=k.armyLife.actors.find(o=>o.id==="rookie");k.player.clearInput();k.player.pos.copy(a.mesh.position)});
+await p.waitForFunction(()=>{const k=window.__g,a=k.armyLife.actors.find(o=>o.id==="rookie");return !k.armyLife.social&&a.nearPlayer&&!a.moving&&a.mesh.userData.armyNpcGesture===0&&!a.mesh.getObjectByName("army-social-line")},{},{timeout:15000});
+await p.evaluate(v=>{const k=window.__g;k.player.pos.set(v.x,k.hAt(v.x,v.z),v.z)},socialView);
+await p.waitForFunction(q=>{const a=window.__g.armyLife.actors.find(o=>o.id==="rookie");return !a.nearPlayer&&a.moving&&a.walked>q.walked[0]+.2},socialStart,{timeout:45000});
+console.log(name+" NPC social exchange: two speakers, stationary positions, player interruption and routine resume passed");
+
  // Clock-driven commute, after all existing regression checks. Stage the player only.
  const commute=await p.evaluate(()=>{
   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player;

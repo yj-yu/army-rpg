@@ -186,3 +186,21 @@ const npcDialog=createDialogue(npcLines);
 for(const id of Object.keys(npcLines))for(const period of ["morning","afternoon","evening","night"]){let a=npcDialog.next(id,period);assert.equal(a.kind,period);for(let i=0;i<20;i++){const b=npcDialog.next(id,period);assert.notEqual(b.id,a.id);assert(b.kind===period||b.kind==="repeat");a=b}}
 assert.equal(npcDialog.next("missing","morning"),null);assert.equal(new Set(Object.values(npcLines).flat().map(l=>l.id)).size,48);
 console.log("NPC context dialogue: 48 bilingual lines, time selection and non-repetition passed");
+
+// R04: production social gate and bounded alternating turns.
+const {socialEligible,socialPhase,socialScripts}=motionContext.window.ArmyNpcWalk;
+const socialActor=(x,z)=>({mesh:{visible:true,position:{x,z}},anchor:{x,z},trip:null,zone:"barracks",period:"morning",routine:{activities:{morning:"barracks"}}});
+const socialA=socialActor(0,0),socialB=socialActor(2.5,0),observer={x:0,z:12},clearSocial=()=>true;
+assert(socialEligible(socialA,socialB,observer,"morning",clearSocial));
+assert(!socialEligible(socialA,socialB,{x:0,z:7},"morning",clearSocial));
+assert(!socialEligible(socialA,socialB,{x:0,z:27},"morning",clearSocial));
+assert(!socialEligible(socialA,socialB,observer,"afternoon",clearSocial));
+assert(!socialEligible(socialA,socialB,observer,"morning",()=>false));
+assert(!socialEligible(socialA,{...socialB,trip:{}},observer,"morning",clearSocial));
+assert(!socialEligible(socialA,{...socialB,zone:"px"},observer,"morning",clearSocial));
+assert(!socialEligible(socialA,socialActor(.8,0),observer,"morning",clearSocial));
+assert(!socialEligible(socialA,socialActor(5.6,0),observer,"morning",clearSocial));
+assert(!socialEligible(socialA,{...socialB,mesh:{...socialB.mesh,visible:false}},observer,"morning",clearSocial));
+for(const [t,phase] of [[-1,-1],[0,0],[2799,0],[2800,1],[5599,1],[5600,-1]])assert.equal(socialPhase(t),phase);
+assert.equal(socialScripts.length,3);for(const pair of socialScripts){assert.equal(pair.length,2);for(const line of pair)assert(line.ko&&line.en)}
+console.log("NPC social pilot: same routine, dry sightline, player interruption, range and bilingual turns passed");

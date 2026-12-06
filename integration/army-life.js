@@ -55,7 +55,18 @@ const roleActivities={
 };
 function roleActivity(id,zone){const a=roleActivities[id];return a?.zone===zone?a:null}
 function roleGesture(id,zone,pause,atAnchor){const a=roleActivity(id,zone);return a&&atAnchor&&pause>0&&pause>a.pause-a.gesture&&pause<=a.pause?a.rate:0}
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture};
+const socialScripts=[
+ [{ko:"오늘 양말 찾았어요!",en:"Found my socks!"},{ko:"달력도 찾아 줘.",en:"Find my calendar too."}],
+ [{ko:"산책 같이 가요?",en:"Fancy a walk?"},{ko:"좋지, 잠깐만.",en:"Sure, in a minute."}],
+ [{ko:"간식 하나 남았어요.",en:"One snack left."},{ko:"반씩 나누자.",en:"Let's split it."}]
+];
+function socialEligible(a,b,player,now,clear){
+ if(!a?.mesh?.visible||!b?.mesh?.visible||!a.anchor||!b.anchor||a.trip||b.trip||a.zone!==b.zone||a.period!==now||b.period!==now||a.routine.activities[now]!==a.zone||b.routine.activities[now]!==b.zone)return false;
+ const p=a.mesh.position,q=b.mesh.position,d=(u,v)=>Math.hypot(u.x-v.x,u.z-v.z),pair=d(p,q);
+ return pair>=1.1&&pair<=5.5&&[p,q].every(v=>d(v,player)>8&&d(v,player)<=26)&&clear(p,q);
+}
+function socialPhase(elapsed){return elapsed<0||elapsed>=5600?-1:elapsed<2800?0:1}
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,socialEligible,socialPhase,socialScripts};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -65,6 +76,35 @@ function period(){const h=K.clock?.hour??8;return h<6||h>=22?"night":h<12?"morni
 function locate(zone,occupied){const [x,z]=zone.local,B=K.D.b.find(b=>b.id===zone.id),depth=B?Math.max(...B.p.map(p=>p[1]))-z:0;
 for(let row=0;row<6;row++)for(const off of [0,2.5,-2.5,5,-5,7.5,-7.5]){const p={x:x+off,z:z+depth+2.5+row*2.5};if(!P.blocked(p.x,p.z)&&K.waterAt(p.x,p.z)==null&&occupied.every(o=>distance(o,p)>1.6)&&Number.isFinite(K.hAt(p.x,p.z)))return p}return null}
 function tag(name){const c=document.createElement("canvas");c.width=256;c.height=64;const ctx=c.getContext("2d");ctx.fillStyle="#1b2d24e8";ctx.fillRect(0,0,256,64);ctx.fillStyle="#eef4d9";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 25px system-ui";ctx.fillText(name,128,32,244);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.y=2.3;return s}
+// One nearby exchange, only for the naturally co-located barracks pair.
+let socialSerial=0,socialCooldown=0,socialPoll=0;
+function removeSocialBubble(s){if(s.bubble){s.bubble.parent?.remove(s.bubble);s.bubble.material.map.dispose();s.bubble.material.dispose();s.bubble=null}}
+function endSocial(){
+ const s=S.social;if(!s)return;removeSocialBubble(s);
+ for(const a of s.actors){a.mesh.userData.armyNpcGesture=0;a.moving=false}
+ S.social=null;socialCooldown=performance.now()+24000;
+}
+function updateSocial(dt){
+ const now=performance.now(),phase=period(),modal=!!document.querySelector("dialog[open]")||!$("card")?.hidden;
+ const eligible=(a,b)=>!modal&&socialEligible(a,b,P.pos,phase,(p,q)=>routeClear(p,q,(x,z)=>!P.blocked(x,z)&&K.waterAt(x,z)==null,K.hAt));
+ if(!S.social){
+  if(now<socialCooldown||now<socialPoll)return;
+  socialPoll=now+750;
+  const a=S.actors.find(o=>o.id==="rookie"),b=S.actors.find(o=>o.id==="senior");
+  if(!eligible(a,b))return;
+  S.social={actors:[a,b],script:socialScripts[socialSerial++%socialScripts.length],started:now,phase:-1,bubble:null};
+ }
+ const s=S.social,[a,b]=s.actors,turn=socialPhase(now-s.started);
+ if(turn<0||!eligible(a,b)){endSocial();return}
+ if(s.phase!==turn){
+  removeSocialBubble(s);s.phase=turn;s.bubble=tag(local(s.script[turn]));s.bubble.name="army-social-line";
+  s.bubble.position.y=3.05;s.bubble.scale.set(2.5,.625,1);s.actors[turn].mesh.add(s.bubble);
+ }
+ for(let i=0;i<2;i++){const actor=s.actors[i],m=actor.mesh,q=s.actors[1-i].mesh.position;
+  actor.moving=false;m.rotation.y=turnTowards(m.rotation.y,Math.atan2(q.x-m.position.x,q.z-m.position.z),dt);
+  m.userData.armyNpcGesture=i===turn?.85:0;K.humanGait?.(m,actor.phase||0,false,false,0);
+ }
+}
 function relocate(){
  const now=period();S.period=now;
  for(const a of S.actors){if(!a.mesh)continue;
@@ -159,7 +199,9 @@ let tick=0;K.onFrame((dt,_end,wallDt)=>{
  if(!S.ready)return;
  const step=Math.max(0,Math.min(.1,dt));
  if((tick+=dt)>=.5){tick=0;relocate()}
+ updateSocial(step);
  for(const a of S.actors)if(a.anchor&&a.mesh?.visible){
+  if(S.social?.actors.includes(a))continue;
   if(!a.trip){walk(a,step);continue}
   for(const sub of scheduledSteps(step,wallDt)){
    walk(a,sub);
