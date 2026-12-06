@@ -26,7 +26,7 @@ K.onBuilt(()=>{const P=K.player,A=window.ArmyRoom;if(!A||!P)return;
  /* ---------- 소리: 짧은 호루라기와 "번호" 외침 대신 낮은 박 ---------- */
  let ac=null;function audio(){if(ac)return ac;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}return ac}
  function beep(f,d,v){const B=window.ArmyRoutine,on=!(B&&B.sound===false);if(!on)return;try{const st2=JSON.parse(localStorage.getItem("army.routine.v1")||"{}");if(st2.sound===false)return}catch(e){}
-  const a=audio();if(!a)return;if(a.state==="suspended")a.resume();const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
+  const a=audio();if(!a)return;if(a.state==="suspended")Promise.resolve(a.resume()).catch(()=>{});const o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type="square";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.05,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02)}
  /* ---------- 화면 ---------- */
  const css=document.createElement("style");css.textContent=`
 #army-rc{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0000 30%,#000b 100%);font-family:system-ui,sans-serif}

@@ -2,7 +2,10 @@ node_modules/
 dist/
 _site/
 _qa/
+_template/
 .qa-screenshots/
 *.local
 .DS_Store
 *.log
+__pycache__/
+*.pyc

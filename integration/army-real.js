@@ -61,7 +61,8 @@ K.onBuilt(()=>{const T=K.T,D=K.D,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier===
  const line=pts=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(TX(p[0]),TZ(p[1])):g.moveTo(TX(p[0]),TZ(p[1])))};
  // 흩뿌린 얼룩: 영역 안에 반투명 점을 많이 찍어 결을 만든다(캔버스 한 번 그리기)
  function speckle(pts,cols,count,size){g.save();poly(pts);g.clip();let minx=1e9,maxx=-1e9,minz=1e9,maxz=-1e9;for(const p of pts){minx=Math.min(minx,p[0]);maxx=Math.max(maxx,p[0]);minz=Math.min(minz,p[1]);maxz=Math.max(maxz,p[1])}
-  const n=Math.min(count,Math.round((maxx-minx)*(maxz-minz)*.6));for(let i=0;i<n;i++){const x=minx+hash(i,1.7)*(maxx-minx),z=minz+hash(i,9.1)*(maxz-minz);g.fillStyle=cols[i%cols.length];const s=size*(.4+hash(i,4.4))*sx;g.globalAlpha=.18+hash(i,2.2)*.25;g.beginPath();g.ellipse(TX(x),TZ(z),s,s*(.5+hash(i,3)*.5),hash(i,5)*3,0,6.283);g.fill()}g.restore()}
+  const cap=LOW?600:2400,n=Math.min(count,cap,Math.round((maxx-minx)*(maxz-minz)*.6)),scaleMul=count>cap?Math.min(2.2,Math.sqrt(count/cap)*0.55):1;
+  for(let i=0;i<n;i++){const x=minx+hash(i,1.7)*(maxx-minx),z=minz+hash(i,9.1)*(maxz-minz);g.fillStyle=cols[i%cols.length];const s=size*scaleMul*(.4+hash(i,4.4))*sx;g.globalAlpha=.18+hash(i,2.2)*.25;g.beginPath();g.ellipse(TX(x),TZ(z),s,s*(.5+hash(i,3)*.5),hash(i,5)*3,0,6.283);g.fill()}g.restore()}
  const AREA={forest:"#5d5140",wood:"#5d5140",park:"#857b56",parking:"#8f8c84",water:"#3f4a3f",track:"#a8987b",pitch:"#ad9d80",garden:"#6b5a45"};
  for(const a of D.a){const col=AREA[a.t];if(!col)continue;g.fillStyle=col;poly(a.p);g.fill();
   if(a.t==="forest"||a.t==="wood")speckle(a.p,["#3e3528","#6e5d44","#4b4a33","#7a6a4e"],60000,3);

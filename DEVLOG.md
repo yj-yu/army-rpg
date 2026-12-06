@@ -1,7 +1,36 @@
 # DEVLOG — 군대 RPG (`army-rpg`)
 
-## Day 1 (2026-12-05 PST) — Milestone M1: 3D Cartoon Cel-Shaded Foundation
+## Priority #0 (2026-12-06) — 100% World Restoration, Photorealistic PBR 3D Wave 1 & Sleek Tactical AAA HUD
 ### Summary
+Executed the full photorealistic architecture pivot ("실사화"): restored **100% of the pre-Day-1 `97f494e` 제404 생활대대 world** (27 buildings, 25,921 terrain samples, village, mountains, lake, river, futsal, gym with 4 puzzles, 4 walkable interiors, 4 story arcs, weather, snow clearing, flora, props, photo gallery, and rigged Quaternius GLB skeletal soldier avatars) as the live GitHub Pages `_site` build, cleanly retired the Day 1 cel-shaded voxel rewrite, upgraded rendering to **Photorealistic PBR 3D Wave 1**, and rebuilt the entire interface into a **Sleek Tactical Military AAA HUD**.
+
+### Key Systems Shipped
+- **Photorealistic PBR 3D Wave 1 (`integration/army-pbr.js`)**:
+  - `THREE.ACESFilmicToneMapping` (exposure `1.08` day / `0.96` night), sRGB output, `2048×2048` (`1024×1024` + `dpr=1` in QA/SwiftShader/mobile) texel-snapped player-following `PCFSoftShadowMap`, procedural `PMREMGenerator` sky/ground `scene.environment`, and calibrated `MeshStandardMaterial` / `MeshPhysicalMaterial` across terrain, buildings, water, streetlamps, interiors (2 reusable shared fill `PointLight`s), and rigged Quaternius GLB avatars (preserving `army-camo-1`).
+  - Live non-hardcoded `auditMaterials()` proving `pbrRealistic: true`, `celShaded: false`, `toneMapping: "ACESFilmic"` (ZERO `MeshToonMaterial`, ZERO inverted-hull outlines).
+  - Non-blocking WebGL2 `fenceSync` GPU backpressure on software renderers (`isSwiftShader`) keeping strictly at most 1 frame in flight with a post-fence breather so Chromium Viz commits screenshots cleanly even under heavy CPU contention without affecting hardware GPUs.
+- **Sleek Tactical Military AAA HUD (`integration/army-aaa-hud.css`, `integration/army-aaa-hud.js`)**:
+  - Dark frosted translucent panels (`backdrop-filter: blur(10px)` on GPU browsers; crisp `html[data-qa="1"]` software fallback for SwiftShader QA), olive-gold tactical accents, cinematic live-camera title screen (`title-screen`, `btn-start`), top-left operator card (`hud-rank`, `hud-hp` with delayed trail), custom dark tactical radar minimap (`hud-minimap`), collapsible Ops Drawer (`btn-menu`, `Esc`), persisted audio mute (`btn-audio-toggle`, `M`), collapsible `hud-quest`, `interior-banner`, `onomatopoeia-layer`, distance-clamped non-clipping NPC sprites, pulled-back camera, zero-drift mobile thumbstick (`touch-controls`, `touch-joystick`), and standardized `window.__GAME_QA__` bridge with prototype-key-safe `Map` lookups.
+- **Boot & CI Hardening (`integration/army-real.js`, `integration/build.mjs`, `scripts/qa_browser.py`, `.github/workflows/stage-preview.yml`)**:
+  - Bounded forest canvas speckle iterations in `army-real.js` (`LOW ? 600 : 2400` with area-matched scaling) for faster boot without visual loss.
+  - Rewrote `scripts/qa_browser.py` for deterministic ~100s desktop + mobile real-browser verification with RGB stddev checks, HUD overlap detection, WASD + CDP touch zero-drift checks, prototype-key rejection, all 4 interior enter/exit checks, and audio persistence checks.
+
+### Empirical Verification
+- `node gameplay-tests/smoke.mjs`: **PASS** (exit `0`, all 20 pure suites green including 135 incident assertions, 32 wardrobe checks, 48 NPC lines, 38 caption layout checks).
+- Dual-template `_site` build + `node --check` on every staged JS module:
+  - Local `/home/antigravity/yj-yu/world-rpg-template` HEAD: **PASS** (`27 buildings, 25921 terrain samples`).
+  - Pinned CI SHA `0aebf794102e2a358e3320d9f48f64188c7e3ca5`: **PASS** (`27 buildings, 25921 terrain samples`).
+- `timeout 180 python3 -u scripts/qa_browser.py _site .qa-screenshots`: **PASS** (exit `0` in `97.8s`, `0` console/page/HTTP errors):
+  - Desktop `1280×720`: `drawCalls: 89`, `triangles: 323584`, `pbrRealistic: true`, `celShaded: false`, `toneMapping: "ACESFilmic"`, `riggedAvatarCount: 2`, `minimap_std: 24.97`, WASD `9.78m` with `0.0m` drift, all 4 interiors enter/exit PASS, Ops drawer & `Esc` PASS, audio mute reload persistence & `M` hotkey PASS, suspended `AudioContext.resume()` rejection guard PASS (`resumeCalls: 5`, `unhandled: 0`), 0 HUD overlaps.
+  - Mobile `390×844` (`has_touch=True, is_mobile=True, dpr=2`): `drawCalls: 57`, `triangles: 297196`, `pbrRealistic: true`, `celShaded: false`, `riggedAvatarCount: 2`, CDP touch drag `4.33m` with `0.0m` drift, 0 HUD overlaps, 0 horizontal overflow.
+  - All 6 screenshots visually audited (`01-title-desktop.png`..`06-gameplay-mobile.png`, RGB stddev `31.2`–`47.8`, center stddev `22.95`–`49.64`): confirmed unobstructed elevated panoramic title view over 제404 생활대대, Photorealistic PBR 3D lighting/shadows/water/interiors, rigged Quaternius GLB combat-uniform soldier, and sleek zero-overlap desktop & mobile tactical HUD.
+- **Iteration 2 Hardening**: Wrapped all `AudioContext.resume()` calls (`army-aaa-hud.js`, `army-routine.js`, `army-rollcall.js`) in `Promise.resolve(...).catch(() => {})` with automated QA regression check; elevated title orbit camera above tree canopies; guarded `ROUTINE_KEY` JSON parsing; hoisted `waterSkyTint` out of `K.onFrame` in `army-pbr.js`; cleaned unused imports in `qa_browser.py`.
+
+---
+
+## Day 1 (2026-12-05 PST) — [RETIRED] Milestone M1: 3D Cartoon Cel-Shaded Experiment
+### Summary
+*(Retired in Priority #0 in favor of restoring the full realistic `97f494e` 제404 생활대대 world and upgrading it to Photorealistic PBR 3D.)*
 Migrated **군대 RPG: 제404 병맛생활대대** from the legacy template-patched UMD setup to a standalone **Vite 6 + TypeScript 5 + Three.js ESM + Vitest** 3D Cartoon Open-Zone Comic Action RPG with full GitHub Pages (`./` relative base) and real-browser WebGL2 desktop + mobile verification.
 
 ### Key Systems Shipped

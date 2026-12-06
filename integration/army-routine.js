@@ -34,7 +34,7 @@ K.onBuilt(()=>{
  /* ---------- 소리(첫 손짓 뒤에 켠다) ---------- */
  let ac=null,master=null,windG=null;
  function audio(){if(ac||!st.sound)return ac;try{ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);ambient()}catch(e){ac=null}return ac}
- for(const ev of ["pointerdown","keydown","touchstart"])addEventListener(ev,()=>{audio();if(ac&&ac.state==="suspended")ac.resume()},{passive:true});
+ for(const ev of ["pointerdown","keydown","touchstart"])addEventListener(ev,()=>{audio();if(ac&&ac.state==="suspended")Promise.resolve(ac.resume()).catch(()=>{})},{passive:true});
  // 확성기 느낌: 대역 통과 + 약한 찌그러짐
  function speaker(){const bp=ac.createBiquadFilter();bp.type="bandpass";bp.frequency.value=1500;bp.Q.value=.7;const ws=ac.createWaveShaper(),c=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;c[i]=Math.tanh(x*2.2)}ws.curve=c;bp.connect(ws);ws.connect(master);return bp}
  function tone(dest,f,t0,dur,type,vol,vib){const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t0);if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=5.5;lg.gain.value=f*.006;l.connect(lg);lg.connect(o.frequency);l.start(t0);l.stop(t0+dur+.1)}
