@@ -66,7 +66,21 @@ function socialEligible(a,b,player,now,clear){
  return pair>=1.1&&pair<=5.5&&[p,q].every(v=>d(v,player)>8&&d(v,player)<=26)&&clear(p,q);
 }
 function socialPhase(elapsed){return elapsed<0||elapsed>=5600?-1:elapsed<2800?0:1}
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,socialEligible,socialPhase,socialScripts};
+ // Choose a clear HUD rectangle for readable overhead dialogue captions. No input targets.
+function socialCaptionRect(w,h,width,height,blocks){
+ if(![w,h,width,height].every(Number.isFinite)||width<=0||height<=0||width>w-24||height>h-24)return null;
+ const gap=8,edge=12,clamp=(v,max)=>Math.max(edge,Math.min(max,v));
+ const maxX=w-width-edge,maxY=h-height-edge;
+ const xs=[(w-width)/2,edge,maxX],ys=[maxY];
+ for(const b of blocks){xs.push(b.left-width-gap,b.right+gap);ys.push(b.top-height-gap,b.bottom+gap)}
+ const candidates=[];
+ for(const x0 of xs)for(const y0 of ys){const x=clamp(x0,maxX),y=clamp(y0,maxY);
+  if(blocks.some(b=>x<b.right+gap&&x+width>b.left-gap&&y<b.bottom+gap&&y+height>b.top-gap))continue;
+  candidates.push({x,y,score:(maxY-y)+Math.abs(x-(w-width)/2)*.65});
+ }
+ candidates.sort((a,b)=>a.score-b.score);const best=candidates[0];return best?{x:best.x,y:best.y}:null;
+}
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,socialEligible,socialPhase,socialScripts,socialCaptionRect};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -78,9 +92,28 @@ for(let row=0;row<6;row++)for(const off of [0,2.5,-2.5,5,-5,7.5,-7.5]){const p={
 function tag(name){const c=document.createElement("canvas");c.width=256;c.height=64;const ctx=c.getContext("2d");ctx.fillStyle="#1b2d24e8";ctx.fillRect(0,0,256,64);ctx.fillStyle="#eef4d9";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 25px system-ui";ctx.fillText(name,128,32,244);const s=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c)}));s.scale.set(2.8,.7,1);s.position.y=2.3;return s}
 // One nearby exchange, only for the naturally co-located barracks pair.
 let socialSerial=0,socialCooldown=0,socialPoll=0;
+ // A short, speaker-labelled subtitle remains readable when world sprites overlap.
+const caption=document.createElement("div");caption.id="army-social-caption";caption.setAttribute("role","status");caption.setAttribute("aria-live","polite");caption.setAttribute("aria-atomic","true");
+caption.style.cssText="position:absolute;z-index:3;pointer-events:none;padding:8px 12px;border:1px solid #c6d4b3;border-radius:9px;background:#182b20f5;color:#fff;font:600 14px/1.35 system-ui;text-align:center;overflow-wrap:anywhere;visibility:hidden";
+caption.hidden=true;$("hud").append(caption);
+let captionAt=0;
+function clearCaption(){caption.hidden=true;caption.textContent="";captionAt=0;}
+function placeCaption(now){
+ if(now<captionAt)return;captionAt=now+500;
+ const hud=$("hud"),w=hud.clientWidth,h=hud.clientHeight;
+ const blocks=[...hud.querySelectorAll("header,#mini,#menu,#gk-time,#hint,#toasts,#card,#stick,#b-act,#b-jump"),$("army-futsal-hud"),$("attr")].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(b=>b.width>0&&b.height>0);
+ for(const width of [...new Set([Math.min(340,w-24),Math.min(230,w-24),Math.min(155,w-24)])]){
+  if(width<120)continue;caption.style.width=width+"px";const height=caption.offsetHeight;
+  const pos=socialCaptionRect(w,h,width,height,blocks);if(!pos)continue;
+  caption.style.left=pos.x+"px";caption.style.top=pos.y+"px";caption.style.visibility="visible";return;
+ }
+ caption.style.visibility="hidden";
+}
+function showCaption(actor,line,now){caption.hidden=false;caption.textContent=local(actor.name)+": "+local(line);captionAt=0;placeCaption(now);}
+
 function removeSocialBubble(s){if(s.bubble){s.bubble.parent?.remove(s.bubble);s.bubble.material.map.dispose();s.bubble.material.dispose();s.bubble=null}}
 function endSocial(){
- const s=S.social;if(!s)return;removeSocialBubble(s);
+ const s=S.social;if(!s)return;removeSocialBubble(s);clearCaption();
  for(const a of s.actors){a.mesh.userData.armyNpcGesture=0;a.moving=false}
  S.social=null;socialCooldown=performance.now()+24000;
 }
@@ -98,8 +131,9 @@ function updateSocial(dt){
  if(turn<0||!eligible(a,b)){endSocial();return}
  if(s.phase!==turn){
   removeSocialBubble(s);s.phase=turn;s.bubble=tag(local(s.script[turn]));s.bubble.name="army-social-line";
-  s.bubble.position.y=3.05;s.bubble.scale.set(2.5,.625,1);s.actors[turn].mesh.add(s.bubble);
+  s.bubble.position.y=3.05;s.bubble.scale.set(2.5,.625,1);s.actors[turn].mesh.add(s.bubble);showCaption(s.actors[turn],s.script[turn],now);
  }
+ placeCaption(now);
  for(let i=0;i<2;i++){const actor=s.actors[i],m=actor.mesh,q=s.actors[1-i].mesh.position;
   actor.moving=false;m.rotation.y=turnTowards(m.rotation.y,Math.atan2(q.x-m.position.x,q.z-m.position.z),dt);
   m.userData.armyNpcGesture=i===turn?.85:0;K.humanGait?.(m,actor.phase||0,false,false,0);

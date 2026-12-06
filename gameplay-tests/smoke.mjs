@@ -204,3 +204,16 @@ assert(!socialEligible(socialA,{...socialB,mesh:{...socialB.mesh,visible:false}}
 for(const [t,phase] of [[-1,-1],[0,0],[2799,0],[2800,1],[5599,1],[5600,-1]])assert.equal(socialPhase(t),phase);
 assert.equal(socialScripts.length,3);for(const pair of socialScripts){assert.equal(pair.length,2);for(const line of pair)assert(line.ko&&line.en)}
 console.log("NPC social pilot: same routine, dry sightline, player interruption, range and bilingual turns passed");
+
+ // The in-world sprite can be partially occluded; captions must not steal touch targets.
+const {socialCaptionRect}=motionContext.window.ArmyNpcWalk;
+for(const [w,h] of [[390,844],[320,568],[844,390],[1280,800]])for(const hh of [35,55,75]){
+ const blocks=[{left:0,right:Math.min(200,w-150),top:0,bottom:145},{left:w-145,right:w,top:0,bottom:Math.min(420,h-175)},{left:20,right:132,top:h-164,bottom:h-52},{left:w-84,right:w-20,top:h-174,bottom:h-58},{left:w*.225,right:w*.775,top:h-31,bottom:h-8}];
+ const found=[340,230,155].map(ww=>({ww:Math.min(ww,w-24),p:socialCaptionRect(w,h,Math.min(ww,w-24),hh,blocks)})).find(o=>o.p);
+ assert(found);const {p,ww}=found;
+ assert(p.x>=12&&p.y>=12&&p.x+ww<=w-12&&p.y+hh<=h-12);
+ assert(!blocks.some(b=>p.x<b.right+8&&p.x+ww>b.left-8&&p.y<b.bottom+8&&p.y+hh>b.top-8));
+}
+assert.equal(socialCaptionRect(320,568,300,30,[]),null);
+assert.equal(socialCaptionRect(320,568,200,60,[{left:0,right:320,top:0,bottom:568}]),null);
+console.log("NPC captions: 38 production layout assertions, no control overlap and crowded-screen fallback passed");

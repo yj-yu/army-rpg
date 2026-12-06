@@ -279,12 +279,15 @@ const socialView=await p.evaluate(()=>{
  }throw Error("No dry social observation site");
 });
 await p.waitForFunction(()=>{const s=window.__g.armyLife.social;return s?.phase===0&&s.bubble?.parent===s.actors[0].mesh&&s.bubble.visible},{},{timeout:45000});
+await p.evaluate(()=>{window.__armySocialCaptionOk=()=>{const s=window.__g.armyLife.social,c=document.getElementById("army-social-caption");if(!s||!c||c.hidden||getComputedStyle(c).visibility!=="visible"||getComputedStyle(c).pointerEvents!=="none")return false;const line=s.script[s.phase],actor=s.actors[s.phase];if(!line||!actor||![actor.name.ko+": "+line.ko,actor.name.en+": "+line.en].includes(c.textContent))return false;const r=c.getBoundingClientRect(),hud=document.getElementById("hud");if(r.left<11||r.top<11||r.right>hud.clientWidth-11||r.bottom>hud.clientHeight-11||r.height<=0)return false;return [...hud.querySelectorAll("header,#mini,#menu,#gk-time,#hint,#toasts,#card,#stick,#b-act,#b-jump"),document.getElementById("army-futsal-hud"),document.getElementById("attr")].filter(Boolean).map(el=>el.getBoundingClientRect()).filter(v=>v.width>0&&v.height>0).every(v=>!(r.left<v.right+7&&r.right>v.left-7&&r.top<v.bottom+7&&r.bottom>v.top-7));}});
+assert(await p.evaluate(()=>window.__armySocialCaptionOk()),"first speaker caption must be readable, non-interactive and clear of controls");
 const socialStart=await p.evaluate(()=>{const s=window.__g.armyLife.social;return {started:s.started,positions:s.actors.map(a=>[a.mesh.position.x,a.mesh.position.z]),walked:s.actors.map(a=>a.walked)}});
 await p.waitForFunction(t=>{const s=window.__g.armyLife.social;return s?.started===t&&s.phase===1&&s.bubble?.parent===s.actors[1].mesh&&s.bubble.visible},socialStart.started,{timeout:10000});
 assert(await p.evaluate(q=>{const s=window.__g.armyLife.social;return !!s&&s.actors.every((a,i)=>!a.moving&&Math.hypot(a.mesh.position.x-q.positions[i][0],a.mesh.position.z-q.positions[i][1])<.02&&a.walked===q.walked[i])},socialStart),"NPCs must stop rather than warp during social exchange");
+assert(await p.evaluate(()=>window.__armySocialCaptionOk()),"second speaker caption must match the current line and avoid controls");
 await p.screenshot({path:path.join(out,name+"-npc-social-exchange.png")});
 await p.evaluate(()=>{const k=window.__g,a=k.armyLife.actors.find(o=>o.id==="rookie");k.player.clearInput();k.player.pos.copy(a.mesh.position)});
-await p.waitForFunction(()=>{const k=window.__g,a=k.armyLife.actors.find(o=>o.id==="rookie");return !k.armyLife.social&&a.nearPlayer&&!a.moving&&a.mesh.userData.armyNpcGesture===0&&!a.mesh.getObjectByName("army-social-line")},{},{timeout:15000});
+await p.waitForFunction(()=>{const k=window.__g,a=k.armyLife.actors.find(o=>o.id==="rookie");return !k.armyLife.social&&a.nearPlayer&&!a.moving&&a.mesh.userData.armyNpcGesture===0&&!a.mesh.getObjectByName("army-social-line")&&document.getElementById("army-social-caption")?.hidden},{},{timeout:15000});
 await p.evaluate(v=>{const k=window.__g;k.player.pos.set(v.x,k.hAt(v.x,v.z),v.z)},socialView);
 await p.waitForFunction(q=>{const a=window.__g.armyLife.actors.find(o=>o.id==="rookie");return !a.nearPlayer&&a.moving&&a.walked>q.walked[0]+.2},socialStart,{timeout:45000});
 console.log(name+" NPC social exchange: two speakers, stationary positions, player interruption and routine resume passed");
