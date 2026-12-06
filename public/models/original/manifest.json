@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "units": "meters",
+  "axis": "Y up",
+  "method": "original custom mesh modeling, GLB 2.0",
+  "assets": [
+    {
+      "id": "olive_container",
+      "path": "models/original/olive_container.glb",
+      "blob": "6b08141dde3a4706162c0577401414b0445f30a3",
+      "bytes": 190624,
+      "triangles": 2602,
+      "bounds": {
+        "min": [
+          -3.055000066757202,
+          0,
+          -1.2450000047683716
+        ],
+        "max": [
+          3.0950000286102295,
+          2.700000047683716,
+          1.2450000047683716
+        ]
+      },
+      "materials": 5,
+      "source": "original authored procedural mesh; no third-party geometry or texture",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "olive_locker",
+      "path": "models/original/olive_locker.glb",
+      "blob": "9bf49c063a509113eceb9249ed4cbda7e4d9fd17",
+      "bytes": 120796,
+      "triangles": 1632,
+      "bounds": {
+        "min": [
+          -0.5995000004768372,
+          0,
+          -0.2824999988079071
+        ],
+        "max": [
+          0.5995000004768372,
+          2.1050000190734863,
+          0.3779999911785126
+        ]
+      },
+      "materials": 5,
+      "source": "original authored procedural mesh; no third-party geometry or texture",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "fitness_pullup",
+      "path": "models/original/fitness_pullup.glb",
+      "blob": "138bfebe726a1ffb7f5ac88fd9d8728caa8a94ab",
+      "bytes": 133976,
+      "triangles": 1816,
+      "bounds": {
+        "min": [
+          -1.659999966621399,
+          0,
+          -0.1599999964237213
+        ],
+        "max": [
+          1.659999966621399,
+          2.388000011444092,
+          0.1599999964237213
+        ]
+      },
+      "materials": 5,
+      "source": "Original authored tubular meshes, fasteners and materials; no copied geometry",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "fitness_parallel",
+      "path": "models/original/fitness_parallel.glb",
+      "blob": "4254ef54516bf230587a76bccb22172c53443b68",
+      "bytes": 159876,
+      "triangles": 2176,
+      "bounds": {
+        "min": [
+          -1.0299999713897705,
+          0,
+          -0.5
+        ],
+        "max": [
+          1.0299999713897705,
+          1.218000054359436,
+          0.5
+        ]
+      },
+      "materials": 5,
+      "source": "Original authored tubular meshes, fasteners and materials; no copied geometry",
+      "license": "Project original; distribution terms not separately declared"
+    },
+    {
+      "id": "fitness_bench",
+      "path": "models/original/fitness_bench.glb",
+      "blob": "00d9efd279f67c0eb3996159c04e4a21f3337027",
+      "bytes": 64976,
+      "triangles": 864,
+      "bounds": {
+        "min": [
+          -0.9300000071525574,
+          0,
+          -0.26499998569488525
+        ],
+        "max": [
+          0.9300000071525574,
+          0.5260000228881836,
+          0.26499998569488525
+        ]
+      },
+      "materials": 4,
+      "source": "Original authored tubular meshes, fasteners and materials; no copied geometry",
+      "license": "Project original; distribution terms not separately declared"
+    }
+  ]
+}
