@@ -463,7 +463,9 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
  console.log(name+" clerk office-to-library physical commute and normal-input dialogue passed "+JSON.stringify(clerkArrival));
  await p.evaluate(()=>{delete window.__armyClerkQA;delete window.__sampleArmyClerk;});
  // Observe role-specific arrival actions using real avatar animation actions, not NPC staging.
- for(const [id,zone] of [["coach","field"],["clerk","library"]]){
+ const cookZone=await p.evaluate(()=>window.__g.armyLife.actors.find(a=>a.id==="cook").zone);
+ assert(["canteen","garden"].includes(cookZone),"cook must remain in a scheduled location");
+ for(const [id,zone] of [["coach","field"],["clerk","library"],["cook",cookZone]]){
   const observe=await p.evaluate(id=>{
    const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id),P=k.player,v=a.anchor;
    let q=null;

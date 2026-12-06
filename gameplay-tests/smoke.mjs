@@ -167,7 +167,7 @@ console.log("NPC commute time: 2fps reproduction, bounded recovery, normal-speed
 
 /* R04: real role activity policy, including no gestures while away from the anchor. */
 const {roleActivity,roleGesture}=motionContext.window.ArmyNpcWalk;
-for(const [id,zone] of [["coach","field"],["clerk","library"]]){
+for(const [id,zone] of [["coach","field"],["clerk","library"],["cook","canteen"],["cook","garden"]]){
  const a=roleActivity(id,zone);assert(a&&a.ko&&a.en&&a.pause>a.gesture&&a.rate>0);
  assert.equal(roleGesture(id,zone,a.pause,true),a.rate);
  assert.equal(roleGesture(id,zone,a.pause-a.gesture/2,true),a.rate);
@@ -178,6 +178,7 @@ for(const [id,zone] of [["coach","field"],["clerk","library"]]){
  assert.equal(roleGesture(id,"px",a.pause,true),0);
 }
 assert.equal(roleActivity("rookie","field"),null);
+assert.equal(roleActivity("cook","px"),null);assert.equal(roleActivity("cook","__proto__"),null);assert.notEqual(roleActivity("cook","canteen").ko,roleActivity("cook","garden").ko);
 assert.notEqual(roleActivity("coach","field").rate,roleActivity("clerk","library").rate);
 console.log("NPC role activity: bilingual location-specific policy, bounded gesture window and stationary gate passed");
 

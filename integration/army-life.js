@@ -57,8 +57,12 @@ const roleActivities={
 // uses hysteresis so a slowly changing weather intensity cannot flap the schedule.
 function wetSchedule(kind,falling,held){return kind==="rain"||kind==="snow"||(Number.isFinite(falling)&&falling>=(held?.1:.25))}
 function routineZone(id,activities,now,wet){return id==="coach"&&now==="afternoon"&&wet&&activities[now]==="field"?"sports":activities[now]}
+const cookActivities={
+ canteen:{zone:"canteen",pause:4.2,gesture:2.1,rate:.9,ko:"식판 수를 세었는데 국자가 하나 더 있네. 잠깐 정리할게.",en:"I counted the trays, but there is an extra ladle. Let me tidy up."},
+ garden:{zone:"garden",pause:4.8,gesture:2.4,rate:.75,ko:"상추가 오늘도 메뉴 회의에 출석했네. 잘 자라고 있어!",en:"The lettuce made it to the menu meeting again. Growing nicely!"}
+};
 const wetCoachActivity={zone:"sports",pause:4.1,gesture:2.0,rate:.85,ko:"비나 눈이 오면 연병장 대신 체육관 옆에서 쉬어 가자. 운동화도 쉬는 날이 있어야지.",en:"Rain or snow? Let's rest by the gym instead of the field. Even trainers deserve a day off."};
-function roleActivity(id,zone,wetAfternoon=false){if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
+function roleActivity(id,zone,wetAfternoon=false){if(id==="cook")return Object.hasOwn(cookActivities,zone)?cookActivities[zone]:null;if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
 function roleGesture(id,zone,pause,atAnchor,wetAfternoon=false){const a=roleActivity(id,zone,wetAfternoon);return a&&atAnchor&&pause>0&&pause>a.pause-a.gesture&&pause<=a.pause?a.rate:0}
 const socialScripts=[
  [{ko:"오늘 양말 찾았어요!",en:"Found my socks!"},{ko:"달력도 찾아 줘.",en:"Find my calendar too."}],
@@ -179,7 +183,8 @@ function pass(a,x,z){
 const wetAfternoon=()=>S.period==="afternoon"&&!!S.wetSchedule;
 function walk(a,dt){
  const m=a.mesh,pos=m.position,d=distance(pos,P.pos);a.moving=false;
- if(a.id==="coach"||a.id==="clerk")m.userData.armyNpcGesture=0;
+ // Reset every actor before walking or pausing; a previous role gesture must not persist.
+ m.userData.armyNpcGesture=0;
  a.nearPlayer=approachHold(a.nearPlayer,d);
  if(a.nearPlayer||(!a.trip&&d>32)||document.querySelector("dialog[open]")){
   // Do not snap to an arbitrary angle when the player and NPC share a position.
