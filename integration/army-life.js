@@ -53,8 +53,13 @@ const roleActivities={
  coach:{zone:"field",pause:3.6,gesture:1.9,rate:1.1,ko:"연병장 한 바퀴 돌았어. 오늘은 바람도 운동 중인가 봐.",en:"One lap of the field done. Even the wind is getting a workout today."},
  clerk:{zone:"library",pause:4.4,gesture:2.3,rate:.85,ko:"도서관까지 왔는데 목록만 한 장 더 늘었네. 잠깐 정리하고 갈게.",en:"I made it to the library and the list grew by one page. Time to sort things out."}
 };
-function roleActivity(id,zone){const a=roleActivities[id];return a?.zone===zone?a:null}
-function roleGesture(id,zone,pause,atAnchor){const a=roleActivity(id,zone);return a&&atAnchor&&pause>0&&pause>a.pause-a.gesture&&pause<=a.pause?a.rate:0}
+// Weather changes only the coach's afternoon plan. Falling snow, not residual cover,
+// uses hysteresis so a slowly changing weather intensity cannot flap the schedule.
+function wetSchedule(kind,falling,held){return kind==="rain"||kind==="snow"||(Number.isFinite(falling)&&falling>=(held?.1:.25))}
+function routineZone(id,activities,now,wet){return id==="coach"&&now==="afternoon"&&wet&&activities[now]==="field"?"sports":activities[now]}
+const wetCoachActivity={zone:"sports",pause:4.1,gesture:2.0,rate:.85,ko:"비나 눈이 오면 연병장 대신 체육관 옆에서 쉬어 가자. 운동화도 쉬는 날이 있어야지.",en:"Rain or snow? Let's rest by the gym instead of the field. Even trainers deserve a day off."};
+function roleActivity(id,zone,wetAfternoon=false){if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
+function roleGesture(id,zone,pause,atAnchor,wetAfternoon=false){const a=roleActivity(id,zone,wetAfternoon);return a&&atAnchor&&pause>0&&pause>a.pause-a.gesture&&pause<=a.pause?a.rate:0}
 const socialScripts=[
  [{ko:"오늘 양말 찾았어요!",en:"Found my socks!"},{ko:"달력도 찾아 줘.",en:"Find my calendar too."}],
  [{ko:"산책 같이 가요?",en:"Fancy a walk?"},{ko:"좋지, 잠깐만.",en:"Sure, in a minute."}],
@@ -80,7 +85,7 @@ function socialCaptionRect(w,h,width,height,blocks){
  }
  candidates.sort((a,b)=>a.score-b.score);const best=candidates[0];return best?{x:best.x,y:best.y}:null;
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,socialEligible,socialPhase,socialScripts,socialCaptionRect};
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -141,8 +146,9 @@ function updateSocial(dt){
 }
 function relocate(){
  const now=period();S.period=now;
+ S.wetSchedule=wetSchedule(K.weather?.kind,window.ArmySnow?.falling,S.wetSchedule);
  for(const a of S.actors){if(!a.mesh)continue;
-  const zone=S.zones.get(a.routine.activities[now]);if(!zone)continue;
+  const zone=S.zones.get(routineZone(a.id,a.routine.activities,now,S.wetSchedule));if(!zone)continue;
   // Two bounded pilots: coach sports/field and clerk office/library. Other schedules unchanged.
   if((a.id==="coach"||a.id==="clerk")&&a.anchor){
    if(a.trip&&a.trip.zone===zone.id){a.trip.period=now;continue}
@@ -170,6 +176,7 @@ function pass(a,x,z){
  return !P.blocked(x,z)&&K.waterAt(x,z)==null&&Math.hypot(x-P.pos.x,z-P.pos.z)>4.5&&
  S.actors.every(o=>o===a||!o.anchor||!o.mesh.visible||Math.hypot(x-o.mesh.position.x,z-o.mesh.position.z)>1.05);
 }
+const wetAfternoon=()=>S.period==="afternoon"&&!!S.wetSchedule;
 function walk(a,dt){
  const m=a.mesh,pos=m.position,d=distance(pos,P.pos);a.moving=false;
  if(a.id==="coach"||a.id==="clerk")m.userData.armyNpcGesture=0;
@@ -189,7 +196,7 @@ function walk(a,dt){
     pos.set(next.x,K.hAt(next.x,next.z),next.z);a.phase=(a.phase||0)+moved*5;a.walked+=moved;a.moving=true;}
    if(distance(pos,goal)<.015){
     a.trip.points.shift();
-    if(!a.trip.points.length){a.anchor=a.trip.destination;a.zone=a.trip.zone;a.period=a.trip.period;a.trip=null;a.pause=roleActivity(a.id,a.zone)?.pause??1.4}
+    if(!a.trip.points.length){a.anchor=a.trip.destination;a.zone=a.trip.zone;a.period=a.trip.period;a.trip=null;a.pause=roleActivity(a.id,a.zone,wetAfternoon())?.pause??1.4}
    }
   }else retryScheduleRoute(a.trip,pos,dt,safe,K.hAt);
   if(d<=32)K.humanGait?.(m,a.phase||0,false,false,a.moving?.55:0);
@@ -197,7 +204,7 @@ function walk(a,dt){
  }
  a.pause=Math.max(0,(a.pause||0)-dt);
  if(!a.target&&a.pause>0&&distance(pos,a.anchor)<=.2){
-  const rate=roleGesture(a.id,a.zone,a.pause,true);
+  const rate=roleGesture(a.id,a.zone,a.pause,true,wetAfternoon());
   if(rate)m.userData.armyNpcGesture=rate;
  }
  if(!a.target&&a.pause===0){
@@ -217,12 +224,12 @@ function walk(a,dt){
    if(moved>0){const yaw=Math.atan2(next.x-pos.x,next.z-pos.z),turn=Math.atan2(Math.sin(yaw-m.rotation.y),Math.cos(yaw-m.rotation.y));
     m.rotation.y+=turn*Math.min(1,dt*8);pos.set(next.x,K.hAt(next.x,next.z),next.z);
     a.phase=(a.phase||0)+moved*5;a.walked+=moved;a.moving=true;}
-   if(distance(pos,a.target)<.015){a.target=null;a.pause=distance(pos,a.anchor)<=.2?(roleActivity(a.id,a.zone)?.pause??1.4):1.4;}
+   if(distance(pos,a.target)<.015){a.target=null;a.pause=distance(pos,a.anchor)<=.2?(roleActivity(a.id,a.zone,wetAfternoon())?.pause??1.4):1.4;}
   }
  }
  K.humanGait?.(m,a.phase||0,false,false,a.moving?.55:0);
 }
-S.interact=()=>{if(!S.ready)return false;const nearest=S.actors.map(a=>({a,pos:a.id==="cat"?K.armyProps?.cat?.position:a.mesh.position})).filter(v=>v.pos&&(v.a.id==="cat"||v.a.mesh.visible)).map(v=>({...v,d:distance(v.pos,P.pos)})).sort((a,b)=>a.d-b.d)[0];if(!nearest||nearest.d>4.5)return false;P.clearInput();const a=nearest.a,c=$("card"),h=document.createElement("strong"),p=document.createElement("p"),close=document.createElement("button");h.textContent=local(a.name);p.textContent=local((!a.trip&&roleActivity(a.id,a.zone))||a.routine.dialogue);const fresh=dialogue?.next(a.id,period());if(fresh){const line=document.createElement("p");line.id="army-npc-context";line.textContent=local(fresh);line.dataset.lineId=fresh.id;line.style.cssText="margin:6px 0;color:inherit";p.after(line);a.contextLine=line;}close.textContent=L("닫기","Close");close.onclick=()=>c.hidden=true;c.replaceChildren(h,p,close);if(fresh)c.insertBefore(a.contextLine,close);K.armyMemes?.talk(a.id,c);c.hidden=false;S.lastTalk=a.id;return true};
+S.interact=()=>{if(!S.ready)return false;const nearest=S.actors.map(a=>({a,pos:a.id==="cat"?K.armyProps?.cat?.position:a.mesh.position})).filter(v=>v.pos&&(v.a.id==="cat"||v.a.mesh.visible)).map(v=>({...v,d:distance(v.pos,P.pos)})).sort((a,b)=>a.d-b.d)[0];if(!nearest||nearest.d>4.5)return false;P.clearInput();const a=nearest.a,c=$("card"),h=document.createElement("strong"),p=document.createElement("p"),close=document.createElement("button");h.textContent=local(a.name);p.textContent=local((!a.trip&&roleActivity(a.id,a.zone,wetAfternoon()))||a.routine.dialogue);const fresh=dialogue?.next(a.id,period());if(fresh){const line=document.createElement("p");line.id="army-npc-context";line.textContent=local(fresh);line.dataset.lineId=fresh.id;line.style.cssText="margin:6px 0;color:inherit";p.after(line);a.contextLine=line;}close.textContent=L("닫기","Close");close.onclick=()=>c.hidden=true;c.replaceChildren(h,p,close);if(fresh)c.insertBefore(a.contextLine,close);K.armyMemes?.talk(a.id,c);c.hidden=false;S.lastTalk=a.id;return true};
 function journal(data,source){const d=document.createElement("dialog"),title=document.createElement("h2");d.id="army-journal";title.id="army-journal-title";d.setAttribute("aria-labelledby",title.id);title.textContent=L("군대 문화 도감","Military-life journal");d.append(title);
 function refLink(ref){if(!ref||!/^https:\/\//.test(ref.url))return;const row=document.createElement("p"),a=document.createElement("a");a.href=ref.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=ref.title;row.append(a);d.append(row)}
 for(const g of data.glossary){const h=document.createElement("h3"),p=document.createElement("p");h.textContent=L(g.ko,g.en);p.textContent=L(g.definitionKo,g.definitionEn);d.append(h,p);refLink(source.sources.find(s=>s.id===g.source))}

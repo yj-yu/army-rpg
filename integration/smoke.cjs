@@ -518,4 +518,46 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
   console.log(name+" real canvas capture and mocked explicit gallery upload passed");
  } finally {await p.unroute(endpoint)}
 }
+
+// R04 weather reaction: synthetic engine weather input only. Observe the live
+// actor, never stage NPC coordinates or alter save state. Keep the photo gate.
+{
+ const old=await p.evaluate(()=>{
+  const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),P=k.player;
+  if(a.zone!=="field"||a.trip||a.period!=="afternoon")throw Error("coach not at afternoon field");
+  const start=a.mesh.position,anchor=a.anchor,sports=k.armyLife.zones.get("sports").local;
+  let view=null;
+  for(let i=0;i<16;i++){
+   const angle=i*Math.PI/8,x=start.x+13*Math.cos(angle),z=start.z+13*Math.sin(angle);
+   if((x-anchor.x)*(sports[0]-anchor.x)+(z-anchor.z)*(sports[1]-anchor.z)>0||P.blocked(x,z)||k.waterAt(x,z)!=null)continue;
+   view={x,z};break;
+  }
+  if(!view)throw Error("no dry weather observation point");
+  P.clearInput();P.pos.set(view.x,k.hAt(view.x,view.z),view.z);
+  P.cam.yaw=Math.atan2(view.x-start.x,view.z-start.z)+.15;P.cam.pitch=.12;P.cam.dist=7;
+  window.__armyWeatherQA={x:start.x,z:start.z,walked:a.walked,initial:a.walked,samples:0};
+  const old=k.weather.kind;k.weather.kind="rain";return old;
+ });
+ try{
+  await p.waitForFunction(()=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,q=window.__armyWeatherQA;
+   const moved=Math.hypot(v.x-q.x,v.z-q.z),delta=a.walked-q.walked;
+   if(!Number.isFinite(delta)||delta<-.001||moved>delta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)throw Error("invalid weather trip sample");
+   q.x=v.x;q.z=v.z;q.walked=a.walked;q.samples++;
+   return k.armyLife.wetSchedule&&a.trip?.zone==="sports"&&a.zone==="field"&&a.moving&&a.walked>q.initial+3&&Math.hypot(v.x-a.anchor.x,v.z-a.anchor.z)>3;
+  },{},{timeout:45000});
+  await p.screenshot({path:path.join(out,name+"-npc-weather-departure.png")});
+  await p.evaluate(()=>{window.__g.weather.kind="clear"});
+  await p.waitForFunction(()=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id==="coach"),v=a.mesh.position,q=window.__armyWeatherQA;
+   const moved=Math.hypot(v.x-q.x,v.z-q.z),delta=a.walked-q.walked;
+   if(!Number.isFinite(delta)||delta<-.001||moved>delta+.05||k.player.blocked(v.x,v.z)||k.waterAt(v.x,v.z)!=null)throw Error("invalid clear-weather return sample");
+   q.x=v.x;q.z=v.z;q.walked=a.walked;q.samples++;
+   return !k.armyLife.wetSchedule&&!a.trip&&a.zone==="field"&&a.period==="afternoon"&&Math.hypot(v.x-a.anchor.x,v.z-a.anchor.z)<=.2;
+  },{},{timeout:60000});
+  await p.screenshot({path:path.join(out,name+"-npc-weather-return.png")});
+  console.log(name+" NPC synthetic rain: physical shelter departure and clear-weather field return passed "+JSON.stringify(await p.evaluate(()=>window.__armyWeatherQA)));
+ }finally{await p.evaluate(kind=>{window.__g.weather.kind=kind;delete window.__armyWeatherQA},old)}
+}
+
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});

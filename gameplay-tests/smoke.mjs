@@ -217,3 +217,28 @@ for(const [w,h] of [[390,844],[320,568],[844,390],[1280,800]])for(const hh of [3
 assert.equal(socialCaptionRect(320,568,300,30,[]),null);
 assert.equal(socialCaptionRect(320,568,200,60,[{left:0,right:320,top:0,bottom:568}]),null);
 console.log("NPC captions: 38 production layout assertions, no control overlap and crowded-screen fallback passed");
+
+
+// R04 weather policy: exercise the actual runtime helpers, including all four
+// periods, missing/invalid weather and the snowfall hysteresis boundaries.
+{
+ const {wetSchedule,routineZone,roleActivity,roleGesture}=motionContext.window.ArmyNpcWalk;
+ const activities={morning:"sports",afternoon:"field",evening:"sports",night:"sports"};
+ for(const kind of ["rain","snow","clear","none",undefined])for(const falling of [undefined,NaN,0,.09,.1,.24,.25,1])for(const held of [false,true]){
+  const expected=kind==="rain"||kind==="snow"||(Number.isFinite(falling)&&falling>=(held?.1:.25));
+  assert.equal(wetSchedule(kind,falling,held),expected);
+ }
+ for(const id of ["coach","clerk","rookie","cook","cat"])for(const now of Object.keys(activities))for(const wet of [false,true]){
+  assert.equal(routineZone(id,activities,now,wet),id==="coach"&&now==="afternoon"&&wet?"sports":activities[now]);
+ }
+ const a=roleActivity("coach","sports",true);
+ assert(a&&a.ko&&a.en&&a.pause>a.gesture&&a.rate>0);
+ assert.equal(roleActivity("coach","sports",false),null);
+ assert.equal(roleActivity("clerk","sports",true),null);
+ assert.equal(roleGesture("coach","sports",a.pause,true,true),a.rate);
+ assert.equal(roleGesture("coach","sports",a.pause,false,true),0);
+ assert.equal(roleGesture("coach","sports",a.pause,true,false),0);
+ assert.equal(roleGesture("coach","sports",0,true,true),0);
+ assert.equal(routineZone("coach",{afternoon:"gym"},"afternoon",true),"gym");
+ console.log("NPC weather schedule: rain/snow, hysteresis, unaffected routines and rest gesture passed");
+}
