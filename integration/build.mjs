@@ -97,3 +97,6 @@ fs.appendFileSync(path.join(output,"city.css"),'\n#army-fitness{background:#f4f4
 patch("campus-nature.js",[['lv = Math.min(lv, hAt(ccx, ccz)) + .15;','lv = K.D.fictional ? lv - .35 : Math.min(lv, hAt(ccx, ccz)) + .15;'],['LOW ? 0 : 1, -2.4, 2.4, LOW ? .06 : .1','LOW ? 0 : HIGH ? 2 : 1, -2.4, 2.4, LOW ? .06 : .12'],['LOW ? 5 : 7, 1, true','LOW ? 5 : 10, 1, true'],['LOW ? 6 : 8);','LOW ? 6 : HIGH ? 12 : 10);']]);
 
 patch("player.js",[['const strap=detail(torso,"#353b40",side*.155,1.13,.116,.026,.265,.018);','const strap=detail(torso,"#353b40",side*.155,1.13,.116,.026,.265,.018);strap.visible=false;'],['g.traverse(o => { if (o.isMesh) o.castShadow = true; });\n      return g;','window.ArmyCharacter.dress(g,profile);g.traverse(o => { if (o.isMesh) o.castShadow = true; });\n      return g;']]);
+
+// Keep dialogue in the left HUD lane, with a scrollable close action on short screens.
+fs.appendFileSync(path.join(output,"city.css"),"\n#card{pointer-events:auto;overflow-y:auto;overscroll-behavior:contain;overflow-wrap:anywhere;max-height:max(0px,calc(100dvh - var(--army-card-top,118px) - 180px))}@media(max-width:760px){#card{left:12px;max-width:min(330px,calc(100vw - 173px))}}\n");
