@@ -19,6 +19,12 @@ function scheduledSteps(dt,wallDt){
  const count=Math.ceil(total/.05);
  return Array(count).fill(total/count);
 }
+// Nearby role actors also need bounded elapsed-time recovery during local loops.
+function localRoleSteps(dt,wallDt,active){
+ const step=Math.max(0,Math.min(.1,Number.isFinite(dt)?dt:0));
+ if(!active||!Number.isFinite(wallDt)||wallDt<=step)return step?[step]:[];
+ return scheduledSteps(step,wallDt);
+}
 // Conversation distance hysteresis avoids rapid walk/idle switching near the boundary.
 function approachHold(held,d){return d<=(held?7:6)}
 function turnTowards(yaw,target,dt){
@@ -57,8 +63,12 @@ const roleActivities={
 // uses hysteresis so a slowly changing weather intensity cannot flap the schedule.
 function wetSchedule(kind,falling,held){return kind==="rain"||kind==="snow"||(Number.isFinite(falling)&&falling>=(held?.1:.25))}
 function routineZone(id,activities,now,wet){return id==="coach"&&now==="afternoon"&&wet&&activities[now]==="field"?"sports":activities[now]}
+const cookActivities={
+ canteen:{zone:"canteen",pause:4.2,gesture:2.1,rate:.9,ko:"식판 수를 세었는데 국자가 하나 더 있네. 잠깐 정리할게.",en:"I counted the trays, but there is an extra ladle. Let me tidy up."},
+ garden:{zone:"garden",pause:4.8,gesture:2.4,rate:.75,ko:"상추가 오늘도 메뉴 회의에 출석했네. 잘 자라고 있어!",en:"The lettuce made it to the menu meeting again. Growing nicely!"}
+};
 const wetCoachActivity={zone:"sports",pause:4.1,gesture:2.0,rate:.85,ko:"비나 눈이 오면 연병장 대신 체육관 옆에서 쉬어 가자. 운동화도 쉬는 날이 있어야지.",en:"Rain or snow? Let's rest by the gym instead of the field. Even trainers deserve a day off."};
-function roleActivity(id,zone,wetAfternoon=false){if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
+function roleActivity(id,zone,wetAfternoon=false){if(id==="cook")return Object.hasOwn(cookActivities,zone)?cookActivities[zone]:null;if(id==="coach"&&zone==="sports"&&wetAfternoon)return wetCoachActivity;const a=roleActivities[id];return a?.zone===zone?a:null}
 function roleGesture(id,zone,pause,atAnchor,wetAfternoon=false){const a=roleActivity(id,zone,wetAfternoon);return a&&atAnchor&&pause>0&&pause>a.pause-a.gesture&&pause<=a.pause?a.rate:0}
 const socialScripts=[
  [{ko:"오늘 양말 찾았어요!",en:"Found my socks!"},{ko:"달력도 찾아 줘.",en:"Find my calendar too."}],
@@ -85,7 +95,7 @@ function socialCaptionRect(w,h,width,height,blocks){
  }
  candidates.sort((a,b)=>a.score-b.score);const best=candidates[0];return best?{x:best.x,y:best.y}:null;
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,localRoleSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -179,7 +189,8 @@ function pass(a,x,z){
 const wetAfternoon=()=>S.period==="afternoon"&&!!S.wetSchedule;
 function walk(a,dt){
  const m=a.mesh,pos=m.position,d=distance(pos,P.pos);a.moving=false;
- if(a.id==="coach"||a.id==="clerk")m.userData.armyNpcGesture=0;
+ // Reset every actor before walking or pausing; a previous role gesture must not persist.
+ m.userData.armyNpcGesture=0;
  a.nearPlayer=approachHold(a.nearPlayer,d);
  if(a.nearPlayer||(!a.trip&&d>32)||document.querySelector("dialog[open]")){
   // Do not snap to an arbitrary angle when the player and NPC share a position.
@@ -243,7 +254,14 @@ let tick=0;K.onFrame((dt,_end,wallDt)=>{
  updateSocial(step);
  for(const a of S.actors)if(a.anchor&&a.mesh?.visible){
   if(S.social?.actors.includes(a))continue;
-  if(!a.trip){walk(a,step);continue}
+  if(!a.trip){
+   const active=distance(a.mesh.position,P.pos)<=32&&!!roleActivity(a.id,a.zone,wetAfternoon());
+   for(const sub of localRoleSteps(step,wallDt,active)){
+    walk(a,sub);
+    if(a.nearPlayer||document.querySelector("dialog[open]"))break;
+   }
+   continue;
+  }
   for(const sub of scheduledSteps(step,wallDt)){
    walk(a,sub);
    if(!a.trip||a.nearPlayer)break;

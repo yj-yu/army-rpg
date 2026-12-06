@@ -38,6 +38,7 @@ jobs:
       - run: node integration/build.mjs _template _site
       - run: |
           find _site -maxdepth 1 -name '*.js' -print0 | xargs -0 -n1 node --check
+          node --check integration/smoke.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -56,6 +57,7 @@ jobs:
         with:
           name: army-browser-tested-preview
           path: _site
+          if-no-files-found: error
       - name: Configure Pages
         if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
