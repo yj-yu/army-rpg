@@ -497,4 +497,25 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
 
 
 
+
+// Player gallery contract: intercept every write, never publish QA images to production.
+{
+ const endpoint="https://univ-world.youngjae4yu.workers.dev/photos",posted=[];
+ await p.route(endpoint,async route=>{if(route.request().method()!=="POST"){await route.abort();return}posted.push(route.request().postDataJSON());await route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({id:987654321,del:"0123456789abcdef0123456789abcdef"})})});
+ try {
+  await p.evaluate(()=>{document.activeElement?.blur();const c=document.getElementById("card");if(c)c.hidden=true;});
+  if(name==="desktop")await p.keyboard.press("p");else await p.locator("#etav-photo-btn").click();
+  const d=p.locator("#etav-photo-dialog");await d.waitFor({state:"visible",timeout:30000});
+  assert.equal(posted.length,0,"capturing must not publish automatically");
+  assert(await d.locator("img").evaluate(im=>im.src.startsWith("data:image/jpeg;base64,")&&im.complete&&im.naturalWidth>0));
+  await d.locator(".etav-photo-fields input").nth(1).fill("QA capture");
+  await d.locator(".etav-photo-controls .etav-photo-row button").click();
+  await p.waitForFunction(()=>JSON.parse(localStorage.getItem("univ.myphotos")||"{}")["987654321"]==="0123456789abcdef0123456789abcdef",{},{timeout:15000});
+  assert.equal(posted.length,1);assert.equal(posted[0].school,"army-rpg");assert.equal(posted[0].caption,"QA capture");assert(posted[0].w>0&&posted[0].h>0&&posted[0].w<=1280&&posted[0].h<=1280&&posted[0].img.startsWith("data:image/jpeg;base64,"));
+  await p.screenshot({path:path.join(out,name+"-photo-preview.png")});
+  await d.locator(":scope > .etav-photo-row button").click();
+  await p.evaluate(()=>{const k="univ.myphotos",v=JSON.parse(localStorage.getItem(k)||"{}");delete v["987654321"];localStorage.setItem(k,JSON.stringify(v))});
+  console.log(name+" real canvas capture and mocked explicit gallery upload passed");
+ } finally {await p.unroute(endpoint)}
+}
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
