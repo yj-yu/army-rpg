@@ -1,0 +1,1090 @@
+/* Online-Game 6-Tab Tactical System Menu + Ultra-Clean Minimal [1][2][3][4] Quick-Slot Hotbar.
+   Frosted dark-glass military AAA styling with responsive desktop/tablet/mobile/landscape layouts
+   and SwiftShader-safe html[data-qa="1"] blur bypass. */
+
+/* ==================== Live Bottom-Center [1][2][3][4] Quick-Slot Hotbar ==================== */
+#army-hotbar {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(4, 54px);
+  gap: 6px;
+  padding: 5px 7px;
+  border-radius: 10px;
+  background: rgba(10, 14, 18, 0.72);
+  border: 1px solid rgba(186, 198, 170, 0.22);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(10px) saturate(135%);
+  -webkit-backdrop-filter: blur(10px) saturate(135%);
+  pointer-events: auto;
+  z-index: 13;
+}
+#army-hotbar[hidden] {
+  display: none !important;
+}
+.army-hotbar-slot {
+  position: relative;
+  height: 44px;
+  min-height: 44px;
+  padding: 2px 3px 3px;
+  border-radius: 7px;
+  background: rgba(20, 27, 33, 0.86);
+  border: 1px solid rgba(186, 198, 170, 0.24);
+  border-top: 2px solid var(--slot-rarity, #94a3b8);
+  color: var(--army-text, #f0f3ec);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+.army-hotbar-slot:hover {
+  transform: translateY(-2px);
+  border-color: var(--army-gold, #d8b25c);
+  background: rgba(34, 44, 38, 0.94);
+}
+.army-hotbar-slot.buff-active {
+  border-color: #4fe3c1;
+  box-shadow: 0 0 12px rgba(79, 227, 193, 0.35), inset 0 0 8px rgba(79, 227, 193, 0.18);
+}
+.army-hotbar-slot.is-equipped {
+  border-color: var(--army-gold, #d8b25c);
+  box-shadow: inset 0 0 8px rgba(216, 178, 92, 0.2);
+}
+.army-hotbar-slot.is-empty {
+  opacity: 0.48;
+}
+.army-hotbar-key {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  color: var(--army-gold, #d8b25c);
+  line-height: 1;
+}
+.army-hotbar-icon {
+  font-size: 16px;
+  line-height: 1.05;
+}
+.army-hotbar-name {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #dbe3d5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 48px;
+  line-height: 1.1;
+}
+.army-hotbar-qty {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #f4e4b4;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  #army-hotbar {
+    grid-template-columns: repeat(4, 48px);
+    gap: 5px;
+    padding: 4px 6px;
+  }
+  .army-hotbar-slot {
+    height: 40px;
+    min-height: 40px;
+  }
+  .army-hotbar-icon {
+    font-size: 14px;
+  }
+  .army-hotbar-name {
+    font-size: 8px;
+    max-width: 42px;
+  }
+}
+
+@media (max-height: 460px) {
+  #army-hotbar {
+    grid-template-columns: repeat(4, 46px);
+    gap: 4px;
+    padding: 3px 5px;
+  }
+  .army-hotbar-slot {
+    height: 36px;
+    min-height: 36px;
+  }
+  .army-hotbar-name {
+    display: none;
+  }
+}
+
+/* ==================== Online-Game 6-Tab System Menu Backdrop & Shell ==================== */
+#army-system-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 28;
+  display: grid;
+  place-items: center;
+  padding: clamp(10px, 2vw, 24px);
+  background: radial-gradient(circle at 50% 35%, rgba(16, 24, 22, 0.78) 0%, rgba(6, 9, 12, 0.88) 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: auto;
+  font-family: var(--army-font);
+}
+#army-system-menu-backdrop[hidden] {
+  display: none !important;
+}
+
+.army-sys-panel {
+  width: min(1040px, 100%);
+  height: min(640px, 90vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(16, 22, 27, 0.95) 0%, rgba(10, 14, 18, 0.97) 100%);
+  border: 1px solid rgba(216, 178, 92, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--army-text, #f0f3ec);
+  overflow: hidden;
+  animation: armySysOpen 0.16s ease-out;
+}
+@keyframes armySysOpen {
+  from { opacity: 0; transform: scale(0.98) translateY(6px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.army-sys-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: linear-gradient(90deg, rgba(32, 42, 34, 0.92) 0%, rgba(15, 20, 25, 0.94) 100%);
+  border-bottom: 1px solid rgba(216, 178, 92, 0.34);
+  flex-shrink: 0;
+}
+.army-sys-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+.army-sys-brand > div {
+  min-width: 0;
+  overflow: hidden;
+}
+.army-sys-emblem {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #e0bd68 0%, #9b7428 100%);
+  color: #101510;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 900;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(216, 178, 92, 0.3);
+}
+.army-sys-title {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--army-gold, #d8b25c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.army-sys-sub {
+  font-size: 11px;
+  color: #c2cbc0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.army-sys-top-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.army-sys-buff-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.army-sys-buff-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(79, 227, 193, 0.16);
+  border: 1px solid rgba(79, 227, 193, 0.45);
+  color: #8bf3db;
+  font-size: 10px;
+  font-weight: 700;
+}
+.army-sys-kbd-hint {
+  font-size: 11px;
+  color: var(--army-muted, #9fa99b);
+}
+.army-sys-close-btn {
+  padding: 6px 12px;
+  min-height: 32px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(186, 198, 170, 0.32);
+  color: var(--army-text, #f0f3ec);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.army-sys-close-btn:hover {
+  background: rgba(217, 83, 79, 0.25);
+  border-color: rgba(217, 83, 79, 0.72);
+  color: #ffd0ce;
+}
+
+.army-sys-body {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+/* Vertical 6-Tab Navigation Rail */
+.army-sys-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 10px;
+  background: rgba(8, 12, 15, 0.72);
+  border-right: 1px solid rgba(186, 198, 170, 0.16);
+  overflow-y: auto;
+}
+.army-sys-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 10px;
+  min-height: 42px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid transparent;
+  color: #c2cbc0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+.army-sys-tab:hover {
+  background: rgba(216, 178, 92, 0.1);
+  color: #f4f6f0;
+}
+.army-sys-tab.active,
+.army-sys-tab[aria-selected="true"] {
+  background: linear-gradient(90deg, rgba(216, 178, 92, 0.22) 0%, rgba(111, 138, 82, 0.16) 100%);
+  border-color: rgba(216, 178, 92, 0.58);
+  color: #ffe49c;
+  box-shadow: inset 3px 0 0 var(--army-gold, #d8b25c);
+}
+.army-sys-tab-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+.army-sys-tab-label {
+  flex: 1;
+}
+.army-sys-tab-key {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--army-muted, #9fa99b);
+}
+
+/* Main Content Area */
+.army-sys-content {
+  padding: 14px 16px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.army-sys-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.army-sys-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.army-sys-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(18, 25, 31, 0.78);
+  border: 1px solid rgba(186, 198, 170, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.army-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.army-sys-sec-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--army-gold, #d8b25c);
+}
+.army-sys-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(216, 178, 92, 0.14);
+  border: 1px solid rgba(216, 178, 92, 0.35);
+  color: #f3dc98;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+/* Buttons */
+.army-primary-btn {
+  padding: 9px 14px;
+  min-height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #e0bd68 0%, #b58d38 100%);
+  border: 1px solid rgba(246, 220, 148, 0.85);
+  color: #101510;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.12s ease;
+}
+.army-primary-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+.army-primary-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.army-mini-btn {
+  padding: 5px 10px;
+  min-height: 30px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(186, 198, 170, 0.24);
+  color: #dce3d6;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+.army-mini-btn:hover {
+  background: rgba(216, 178, 92, 0.16);
+  border-color: rgba(216, 178, 92, 0.55);
+  color: #ffe49c;
+}
+.army-mini-btn.active {
+  background: rgba(216, 178, 92, 0.24);
+  border-color: var(--army-gold, #d8b25c);
+  color: #ffe6a0;
+}
+.army-inline-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Progress Bars */
+.army-sys-bar {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.army-sys-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #c2933a 0%, #f0cf72 100%);
+  transition: width 0.2s ease;
+}
+.army-sys-bar-fill.need-fatigue {
+  background: linear-gradient(90deg, #60a5fa 0%, #93c5fd 100%);
+}
+.army-sys-bar-fill.need-hunger {
+  background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+}
+.army-sys-bar-fill.need-tension {
+  background: linear-gradient(90deg, #ef4444 0%, #f87171 100%);
+}
+.army-sys-bar-fill.need-standing {
+  background: linear-gradient(90deg, #34d399 0%, #6ee7b7 100%);
+}
+
+/* Tab 1: Character, Living Needs & Loadout */
+.army-char-hero {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(135deg, rgba(42, 54, 40, 0.85) 0%, rgba(16, 22, 28, 0.92) 100%);
+  border-color: rgba(216, 178, 92, 0.44);
+}
+.army-char-insignia {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: rgba(12, 16, 20, 0.86);
+  border: 1.5px solid var(--army-gold, #d8b25c);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--army-gold, #d8b25c);
+  flex-shrink: 0;
+}
+.army-char-id {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.army-char-rank-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.army-char-rank {
+  font-size: 18px;
+  font-weight: 900;
+  color: #fff6d6;
+}
+.army-char-en {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--army-muted, #9fa99b);
+  text-transform: uppercase;
+}
+.army-char-title-chip {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(216, 178, 92, 0.2);
+  border: 1px solid rgba(216, 178, 92, 0.45);
+  color: #ffe291;
+  font-size: 11px;
+  font-weight: 700;
+}
+.army-char-xp-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #c9d2c5;
+  font-variant-numeric: tabular-nums;
+}
+.army-routine-tip {
+  font-size: 11.5px;
+  color: #cfd8cb;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 2.5px solid var(--army-gold, #d8b25c);
+}
+.army-needs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.army-need-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.army-need-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #d8e0d4;
+  font-variant-numeric: tabular-nums;
+}
+.army-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.army-stat-box {
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(186, 198, 170, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.army-stat-box span {
+  font-size: 10px;
+  color: var(--army-muted, #9fa99b);
+}
+.army-stat-box strong {
+  font-size: 13px;
+  color: #f4f7f1;
+  font-variant-numeric: tabular-nums;
+}
+.army-perk-list,
+.army-story-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.army-perk-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 11.5px;
+  color: #9da89b;
+}
+.army-perk-row.unlocked {
+  background: rgba(79, 191, 127, 0.12);
+  border: 1px solid rgba(79, 191, 127, 0.32);
+  color: #e4f3e8;
+}
+.army-perk-badge {
+  font-weight: 800;
+  color: var(--army-gold, #d8b25c);
+  white-space: nowrap;
+}
+.army-perk-desc {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.army-perk-state {
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.army-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.army-select-chip {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(186, 198, 170, 0.2);
+  color: #e2e8dd;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+}
+.army-select-chip span {
+  font-size: 12px;
+  font-weight: 800;
+}
+.army-select-chip small {
+  font-size: 10px;
+  color: var(--army-muted, #9fa99b);
+}
+.army-select-chip.active {
+  background: rgba(216, 178, 92, 0.2);
+  border-color: var(--army-gold, #d8b25c);
+  color: #fff2c6;
+}
+.army-gear-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.army-gear-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.army-gear-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd4c7;
+}
+.army-gear-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* Tab 2: Inventory & Quick-Slots */
+.army-inv-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(240px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.army-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.army-inv-tile {
+  padding: 8px 7px;
+  border-radius: 9px;
+  background: rgba(14, 20, 25, 0.9);
+  border: 1.5px solid var(--rarity-border, rgba(148, 163, 184, 0.5));
+  color: var(--army-text, #f0f3ec);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.14s ease;
+}
+.army-inv-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.army-inv-tile.selected {
+  background: rgba(34, 46, 42, 0.94);
+  box-shadow: 0 0 0 2px var(--rarity-color, #d8b25c);
+}
+.army-inv-tile.depleted {
+  opacity: 0.48;
+}
+.army-inv-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+.army-inv-rarity {
+  color: var(--rarity-color, #94a3b8);
+}
+.army-inv-qbadge {
+  color: var(--army-gold, #d8b25c);
+}
+.army-inv-icon {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.army-inv-name {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.2;
+}
+.army-inv-qty {
+  font-size: 10px;
+  color: #cbd5c7;
+}
+.army-inv-detail {
+  border-top: 3px solid var(--rarity-color, #d8b25c);
+}
+.army-inv-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.army-inv-detail-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--rarity-color, #d8b25c);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+.army-inv-detail-rarity {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--rarity-color, #d8b25c);
+}
+.army-inv-detail-name {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+.army-inv-detail-desc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #d7dfd3;
+}
+.army-inv-meta-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: var(--army-muted, #9fa99b);
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.army-qslot-assign {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(186, 198, 170, 0.14);
+}
+.army-qslot-btns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* Tab 3: Quests & Medals */
+.army-quest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.army-quest-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(186, 198, 170, 0.14);
+}
+.army-quest-item.tracked {
+  background: rgba(79, 227, 193, 0.1);
+  border-color: rgba(79, 227, 193, 0.55);
+}
+.army-quest-item.done {
+  border-left: 3px solid #4fbf7f;
+}
+.army-quest-item-info {
+  min-width: 0;
+  flex: 1;
+}
+.army-quest-item-title {
+  font-size: 12.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.army-quest-dist {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--army-gold, #d8b25c);
+}
+.army-quest-item-desc {
+  font-size: 11px;
+  color: var(--army-muted, #9fa99b);
+  margin-top: 2px;
+}
+.army-medal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.army-medal-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+.army-medal-row strong {
+  display: block;
+  font-size: 11.5px;
+}
+.army-medal-row small {
+  font-size: 10.5px;
+  color: var(--army-muted, #9fa99b);
+}
+.army-medal-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 900;
+  flex-shrink: 0;
+}
+.army-medal-badge.medal-s { background: linear-gradient(135deg, #ffe27a, #c79325); color: #111; }
+.army-medal-badge.medal-a { background: rgba(96, 165, 250, 0.25); border: 1px solid #60a5fa; color: #bfdbfe; }
+.army-medal-badge.medal-b { background: rgba(79, 191, 127, 0.22); border: 1px solid #4fbf7f; color: #bbf7d0; }
+.army-medal-badge.medal-c { background: rgba(148, 163, 184, 0.2); border: 1px solid #94a3b8; color: #cbd5e1; }
+
+/* Tab 4: Interactive Tactical World Map & Fast Travel */
+.army-map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+#army-worldmap-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 14 / 9;
+  border-radius: 8px;
+  border: 1px solid rgba(216, 178, 92, 0.42);
+  background: #0a1114;
+  cursor: crosshair;
+  display: block;
+}
+.army-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: #cbd5c7;
+}
+.army-map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.army-map-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot-room { background: #62a65a; border: 1px solid #d8b25c; }
+.dot-player { background: #f6d878; }
+.dot-npc { background: #f2be5c; }
+.dot-beacon { background: #4fe3c1; }
+
+.army-map-selected {
+  padding: 9px 10px;
+  border-radius: 8px;
+  background: rgba(216, 178, 92, 0.09);
+  border: 1px solid rgba(216, 178, 92, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.army-map-sel-role {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--army-gold, #d8b25c);
+}
+.army-map-sel-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+}
+.army-map-sel-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #d6dfd2;
+}
+.army-map-sel-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+.army-map-dir-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--army-muted, #9fa99b);
+}
+.army-map-dir {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.army-map-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid transparent;
+  color: #dce3d6;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.army-map-row small {
+  font-size: 10px;
+  color: var(--army-muted, #9fa99b);
+}
+.army-map-row.active {
+  background: rgba(216, 178, 92, 0.2);
+  border-color: var(--army-gold, #d8b25c);
+  color: #ffe8a6;
+}
+
+/* Tab 5: Controls & Visual Keymap */
+.army-key-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.army-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.035);
+  font-size: 12px;
+}
+.army-key-row kbd {
+  display: inline-block;
+  min-width: 22px;
+  padding: 2px 6px;
+  margin-right: 3px;
+  border-radius: 5px;
+  background: rgba(14, 20, 26, 0.95);
+  border: 1px solid rgba(216, 178, 92, 0.55);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.6);
+  color: #ffe292;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+.army-ctrl-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #d4dcd0;
+}
+
+/* Tab 6: Live Settings */
+.army-set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.army-set-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.army-set-slider-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #d6dfd2;
+  font-variant-numeric: tabular-nums;
+}
+.army-set-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--army-gold, #d8b25c);
+  cursor: pointer;
+}
+.army-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+/* Responsive System Menu on Mobile & Tablet (390x844 & 844x390) */
+@media (max-width: 780px) {
+  #army-system-menu-backdrop {
+    padding: 8px;
+  }
+  .army-sys-panel {
+    height: min(92vh, 760px);
+    border-radius: 12px;
+  }
+  .army-sys-topbar {
+    padding: 9px 11px;
+    gap: 8px;
+  }
+  .army-sys-title {
+    font-size: 12px;
+  }
+  .army-sys-sub {
+    font-size: 10px;
+  }
+  .army-sys-kbd-hint,
+  .army-sys-buff-pills {
+    display: none;
+  }
+  .army-sys-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .army-sys-rail {
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 7px 8px;
+    border-right: none;
+    border-bottom: 1px solid rgba(186, 198, 170, 0.16);
+    gap: 5px;
+  }
+  .army-sys-tab {
+    width: auto;
+    flex-shrink: 0;
+    padding: 7px 10px;
+    min-height: 36px;
+    font-size: 12px;
+  }
+  .army-sys-tab-key {
+    display: none;
+  }
+  .army-sys-content {
+    padding: 10px;
+  }
+  .army-sys-grid-2,
+  .army-inv-layout,
+  .army-map-layout {
+    grid-template-columns: 1fr;
+  }
+  .army-inv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .army-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* SwiftShader software QA blur bypass (keeps full dark glass crisp and fast in CI) */
+html[data-qa="1"] #army-hotbar,
+html[data-qa="1"] #army-system-menu-backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

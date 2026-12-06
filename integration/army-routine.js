@@ -67,7 +67,7 @@ K.onBuilt(()=>{
  const header=document.querySelector("#hud header");if(header)header.appendChild(chip);
  function gameDate(){const day=K.clock?K.clock.day:0;return ENLIST+day*864e5}
  function rank(){const d=new Date(gameDate()),months=(d.getUTCFullYear()-2026)*12+d.getUTCMonth()-2+(d.getUTCDate()>=2?0:-1);let r=RANKS[0];for(const x of RANKS)if(months>=x[0])r=x;return r}
- let lastChip="";function drawChip(){const left=Math.max(0,Math.round((DISCHARGE-gameDate())/864e5)),r=rank(),s=left>0?`${L(r[1],r[2])}  ${L("전역","Discharge")} D-${left}`:L("전역을 축하합니다","Discharged. Congratulations");if(s!==lastChip){chip.textContent=s;lastChip=s}R.daysLeft=left;R.rank=r[1]}
+ let lastChip="";function drawChip(){const left=Math.max(0,Math.round((DISCHARGE-gameDate())/864e5)),r=rank();R.daysLeft=left;if(window.ArmyRank&&typeof window.ArmyRank.syncHudChip==="function"){R.rank=window.ArmyRank.getRank();window.ArmyRank.syncHudChip(left);return}const s=left>0?`${L(r[1],r[2])}  ${L("전역","Discharge")} D-${left}`:L("전역을 축하합니다","Discharged. Congratulations");if(s!==lastChip){chip.textContent=s;lastChip=s}R.rank=r[1]}
  drawChip();
  /* ---------- 시계 따라 ---------- */
  let lastMin=K.clock?Math.floor(K.clock.minutes):0,acc=0,crowT=20+Math.random()*30,heliT=240+Math.random()*300,snowDay=-1;

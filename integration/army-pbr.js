@@ -81,13 +81,23 @@
 
     const rendererString = getRendererString(renderer);
     const isSwiftShader = /SwiftShader|llvmpipe|Software/i.test(rendererString);
-    if (isSwiftShader) K.maxFps = 10;
+    if (isSwiftShader) {
+      K.maxFps = 10;
+      if (document.documentElement) document.documentElement.dataset.qa = "1";
+    }
     const lowBudget = isQA || isSwiftShader || K.mobile;
-    const shadowSize = lowBudget ? 1024 : 2048;
+    const shadowSize = isSwiftShader ? 512 : lowBudget ? 1024 : 2048;
+
+    const pbrSettings = {
+      quality: lowBudget ? "balanced" : "high",
+      shadowsEnabled: true,
+      exposure: 1.08,
+      atmosphereGlow: 0.45
+    };
 
     /* 1. ACESFilmic tone mapping, sRGB output & DPR */
     renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = pbrSettings.exposure;
     if ("outputColorSpace" in renderer && T.SRGBColorSpace !== undefined) {
       renderer.outputColorSpace = T.SRGBColorSpace;
     } else if (T.sRGBEncoding !== undefined) {
@@ -95,9 +105,9 @@
     }
     renderer.setPixelRatio(lowBudget ? 1 : Math.min(window.devicePixelRatio || 1, 2));
 
-    /* 2. Crisp PCFSoftShadowMap with tight texel-snapped player-following frustum */
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    /* 2. Crisp PCFSoftShadowMap (2048px on real GPU; lightweight 512px PCFShadowMap on CPU SwiftShader) */
+    renderer.shadowMap.enabled = pbrSettings.shadowsEnabled;
+    renderer.shadowMap.type = isSwiftShader ? T.PCFShadowMap : T.PCFSoftShadowMap;
     // On software renderers (SwiftShader), update shadow map on movement/scene-change instead of burning CPU every idle frame.
     renderer.shadowMap.autoUpdate = !isSwiftShader;
     renderer.shadowMap.needsUpdate = true;
@@ -106,13 +116,21 @@
     // process with dozens of queued PBR frames. A non-blocking WebGL2 fenceSync keeps strictly at most
     // 1 frame in flight, plus a brief post-fence breather so Chromium Viz commits screenshots immediately.
     const rawRender = renderer.render.bind(renderer);
-    let renderImmediate = (s, c) => rawRender(s || scene, c || K.camera);
+    let firstFrameDone = false;
+    let needsResizeRender = false;
+    let renderImmediate = (s, c) => {
+      firstFrameDone = true;
+      needsResizeRender = false;
+      rawRender(s || scene, c || K.camera);
+      return true;
+    };
     let isGpuIdle = () => true;
     if (isSwiftShader) {
       const gl = renderer.getContext && renderer.getContext();
       if (gl && typeof gl.fenceSync === "function" && typeof gl.clientWaitSync === "function") {
         let gpuFence = null;
         let nextAllowedMs = 0;
+        const bootGraceUntil = performance.now() + 450;
         const syncComplete = gl.SYNC_GPU_COMMANDS_COMPLETE;
         const timeoutExpired = gl.TIMEOUT_EXPIRED;
         const pollFenceIdle = () => {
@@ -121,27 +139,45 @@
           if (status === timeoutExpired) return false;
           gl.deleteSync(gpuFence);
           gpuFence = null;
-          nextAllowedMs = performance.now() + 180;
+          nextAllowedMs = performance.now() + 120;
           return true;
         };
         isGpuIdle = pollFenceIdle;
         renderer.render = function pacedSwiftShaderRender(s, c) {
+          if (!firstFrameDone && K.avatar?.status === "loading" && performance.now() < bootGraceUntil) {
+            return;
+          }
           if (!pollFenceIdle()) return;
-          if (performance.now() < nextAllowedMs) return;
+          if (!needsResizeRender && performance.now() < nextAllowedMs) return;
+          firstFrameDone = true;
+          needsResizeRender = false;
           rawRender(s, c);
           gpuFence = gl.fenceSync(syncComplete, 0);
           gl.flush();
         };
         renderImmediate = (s, c) => {
-          if (!pollFenceIdle()) return false;
+          if (!needsResizeRender && !pollFenceIdle()) return false;
+          if (gpuFence) {
+            gl.deleteSync(gpuFence);
+            gpuFence = null;
+          }
+          firstFrameDone = true;
+          needsResizeRender = false;
           rawRender(s || scene, c || K.camera);
           gpuFence = gl.fenceSync(syncComplete, 0);
-          nextAllowedMs = performance.now() + 260;
+          nextAllowedMs = performance.now() + 220;
           gl.flush();
           return true;
         };
       }
     }
+    window.addEventListener("resize", () => {
+      needsResizeRender = true;
+      renderer.shadowMap.needsUpdate = true;
+      if (firstFrameDone && K.camera) {
+        renderImmediate(scene, K.camera);
+      }
+    });
 
     const frustumR = (isQA || K.mobile) ? 56 : 72;
     let lastShadowX = NaN;
@@ -173,7 +209,7 @@
         K.sun.position.set(sx + K.sunDir.x * 320, K.sunDir.y * 320, sz + K.sunDir.z * 320);
         K.sun.target.position.set(sx, 0, sz);
         K.sun.target.updateMatrixWorld();
-        if (isSwiftShader && (sx !== lastShadowX || sz !== lastShadowZ)) {
+        if (isSwiftShader && (!Number.isFinite(lastShadowX) || Math.hypot(sx - lastShadowX, sz - lastShadowZ) > 3.5)) {
           lastShadowX = sx;
           lastShadowZ = sz;
           renderer.shadowMap.needsUpdate = true;
@@ -270,24 +306,42 @@
       }
     }
 
-    // Walkable interiors: PBR material polish + 2 reusable secondary fill PointLights (avoiding 8x shader light bloat)
+    // Walkable interiors: PBR material polish + pooled lights (ZERO extra per-room PointLights for SwiftShader speed)
     const interiorConfigs = [
-      { id: "barracks", groupName: "army-original-walkable-barracks", state: () => K.armyInterior, offsets: [[-6.5, 3.4, 0], [6.5, 3.4, 0]], dist: 15, intensity: 1.1 },
-      { id: "px", groupName: "army-original-px", state: () => K.armyPX, offsets: [[-3.6, 3.5, 0], [3.6, 3.5, 0.8]], dist: 13, intensity: 1.15 },
-      { id: "canteen", groupName: "army-original-canteen", state: () => K.armyCanteen, offsets: [[-5.8, 3.5, 0], [5.8, 3.5, 0]], dist: 16, intensity: 1.15 },
-      { id: "gym", groupName: "army-original-gym", state: () => K.armyGym, offsets: [[-7.5, 4.2, 0], [7.5, 4.2, 0]], dist: 18, intensity: 1.25 }
+      { id: "barracks", groupName: "army-original-walkable-barracks", state: () => K.armyInterior, offsets: [[-6.5, 3.4, 0], [6.5, 3.4, 0]], dist: 15, intensity: 1.1, needsKey: false },
+      { id: "px", groupName: "army-original-px", state: () => K.armyPX, offsets: [[-3.6, 3.5, 0], [3.6, 3.5, 0.8]], dist: 13, intensity: 1.15, needsKey: false },
+      { id: "canteen", groupName: "army-original-canteen", state: () => K.armyCanteen, offsets: [[-5.8, 3.5, 0], [5.8, 3.5, 0]], dist: 16, intensity: 1.15, needsKey: false },
+      { id: "gym", groupName: "army-original-gym", state: () => K.armyGym, offsets: [[-7.5, 4.2, 0], [7.5, 4.2, 0]], dist: 18, intensity: 1.25, needsKey: false }
     ];
+
+    if (K.armyInteriors?.rooms instanceof Map) {
+      for (const [id, entry] of K.armyInteriors.rooms) {
+        interiorConfigs.push({
+          id,
+          groupName: entry.root?.name || ("army-interior-" + id),
+          group: entry.root,
+          state: () => entry,
+          offsets: entry.lightOffsets || [[-3.5, 3.3, 0], [3.5, 3.3, 0]],
+          dist: entry.lightDist || 15,
+          intensity: 1.2,
+          needsKey: true
+        });
+      }
+    }
 
     const sharedFillA = new T.PointLight("#fff2dc", 1.15, 16, 1.8);
     const sharedFillB = new T.PointLight("#eef5ff", 1.1, 16, 1.8);
+    const sharedKey = new T.PointLight("#fff4de", 1.65, 18, 1.4);
     sharedFillA.name = "army-pbr-interior-fill-a";
     sharedFillB.name = "army-pbr-interior-fill-b";
+    sharedKey.name = "army-pbr-interior-key";
     sharedFillA.visible = false;
     sharedFillB.visible = false;
-    scene.add(sharedFillA, sharedFillB);
+    sharedKey.visible = false;
+    scene.add(sharedFillA, sharedFillB, sharedKey);
 
     for (const cfg of interiorConfigs) {
-      const grp = scene.getObjectByName(cfg.groupName);
+      const grp = cfg.group || scene.getObjectByName(cfg.groupName);
       if (!grp) continue;
       cfg.group = grp;
       grp.traverse((o) => {
@@ -305,12 +359,12 @@
             m.metalness = 0.12;
             m.envMapIntensity = 1.4;
           } else if (m.metalness >= 0.45) {
-            // Brushed steel / bed frames / gym bars / canteen serving line
-            m.metalness = 0.75;
-            m.roughness = 0.32;
-            m.envMapIntensity = 1.15;
+            // Brushed steel / bed frames / gym bars / mirror / canteen serving line
+            m.metalness = Math.max(0.75, m.metalness);
+            m.roughness = Math.min(0.32, m.roughness);
+            m.envMapIntensity = 1.18;
           } else if (m.roughness <= 0.46) {
-            // Mopped barracks tiles
+            // Mopped barracks/washroom tiles
             m.roughness = 0.38;
             m.envMapIntensity = 0.75;
           } else {
@@ -331,6 +385,7 @@
       if (!activeCfg) {
         sharedFillA.visible = false;
         sharedFillB.visible = false;
+        sharedKey.visible = false;
         return;
       }
       const gp = activeCfg.group.position;
@@ -343,6 +398,14 @@
       sharedFillB.intensity = activeCfg.intensity * 0.95;
       sharedFillA.visible = true;
       sharedFillB.visible = true;
+      if (activeCfg.needsKey) {
+        sharedKey.position.set(gp.x, gp.y + Math.min(3.6, (a[1] + b[1]) * 0.5), gp.z);
+        sharedKey.distance = activeCfg.dist + 2;
+        sharedKey.intensity = 1.65;
+        sharedKey.visible = true;
+      } else {
+        sharedKey.visible = false;
+      }
     }
 
     // Scene-wide pass: streetlamps, razor wire, village, base props, and toon/outline purge
@@ -376,7 +439,7 @@
       } else if (/army-base-wire|razor/i.test(name)) {
         tunePBRMaterial(o.material, { metalness: 0.78, roughness: 0.36, envMapIntensity: 1.1 });
       } else if (/^army-village-/.test(name)) {
-        o.castShadow = true;
+        o.castShadow = !isSwiftShader;
         o.receiveShadow = true;
         if (o.material && o.material.isMeshStandardMaterial) {
           o.material.envMapIntensity = 0.6;
@@ -443,6 +506,12 @@
           if (rig) upgradeAvatarRoot(rig);
         }
       }
+      if (K.armyInteriors?.npcs) {
+        for (const n of K.armyInteriors.npcs) {
+          const rig = n?.mesh?.getObjectByName("etaverse-avatar");
+          if (rig) upgradeAvatarRoot(rig);
+        }
+      }
     }
 
     /* 7. Water reflection shimmer reference */
@@ -480,7 +549,52 @@
       };
     }
 
-    /* 9. Per-frame calibration (runs AFTER campus-clock.js & army-real.js) */
+    /* 9. Live Graphics Preset, Shadow, Exposure & Atmosphere Glow Controllers */
+    function applyQualityPreset(preset) {
+      const valid = preset === "ultra" || preset === "high" || preset === "balanced" ? preset : "high";
+      pbrSettings.quality = valid;
+      const maxDpr = isSwiftShader || isQA ? 1 : valid === "ultra" ? Math.min(window.devicePixelRatio || 1, 2) : valid === "high" ? Math.min(window.devicePixelRatio || 1, 1.5) : 1;
+      renderer.setPixelRatio(maxDpr);
+      const targetShadow = isSwiftShader ? 512 : valid === "ultra" ? 2048 : valid === "high" ? 1536 : 1024;
+      if (K.sun && K.sun.shadow && (K.sun.shadow.mapSize.x !== targetShadow || K.sun.shadow.mapSize.y !== targetShadow)) {
+        K.sun.shadow.mapSize.set(targetShadow, targetShadow);
+        if (K.sun.shadow.map) {
+          K.sun.shadow.map.dispose();
+          K.sun.shadow.map = null;
+        }
+      }
+      if (scene.fog && scene.fog.isFog) {
+        scene.fog.far = valid === "ultra" ? 1650 : valid === "high" ? 1450 : 980;
+      }
+      renderer.shadowMap.needsUpdate = true;
+      return valid;
+    }
+
+    function setShadowsEnabled(enabled) {
+      const next = Boolean(enabled);
+      pbrSettings.shadowsEnabled = next;
+      renderer.shadowMap.enabled = next;
+      if (K.sun) K.sun.castShadow = next;
+      renderer.shadowMap.needsUpdate = true;
+      return next;
+    }
+
+    function setExposure(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return pbrSettings.exposure;
+      pbrSettings.exposure = Math.max(0.8, Math.min(1.45, n));
+      renderer.toneMappingExposure = pbrSettings.exposure;
+      return pbrSettings.exposure;
+    }
+
+    function setAtmosphereGlow(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return pbrSettings.atmosphereGlow;
+      pbrSettings.atmosphereGlow = Math.max(0, Math.min(1, n));
+      return pbrSettings.atmosphereGlow;
+    }
+
+    /* 10. Per-frame calibration (runs AFTER campus-clock.js & army-real.js) */
     let scanTimer = 0;
     let lastDressed = -1;
     K.onFrame((dt) => {
@@ -489,19 +603,24 @@
       }
       const isNight = Boolean(K.clock?.night);
       const isDay = K.clock ? K.clock.isDay : true;
-      renderer.toneMappingExposure = isNight ? 0.96 : isDay ? 1.08 : 1.03;
+      const baseExp = pbrSettings.exposure;
+      const glowBoost = (pbrSettings.atmosphereGlow - 0.45) * 0.14;
+      const todScale = isNight ? 0.90 : isDay ? 1.0 : 0.96;
+      renderer.toneMappingExposure = Math.max(0.72, Math.min(1.55, baseExp * todScale + glowBoost));
 
       if (K.sun && isDay) {
-        K.sun.intensity = Math.max(K.sun.intensity, 2.28);
+        K.sun.intensity = Math.max(K.sun.intensity, 2.2 + pbrSettings.atmosphereGlow * 0.28);
       }
       if (K.hemi) {
         if (K.hemi.color && isDay) K.hemi.color.setRGB(0.66, 0.75, 0.86);
         if (K.hemi.groundColor) K.hemi.groundColor.setRGB(0.32, 0.30, 0.24);
       }
 
+      const lampGlowMul = 0.85 + pbrSettings.atmosphereGlow * 0.5;
       for (const link of lampLinks) {
-        if (link.upgraded.emissiveIntensity !== link.old.emissiveIntensity) {
-          link.upgraded.emissiveIntensity = link.old.emissiveIntensity;
+        const wantEmissive = (link.old.emissiveIntensity || 0) * lampGlowMul;
+        if (Math.abs(link.upgraded.emissiveIntensity - wantEmissive) > 0.01) {
+          link.upgraded.emissiveIntensity = wantEmissive;
         }
       }
 
@@ -548,7 +667,12 @@
       syncInteriorFill: syncSharedInteriorFill,
       renderImmediate,
       isGpuIdle,
-      auditMaterials
+      auditMaterials,
+      setQuality: applyQualityPreset,
+      setShadowsEnabled,
+      setExposure,
+      setAtmosphereGlow,
+      getSettings: () => ({ ...pbrSettings })
     };
   });
 })();

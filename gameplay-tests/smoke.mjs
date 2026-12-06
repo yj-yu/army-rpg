@@ -275,3 +275,182 @@ console.log("NPC captions: 38 production layout assertions, no control overlap a
  assert.equal(routineZone("coach",{afternoon:"gym"},"afternoon",true),"gym");
  console.log("NPC weather schedule: rain/snow, hysteresis, unaffected routines and rest gesture passed");
 }
+
+// M2: Verify all 12 canonical enterable buildings & spaces, directional doorways, non-overlapping fixtures, and 5-tier rank persistence/recovery.
+import {ROOMS,roomDoorPos} from "../map/room.mjs";
+{
+ const expectedIds=["barracks","px","canteen","gym","hq","guard_post","supply_shed","washroom","ammo_depot","parade_podium","village_shop","village_hall"];
+ assert.deepEqual(ROOMS.map(r=>r.id),expectedIds,"All 12 canonical enterable rooms must be present in order");
+ assert.equal(new Set(ROOMS.map(r=>r.id)).size,12,"Zero duplicate enterable room IDs");
+ for(const r of ROOMS){
+  assert.equal(roomAt(r.x,r.z)?.id,r.id,`Center of ${r.id} resolves to itself`);
+  assert(!roomBlocked(r.x,r.z),`Center of ${r.id} must be unobstructed`);
+  const side=r.doorSide||"south";
+  const span=side==="east"||side==="west"?r.width:r.depth;
+  const inset=Math.min(3.5,Math.max(1.75,span*.3));
+  const entry=roomDoorPos(r,-inset);
+  assert.equal(roomAt(entry.x,entry.z)?.id,r.id,`Entry point of ${r.id} lies inside room`);
+  assert(!roomBlocked(entry.x,entry.z),`Entry point of ${r.id} must be unobstructed`);
+  const threshold=roomDoorPos(r,-0.25);
+  assert(!roomBlocked(threshold.x,threshold.z),`Door threshold of ${r.id} must be unobstructed`);
+  const exitPt=roomDoorPos(r,2.8);
+  assert.equal(roomAt(exitPt.x,exitPt.z),null,`Exit point of ${r.id} lies outdoors`);
+  const fixtures=r.fixtures||[...r.beds,...r.lockers];
+  for(const f of fixtures){
+   assert(roomBlocked(r.x+f.x,r.z+f.z),`Fixture ${f.kind||"item"} in ${r.id} blocks collision`);
+   for(const g of fixtures){
+    if(g===f)continue;
+    assert(Math.abs(f.x-g.x)>=f.rx+g.rx-1e-6||Math.abs(f.z-g.z)>=f.rz+g.rz-1e-6,`Fixtures overlap in ${r.id}`);
+   }
+  }
+ }
+ console.log("M2 12 enterable interiors: doorways, entry points, exits and non-overlapping fixtures passed");
+}
+{
+ const rankSrc=fs.readFileSync(new URL("../integration/army-rank.js",import.meta.url),"utf8");
+ const store=new Map([["army.comedy.v1","{corrupted_json!!!"]]);
+ const ctx={
+  window:{addEventListener:()=>{}},
+  document:{getElementById:()=>null,createElement:()=>({querySelector:()=>({addEventListener:()=>{}})}),body:{appendChild:()=>{}}},
+  localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v))},
+  requestAnimationFrame:()=>0,cancelAnimationFrame:()=>{},setTimeout:()=>0,console
+ };
+ ctx.window.window=ctx.window;
+ vm.runInNewContext(rankSrc,ctx);
+ const AR=ctx.window.ArmyRank;
+ assert(AR,"ArmyRank exported cleanly after corrupt-JSON recovery");
+ assert.equal(AR.getRank(),"신병");
+ assert.deepEqual(Array.from(AR.RANKS,r=>r.id),["신병","이등병","일병","상병","말년병장"]);
+ for(const bad of ["__proto__","constructor","toString","","__invalid__"]){
+  assert.equal(AR.grantProgress({rank:bad,xp:500}),false,`Prototype/invalid rank ${bad} rejected`);
+ }
+ assert.equal(AR.grantProgress({rank:"일병",xp:450}),true);
+ assert.equal(AR.getRank(),"일병");
+ assert.equal(AR.getXp(),450);
+ const saved=JSON.parse(store.get("army.comedy.v1"));
+ assert.equal(saved.rank,"일병");
+ assert.equal(saved.xp,450);
+ assert.equal(AR.grantProgress({rank:"말년병장",xp:1800}),true);
+ assert.equal(AR.isInvincible(),true);
+ // Reject prototype-inherited rank/xp via Object.hasOwn
+ const protoPayload=Object.create({rank:"상병",xp:999});
+ assert.equal(AR.grantProgress(protoPayload),false,"Prototype-inherited rank/xp rejected");
+ assert.equal(AR.grantProgress(["일병"]),false,"Array payload rejected");
+ // SecurityError on window.localStorage getter recovers cleanly without throwing
+ const secWin={addEventListener:()=>{}};
+ Object.defineProperty(secWin,"localStorage",{get(){throw new Error("SecurityError: blocked");}});
+ secWin.window=secWin;
+ const secCtx={window:secWin,document:ctx.document,requestAnimationFrame:()=>0,cancelAnimationFrame:()=>{},setTimeout:()=>0,console};
+ vm.runInNewContext(rankSrc,secCtx);
+ assert.equal(secCtx.window.ArmyRank.getRank(),"신병","SecurityError localStorage falls back cleanly");
+ assert.equal(secCtx.window.ArmyRank.grantProgress({rank:"이등병",xp:220}),true,"In-memory progression still works under SecurityError");
+ console.log("M2 5-tier rank progression, corrupt-JSON/SecurityError recovery and prototype-key rejection passed");
+}
+{
+ const slapSrc=fs.readFileSync(new URL("../integration/army-slapstick.js",import.meta.url),"utf8");
+ const sCtx={window:{},console};
+ sCtx.window.window=sCtx.window;
+ vm.runInNewContext(slapSrc,sCtx);
+ const SP=sCtx.window.ArmySlapstickPhysics;
+ assert(SP,"ArmySlapstickPhysics exported cleanly");
+ // NaN / Infinity / null inputs never poison launch vectors or spinZ
+ for(const [dx,dz,pw] of [[NaN,Infinity,Infinity],[null,undefined,NaN],[0,0,-500],[1e9,-1e9,1e9]]){
+  const l=SP.sanitizeLaunch(dx,dz,pw,0.8);
+  assert(Number.isFinite(l.vx)&&Number.isFinite(l.vz)&&Number.isFinite(l.vy),"Finite launch velocity");
+  assert(Math.abs(l.vx)<=SP.MAX_POWER&&Math.abs(l.vz)<=SP.MAX_POWER,"Clamped launch velocity");
+  assert(Math.abs(l.spinZ)<=SP.MAX_SPIN_Z,"Clamped launch spinZ");
+ }
+ // Wall bounce cap strictly bounds wallBounces <= MAX_WALL_BOUNCES and halts oscillation
+ const st={x:0,z:0,vx:12,vz:8,vy:6,arcY:1,spinSpeed:7,spinZ:0.7,wallBounces:0,groundBounces:0,age:0,phase:"air"};
+ for(let i=0;i<10;i++)SP.stepAirborne(st,0.03,()=>true);
+ assert(st.wallBounces<=SP.MAX_WALL_BOUNCES,`Wall bounces capped (${st.wallBounces} <= ${SP.MAX_WALL_BOUNCES})`);
+ assert.equal(st.vx,0,"Horizontal vx zeroed after wall bounce cap");
+ assert.equal(st.vz,0,"Horizontal vz zeroed after wall bounce cap");
+ assert(Math.abs(st.spinZ)<=SP.MAX_SPIN_Z,"spinZ remains clamped");
+ // Ground bounce cap transitions cleanly to 'down' phase
+ const st2={x:0,z:0,vx:8,vz:0,vy:7,arcY:0.1,spinSpeed:6,spinZ:0.6,wallBounces:0,groundBounces:0,age:0,phase:"air"};
+ for(let i=0;i<150&&st2.phase==="air";i++)SP.stepAirborne(st2,0.03,()=>false);
+ assert.equal(st2.phase,"down","Airborne body settles cleanly to down phase");
+ assert(st2.groundBounces<=SP.MAX_GROUND_BOUNCES,"Ground bounces capped");
+ assert(Number.isFinite(st2.x)&&Number.isFinite(st2.z)&&st2.arcY===0,"Settled coordinates finite and grounded");
+ console.log("M2 slapstick physics: finite guards, bounce caps and spinZ clamp passed");
+}
+{
+ const sysSrc=fs.readFileSync(new URL("../integration/army-system-menu.js",import.meta.url),"utf8");
+ const store=new Map([["army.comedy.v1","{corrupt_system_json!!!"]]);
+ const ctx={
+  window:{},
+  localStorage:{getItem:k=>store.has(k)?store.get(k):null,setItem:(k,v)=>store.set(k,String(v))},
+  console
+ };
+ ctx.window.window=ctx.window;
+ vm.runInNewContext(sysSrc,ctx);
+ const AS=ctx.window.ArmySystemState;
+ assert(AS,"ArmySystemState exported cleanly");
+ const eng=AS.createSystemEngine();
+ eng.loadFromStorage();
+ const init=eng.getSnapshot();
+ assert.deepEqual(Array.from(init.quickSlots),["px_mandu","matstar","geonppang","combat_ration"],"Default 4 quick slots");
+ assert.equal(init.inventory.px_mandu,3,"Default PX mandu quantity");
+ assert.equal(init.needs.hunger,24,"Default Private hunger");
+ // Consume PX 냉동만두 -> decrements qty, activates microwave buff, reduces hunger & tension, persists
+ const u1=eng.useItem("px_mandu");
+ assert.equal(u1.ok,true);
+ assert.equal(u1.consumed,true);
+ assert.equal(u1.remainingQty,2);
+ assert(eng.getSnapshot().needs.hunger<24,"PX mandu lowers Private hunger");
+ assert(eng.getComputedStats().staminaRegen>1.2,"Microwave buff boosts stamina regen");
+ // Equip 황금 제설삽 & 말년 슬리퍼 -> boosts slapstickPower & speedMul
+ const eq1=eng.equipItem("golden_shovel");
+ assert.equal(eq1.ok,true);
+ assert.equal(eq1.equipped,true);
+ const eq2=eng.equipItem("malnyeon_slipper");
+ assert.equal(eq2.ok,true);
+ assert(eng.getComputedStats().slapstickPower>=1.35,"Golden shovel boosts slapstickPower");
+ assert(eng.getComputedStats().speedMul>=1.15,"Malnyeon slipper boosts speedMul");
+ // Quick-slot reassignment + settings + title + outfit
+ assert.equal(eng.setQuickSlot(2,"golden_shovel"),true);
+ assert.equal(eng.setQuickSlot(9,"px_mandu"),false);
+ assert.equal(eng.setTitle("malnyeon_invincible"),true);
+ assert.equal(eng.setOutfit("army-liner"),true);
+ assert.equal(eng.updateSettings({graphicsQuality:"ultra",shadowsEnabled:false,exposure:1.25,atmosphereGlow:0.8,cameraSensitivity:1.4}),true);
+ // Prototype-key / invalid-ID rejection via Object.hasOwn
+ for(const bad of ["__proto__","constructor","toString","","invalid_item"]){
+  assert.equal(eng.useItem(bad).ok,false,`Invalid item ${bad} rejected`);
+  assert.equal(eng.equipItem(bad).ok,false,`Invalid equip ${bad} rejected`);
+  assert.equal(eng.setQuickSlot(0,bad),false,`Invalid quick-slot ${bad} rejected`);
+  assert.equal(eng.setTitle(bad),false,`Invalid title ${bad} rejected`);
+  assert.equal(eng.setOutfit(bad),false,`Invalid outfit ${bad} rejected`);
+ }
+ const protoPatch=Object.create({graphicsQuality:"balanced",exposure:0.9});
+ assert.equal(eng.updateSettings(protoPatch),false,"Prototype-inherited settings rejected");
+ const protoNeeds=Object.create({standing:99});
+ assert.equal(eng.adjustNeeds(protoNeeds),false,"Prototype-inherited needs rejected");
+ // Persistence round-trip in army.comedy.v1
+ const reloaded=AS.createSystemEngine();
+ reloaded.loadFromStorage();
+ const snap2=reloaded.getSnapshot();
+ assert.equal(snap2.inventory.px_mandu,2,"Consumed quantity persisted");
+ assert.equal(snap2.equipped.tool,"golden_shovel","Equipped gear persisted");
+ assert.equal(snap2.title,"malnyeon_invincible","Title persisted");
+ assert.equal(snap2.outfit,"army-liner","Outfit persisted");
+ assert.equal(snap2.quickSlots[2],"golden_shovel","Quick slot persisted");
+ assert.equal(snap2.settings.graphicsQuality,"ultra","Graphics preset persisted");
+ assert.equal(snap2.settings.exposure,1.25,"Exposure persisted");
+ // 24-hour military routine phase resolver
+ assert(AS.resolveRoutinePhase(6*60).phase.includes("기상"),"06:00 routine phase");
+ assert(AS.resolveRoutinePhase(12*60).phase.includes("PX"),"12:00 routine phase");
+ assert(AS.resolveRoutinePhase(2*60).phase.includes("불침번"),"02:00 routine phase");
+ // SecurityError on window.localStorage recovers cleanly without throwing
+ const secWin={};
+ Object.defineProperty(secWin,"localStorage",{get(){throw new Error("SecurityError: blocked");}});
+ secWin.window=secWin;
+ const secCtx={window:secWin,console};
+ vm.runInNewContext(sysSrc,secCtx);
+ const secEng=secCtx.window.ArmySystemState.createSystemEngine();
+ secEng.loadFromStorage();
+ assert.equal(secEng.useItem("matstar").ok,true,"In-memory item use works under SecurityError");
+ console.log("M2 Online-Game System Menu, inventory/quick-slots, Private life sim, settings & SecurityError recovery passed");
+}
+
+

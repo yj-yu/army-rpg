@@ -88,36 +88,26 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
   // 모래주머니 둘레(아래)
   for(let a=0;a<12;a++){const t=a/12*6.283;for(let r=0;r<2;r++)solid.add(box,x+Math.cos(t)*2.1,y+.18+r*.3,z+Math.sin(t)*2.1,-t,"#8e8264",.75,.28,.4)}
  }
- /* ---------- 3. 위병소, 차단기(동쪽 정문) ---------- */
+ /* ---------- 3. 위병소 주변 차단기/진지(동쪽 정문; 실내 본체는 army-interiors.js) ---------- */
  {const x=FENCE.x1+5,z=-9,y=h(x,z);
-  solid.add(box,x,y+1.4,z,0,"#e2ddcc",4.2,2.8,3.2).add(box,x,y+2.95,z,0,"#556148",4.9,.25,3.9).add(box,x,y+.12,z,0,"#9d9a90",4.6,.24,3.6);
-  solid.add(box,x-2.11,y+1.6,z,0,"#7e9aa8",.04,1,2.2).add(box,x,y+1.6,z+1.61,0,"#7e9aa8",2.6,1,.04); // 유리창
-  solid.add(box,x+2.11,y+1.1,z+.6,0,"#55604b",.05,2.1,.9); // 문
-  signs.add(plane,x-2.14,y+2.45,z,-Math.PI/2,"#ffffff",2.2,.68,1,0,0,UV.guard);
   // 흰 띠 칠한 바닥 경계석, 반사경
   solid.add(cyl,x-3.2,y+2,z+4,0,"#c4c4bc",.1,4,.1).add(cyl6,x-3.2,y+4.1,z+4,0,"#e8a23a",.9,.08,.9,Math.PI/2,0);
-  // 차단기: 붉은 흰 줄무늬 막대(위병소 옆 기둥에서 길 건너로)
+  // 차단기: 붉은 흰 줄무늬 막대(위병소 앞 기둥에서 길 z=0 건너로)
   solid.add(box,x-3,y+.6,z+2.8,0,"#2d2f2a",.5,1.2,.5);
-  signs.add(box,x-3,y+1.05,z+2.8-4.2,Math.PI/2,"#ffffff",8.4,.14,.14,0,0,UV.stripe);
-  // 모래주머니 진지
-  for(let a=0;a<7;a++)for(let r=0;r<3;r++)solid.add(box,x-5.5+(r%2)*.3,y+.15+r*.28,z-4+a*.72,0,"#8a7e60",.4,.27,.72);
+  signs.add(box,x-3,y+1.05,z+2.8+4.2,Math.PI/2,"#ffffff",8.4,.14,.14,0,0,UV.stripe);
+  // 모래주머니 진지(위병소 서쪽 방어선)
+  for(let a=0;a<7;a++)for(let r=0;r<3;r++)solid.add(box,x-6.2+(r%2)*.3,y+.15+r*.28,z-4+a*.72,0,"#8a7e60",.4,.27,.72);
   // 서행 표지
   solid.add(cyl,x-6,y+1.1,z+6,0,"#9a9a94",.08,2.2,.08);signs.add(plane,x-6.05,y+2.25,z+6,-Math.PI/2,"#ffffff",.7,.7,1,0,0,UV.slow);
  }
  // 서쪽 문: 기둥 두 개와 단순한 철문(열린 채)
  {const x=FENCE.x0,y=h(x,0);for(const k of [-1,1]){solid.add(box,x,y+1.5,k*7.3,0,"#c9c4b4",.7,3,.7);solid.add(box,x-.1,y+3.08,k*7.3,0,"#8f8a7c",.85,.16,.85);solid.add(box,x-2.8,y+1,k*(7.3+.15),Math.PI/2*0,"#4e5546",5,1.6,.06)}}
- /* ---------- 4. 연병장: 구령대, 게양대 ---------- */
+ /* ---------- 4. 연병장 게양대(단상 본체는 army-interiors.js) ---------- */
  const field=K.D.a.find(a=>a.t==="track");
  if(field){const xs=field.p.map(p=>p[0]),zs=field.p.map(p=>p[1]),fx0=Math.min(...xs),fz0=Math.min(...zs),fz1=Math.max(...zs),cz=(fz0+fz1)/2;
-  const x=fx0-6,y=h(x,cz);
-  // 구령대: 시멘트 단, 계단, 뒷벽, 차양
-  solid.add(box,x,y+.6,cz,0,"#bdb8a8",5,1.2,9).add(box,x+3,y+.3,cz,0,"#b2ad9c",1,.6,4).add(box,x+3.6,y+.15,cz,0,"#aca796",1,.3,4);
-  solid.add(box,x-2.3,y+2.6,cz,0,"#b5b0a0",.4,2.8,9).add(box,x,y+4.1,cz,0,"#4f5a44",5.6,.18,9.6);
-  for(const dz of [-4.4,4.4])solid.add(box,x+2.3,y+2.65,cz+dz,0,"#878274",.2,2.9,.2);
-  signs.add(plane,x-2.08,y+3.1,cz,Math.PI/2,"#ffffff",4.4,1.65,1,0,0,UV.victory);
-  signs.add(plane,x+2.51,y+.8,cz,Math.PI/2,"#ffffff",4.2,.8,1,0,0,UV.fitness);
-  // 게양대 셋(가운데 태극기, 양옆 가상 부대기)
-  B.flags=[];for(const [dz,ht] of [[-9,10],[-12,8.5],[-6,8.5]]){const px=x+1,pz=cz+dz,py=h(px,pz);solid.add(cyl,px,py+ht/2,pz,0,"#d8d8d2",.14,ht,.14).add(new T.SphereGeometry(.5,8,6),px,py+ht+.1,pz,0,"#c9a640",.24,.24,.24).add(box,px,py+.25,pz,0,"#a9a596",1.4,.5,1.4);B.flags.push([px,py+ht-.2,pz,dz===-9?0:1])}
+  const x=fx0-6;
+  // 게양대 셋(가운데 태극기, 양옆 가상 부대기 — 단상 북쪽 벽 z=120 여유 확보)
+  B.flags=[];for(const [dz,ht] of [[-10.5,10],[-13.5,8.5],[-7.5,8.5]]){const px=x+1,pz=cz+dz,py=h(px,pz);solid.add(cyl,px,py+ht/2,pz,0,"#d8d8d2",.14,ht,.14).add(new T.SphereGeometry(.5,8,6),px,py+ht+.1,pz,0,"#c9a640",.24,.24,.24).add(box,px,py+.25,pz,0,"#a9a596",1.4,.5,1.4);B.flags.push([px,py+ht-.2,pz,dz===-10.5?0:1])}
  }
  /* ---------- 5. 흰 페인트 칠한 연석(부대 안 길 양쪽) ---------- */
  const inCamp=(x,z)=>x>FENCE.x0+2&&x<FENCE.x1-2&&z>FENCE.z0+2&&z<FENCE.z1-2;
@@ -168,13 +158,14 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
    f.fillStyle="#4d5a3c";f.fillRect(256,42,256,171);f.strokeStyle="#c9a640";f.lineWidth=8;f.strokeRect(264,50,240,155);f.fillStyle="#e9e1c4";f.font=font(64,800);f.textAlign="center";f.textBaseline="middle";f.fillText("404",384,112);f.font=font(22,600);f.fillText(L("생활대대","LIFE BN"),384,168)}
   const ft=new T.CanvasTexture(fc);ft.colorSpace=T.SRGBColorSpace;
   const fu={uT:{value:0}},fm=new T.MeshStandardMaterial({map:ft,side:T.DoubleSide,roughness:.9});
+  fm.customProgramCacheKey=()=>"army-flag-1";
   fm.onBeforeCompile=sh=>{sh.uniforms.uT=fu.uT;sh.vertexShader="uniform float uT;\n"+sh.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\n float fx = uv.x; transformed.z += sin(fx * 7.0 - uT * 5.0) * 0.16 * fx; transformed.y -= fx * fx * 0.25;")};
   for(const [x,y,z,k] of B.flags){const g=new T.PlaneGeometry(2.4,1.6,12,4);g.translate(1.2,-.8,0);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i),uv.getY(i));
    // 칸 고르기: 원래 uv.x 는 펄럭임에 쓰고, 텍스처 좌표는 따로 계산
    const m=new T.Mesh(g,fm);m.position.set(x,y,z);m.rotation.y=-Math.PI/2+.4;m.name="army-flag";scene.add(m);
    g.setAttribute("uv",new T.Float32BufferAttribute([...Array(uv.count)].flatMap((_,i)=>{const u=uv.getX(i),v=uv.getY(i);return [u,v]}),2));
    // map 은 같은 텍스처를 쓰되 오프셋을 메시마다 다르게 하려면 재질이 둘이어야 한다
-   if(k){m.material=fm.clone();m.material.map=ft.clone();m.material.map.needsUpdate=true;m.material.onBeforeCompile=fm.onBeforeCompile;m.material.map.offset.set(.5,.164);m.material.map.repeat.set(.5,.668)}else{fm.map.offset.set(0,.164);fm.map.repeat.set(.5,.668)}}
+   if(k){m.material=fm.clone();m.material.customProgramCacheKey=()=>"army-flag-1";m.material.map=ft.clone();m.material.map.needsUpdate=true;m.material.onBeforeCompile=fm.onBeforeCompile;m.material.map.offset.set(.5,.164);m.material.map.repeat.set(.5,.668)}else{fm.map.offset.set(0,.164);fm.map.repeat.set(.5,.668)}}
   K.onFrame(dt=>{fu.uT.value+=dt*(.6+(K.wind?K.wind.strength:.4))});}
  // 캠퍼스용 가로등 깃발(학교 배너)은 부대에 맞지 않아 숨긴다
  scene.traverse(o=>{if(o.name==="street-lamp-flags")o.visible=false});

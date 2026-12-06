@@ -49,8 +49,13 @@ S.avatar={
    cook:{top:"m-casual2-top",legs:"m-suit-legs",feet:"m-suit-feet",colors:{top:"#f2f0e8",bottom:"#d9d6cb",hair:"#1d1b1a",skin:"#cead87"},face:11,mouth:1,style:["cookcap","apron"]},
    clerk:{body:"f",head:"f-soldier-head",top:"f-soldier-top",legs:"f-soldier-legs",feet:"f-soldier-feet",face:2,style:["patrolcap"],colors:{hair:"#2b211c",skin:"#f6d7bd"}},
    coach:{top:"m-casual2-top",legs:"m-suit-legs",feet:"m-casual2-feet",colors:{top:"#9aa0a6",bottom:"#25282c",shoes:"#2a2d31",hair:"#1d1b1a",skin:"#b98d66"},face:12,brow:1,style:["whistle"]},
-   caretaker:{face:10,mouth:2,style:["armyhelmet"],colors:{hair:"#8a8a8a",skin:"#e0b48d"}}};
-  const x=L[id]||{};return {...base,...x,colors:{...base.colors,...(x.colors||{})}};},
+   caretaker:{face:10,mouth:2,style:["armyhelmet"],colors:{hair:"#8a8a8a",skin:"#e0b48d"}},
+   haengbogwan:{face:12,brow:3,style:["patrolcap","whistle"],colors:{hair:"#2c2b28",skin:"#dba87f"}},
+   sentry:{face:1,brow:2,style:["armyhelmet","dogtag"],colors:{hair:"#1d1b1a",skin:"#eac09a"}},
+   supply:{face:4,mouth:1,style:["liner","patrolcap"],colors:{hair:"#1d1b1a",skin:"#e5ba92"}},
+   merchant:{body:"f",head:"f-casual-head",top:"f-casual-top",legs:"f-casual-legs",feet:"f-casual-feet",face:4,mouth:1,style:["apron"],colors:{top:"#9e5a49",bottom:"#3a3f47",shoes:"#2c2824",hair:"#3d2f2a",skin:"#f0c8a4"}},
+   chief:{top:"m-suit-top",legs:"m-suit-legs",feet:"m-suit-feet",face:11,mouth:1,style:[],colors:{top:"#5a5e4f",bottom:"#383b36",shoes:"#2a2520",hair:"#8a8a8a",skin:"#dfb38b"}}};
+  const x=Object.hasOwn(L,id)?L[id]:{};return {...base,...x,colors:{...base.colors,...(x.colors||{})}};},
  // 전투복 몸통과 바지 천은 창작 얼룩무늬, 덧댄 조각은 짙은 올리브
  material(m,info){if(!UNIFORM.has(info.outfit)||info.skin||info.slot==="head"||!m?.color)return null;const T=window.THREE;
   const k=info.slot+(info.main?"m":"o")+(info.slot==="feet"?"b":"");let r=mats.get(k);

@@ -1,5 +1,40 @@
 # DEVLOG — 군대 RPG (`army-rpg`)
 
+## Day 2 (2026-12-06) — Milestone M2: 12/12 Enterable PBR Interiors, Cutscenes, Slapstick, 5-Tier Rank, Zero-Flicker 92.8% Clean HUD & 6-Tab Online System Menu
+### Summary
+Delivered the full Day 2 (M2) milestone on top of the restored Photorealistic PBR 제404 생활대대 world: all **12/12 base & village buildings 100% enterable** (ZERO sealed dummies), Like-a-Dragon comedy cutscenes & freeze-frame boss splashes, finite-guarded slapstick physics & impact callouts, 5-tier rank progression & 이등병 관등성명 QTE, complete **anti-flicker + 92.8% unobstructed 3-element live HUD**, and a full **6-Tab Online-Game System Menu** with Private Second Class (이병) living-needs foundation & `[1][2][3][4]` Quick-Slot Hotbar.
+
+### Key Systems Shipped
+- **12/12 Enterable Photorealistic PBR Interiors (`integration/army-interiors.js`, `map/room.mjs`, `integration/build.mjs`)**:
+  - Preserved & upgraded `barracks`, `px`, `canteen`, `gym`, and built 8 new walkable PBR interiors: `hq` (행정반), `guard_post` (위병소), `supply_shed` (보급창고·제설장비고), `washroom` (화장실·세면장), `ammo_depot` (탄약고/창고), `parade_podium` (연병장 단상), `village_shop` (마을 상점·면회실), and `village_hall` (마을 회관).
+  - Added 5 rigged Quaternius GLB interior NPCs (`haengbogwan`, `sentry`, `supply`, `merchant`, `chief`), pooled reusable SwiftShader-friendly interior lighting (`army-pbr.js`), outdoor distance culling for interior props/NPCs, rectangular-pad heightmap flattening across all 12 rooms, clickable `interior-banner` exit, and `[E]` door/NPC interaction chain.
+- **Like-a-Dragon Cutscenes & Exaggerated Slapstick Physics (`integration/army-cutscene.js`, `integration/army-slapstick.js`)**:
+  - 4 canonical cutscenes (`intro_recruit`, `haengbogwan_entry`, `locker_inspect`, `rank_malnyeon`) with Dutch-tilt zoom, dark letterbox, calligraphic splash card, typewriter SFX, advance/skip, central 60% unobstructed PBR canvas, indoor wall-clamping, and clean camera/FOV restore (explicitly resetting active shake before snapshotting).
+  - Pure finite-guarded `ArmySlapstickPhysics` (`Number.isFinite` guards, capped wall/ground bounces, clamped `spinZ`), domino knockdowns, hitstop (`45–110ms`), trauma shake, PBR shockwave rings, and Korean impact callouts in `onomatopoeia-layer` wired to desktop `KeyJ`/`KeyK`/`Space`/`KeyE` & mobile touch buttons.
+- **5-Tier Rank Progression & Versioned Save Integrity (`integration/army-rank.js`)**:
+  - `신병 → 이등병 → 일병 → 상병 → 말년병장` progression, live `hud-rank` insignia, rank perks, `이등병 관등성명` timing QTE, `Object.hasOwn`-guarded `grantProgress()`, and `SecurityError`-safe `army.comedy.v1` persistence with corrupt-JSON recovery.
+  - Honest M2 `window.__GAME_QA__` 9-method contract (`startMinigame` / `startBoss` return honest `false` pending M3–M5).
+- **Zero-Flicker 92.8% Decluttered 3-Element HUD & 6-Tab Online-Game System Menu (`integration/army-aaa-hud.js`, `integration/army-aaa-hud.css`, `integration/army-system-menu.js`, `integration/army-system-menu.css`)**:
+  - Eliminated minimap & `#hint` flicker at root cause: dedicated `<canvas id="army-tactical-radar" data-testid="hud-minimap">` owned exclusively by `army-aaa-hud.js`; legacy `#mini`, `#hint`, and `#gk-time` completely hidden from live gameplay.
+  - Achieved **92.8%** unobstructed 3D viewport (`>= 85%` gate) with 3 razor-clean live elements: slim Top-Left status/quest, Top-Right flicker-free radar + compact `Location · Time` + mute/`ESC 메뉴`, and Bottom context-only `[E]` prompt + sleek `[1][2][3][4]` Quick-Slot Hotbar (`냉동만두`, `맛스타`, `건빵`, `전투식량`).
+  - Built full 6-Tab Online-Game System Menu (`[ESC]` / `btn-menu`): **캐릭터** (status, 5-tier rank perks, 이병 living needs `피로도/배고픔/눈치/군기` + 24h routine phase, live 3D costume/equipment/title switcher), **가방** (rarity-bordered inventory & hotbar USE/EQUIP), **퀘스트** (4 stories, missions, Track Quest + 3D glowing objective waypoint beacon), **월드맵** (interactive 12-building tactical map + 1-click Fast Travel), **조작법** (visual desktop/mobile keymap moved out of live HUD), and **설정** (Graphics Quality, Shadow/Bloom/Exposure, BGM/SFX sliders, Camera sensitivity, Save/Load/Photo/Weather/PA).
+
+### Empirical Verification
+- Dual-template clean `_site` build + `node --check` on every staged `.js` & `integration/smoke.cjs`:
+  - Pinned CI template SHA `0aebf794102e2a358e3320d9f48f64188c7e3ca5`: **PASS** (`27 buildings, 25921 terrain samples`).
+  - Local `world-rpg-template` HEAD → `_site`: **PASS** (`27 buildings, 25921 terrain samples`).
+- `node gameplay-tests/smoke.mjs`: **25/25 PASS** (exit `0`, all 21 preserved suites + 4 new M2 suites covering 12 interiors, 5-tier rank/corrupt-JSON/`SecurityError`/prototype-key rejection, slapstick physics finite guards, and 6-Tab System Menu/inventory/Private life sim).
+- `python3 -u scripts/qa_browser.py _site .qa-screenshots`: **PASS** (exit `0`, `210.8s`, `0` console/page/HTTP errors):
+  - Desktop `1280×720`: `drawCalls: 113`, `triangles: 328690`, `pbrRealistic: true`, `celShaded: false`, `toneMapping: "ACESFilmic"`, `riggedAvatarCount: 2`, `clear_viewport_ratio: 92.8%`, 10-frame anti-flicker PASS (`radarId: "army-tactical-radar"`, `legacyMiniHidden/legacyHintHidden/legacyClockHidden: true`, `maxFrameDelta: 1.1941`, `meanLumaSpan: 0.46`), WASD `10.13m` (`0.0m` drift), all 12 interiors enter/exit PASS, cutscene/slapstick/5-tier rank/quick-slots/6-tab menu/3D beacon/fast travel/audio persistence/suspended `AudioContext.resume()` guard (`resumeCalls: 5, unhandled: 0`) PASS, `0` HUD overlaps.
+  - Mobile `390×844` (`has_touch=True, is_mobile=True, dpr=2`): `drawCalls: 70`, `triangles: 297814`, `pbrRealistic: true`, `celShaded: false`, `riggedAvatarCount: 2`, CDP touch `3.83m` (`0.0m` drift), `0` HUD overlaps, `0` horizontal overflow.
+  - All 14 fresh PNGs in `.qa-screenshots/` (`01`–`14`) visually audited via `view_file`.
+- Certified Opaque-Box M2 E2E (`comedy-rpg-e2e/runner.py` against `_site`, `--timeout-ms 90000`): **24/24 unique tests PASS** (`0` failed, `0` errored):
+  - Tier 1 (`F01–F10`): **13/13 PASS** (`T1_01`..`T1_10`, `T1_A11`, `T1_A12`, `T1_A13`).
+  - Tier 2 (`F01–F10`): **9/9 unique PASS** (`T2_01`, `T2_02`, `T2_03`, `T2_04`, `T2_05`, `T2_07`, `T2_08`, `T2_09`, `T2_10`).
+  - Tier 3 (`F03,F06,F09`): **2/2 PASS** (`T3_01`, `T3_06`).
+
+---
+
 ## Priority #0 (2026-12-06) — 100% World Restoration, Photorealistic PBR 3D Wave 1 & Sleek Tactical AAA HUD
 ### Summary
 Executed the full photorealistic architecture pivot ("실사화"): restored **100% of the pre-Day-1 `97f494e` 제404 생활대대 world** (27 buildings, 25,921 terrain samples, village, mountains, lake, river, futsal, gym with 4 puzzles, 4 walkable interiors, 4 story arcs, weather, snow clearing, flora, props, photo gallery, and rigged Quaternius GLB skeletal soldier avatars) as the live GitHub Pages `_site` build, cleanly retired the Day 1 cel-shaded voxel rewrite, upgraded rendering to **Photorealistic PBR 3D Wave 1**, and rebuilt the entire interface into a **Sleek Tactical Military AAA HUD**.

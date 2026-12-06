@@ -120,6 +120,102 @@ def verify_minimap_non_blank(page) -> float:
     return round(std, 2)
 
 
+def verify_minimap_anti_flicker(page) -> dict[str, Any]:
+    """Sample dedicated #army-tactical-radar across 10 consecutive RAF frames while stationary.
+    Enforces:
+      - Strictly ONE [data-testid='hud-minimap'] element (#army-tactical-radar)
+      - Legacy #mini, #hint, #gk-time completely hidden (display === 'none')
+      - ZERO stroboscopic alternation / pixel flicker across 10 consecutive frames!
+    """
+    report = page.evaluate(
+        """() => new Promise((resolve) => {
+            const minimaps = Array.from(document.querySelectorAll('[data-testid="hud-minimap"]'));
+            const legacyMini = document.getElementById('mini');
+            const legacyHint = document.getElementById('hint');
+            const legacyClock = document.getElementById('gk-time');
+            const isHidden = (el) => !el || el.hidden || getComputedStyle(el).display === 'none' || getComputedStyle(el).visibility === 'hidden';
+            const radar = minimaps[0];
+            if (!radar || typeof radar.getContext !== 'function') {
+                return resolve({ ok: false, reason: 'missing_radar', count: minimaps.length });
+            }
+            const ctx = radar.getContext('2d');
+            const frames = [];
+            let prev = null;
+            let maxDelta = 0;
+            const means = [];
+            function sample() {
+                const img = ctx.getImageData(0, 0, radar.width, radar.height).data;
+                let sum = 0;
+                for (let i = 0; i < img.length; i += 4) {
+                    sum += (img[i] + img[i + 1] + img[i + 2]) / 3;
+                }
+                const mean = sum / (img.length / 4);
+                means.push(Number(mean.toFixed(2)));
+                if (prev) {
+                    let diff = 0;
+                    for (let i = 0; i < img.length; i += 4) {
+                        diff += Math.abs(img[i] - prev[i]) + Math.abs(img[i + 1] - prev[i + 1]) + Math.abs(img[i + 2] - prev[i + 2]);
+                    }
+                    const meanDelta = diff / ((img.length / 4) * 3);
+                    if (meanDelta > maxDelta) maxDelta = meanDelta;
+                }
+                prev = new Uint8ClampedArray(img);
+                frames.push(mean);
+                if (frames.length >= 10) {
+                    const meanSpan = Math.max(...means) - Math.min(...means);
+                    resolve({
+                        ok: true,
+                        count: minimaps.length,
+                        radarId: radar.id,
+                        legacyMiniHidden: isHidden(legacyMini),
+                        legacyHintHidden: isHidden(legacyHint),
+                        legacyClockHidden: isHidden(legacyClock),
+                        sampledFrames: frames.length,
+                        maxFrameDelta: Number(maxDelta.toFixed(4)),
+                        meanLumaSpan: Number(meanSpan.toFixed(4)),
+                        meanLuma: Number(means[0].toFixed(2)),
+                    });
+                } else {
+                    requestAnimationFrame(sample);
+                }
+            }
+            requestAnimationFrame(sample);
+        })"""
+    )
+    assert report.get("ok") is True, f"Anti-flicker probe failed: {report}"
+    assert report["count"] == 1, f"Expected strictly 1 hud-minimap, got {report['count']}"
+    assert report["radarId"] == "army-tactical-radar", f"Expected #army-tactical-radar, got {report['radarId']}"
+    assert report["legacyMiniHidden"] is True, f"Legacy #mini is not hidden: {report}"
+    assert report["legacyHintHidden"] is True, f"Legacy #hint is not hidden: {report}"
+    assert report["legacyClockHidden"] is True, f"Legacy #gk-time is not hidden: {report}"
+    assert report["sampledFrames"] == 10, f"Expected 10 frames, got {report}"
+    assert report["maxFrameDelta"] < 1.5, f"Minimap flicker detected across 10 frames: {report}"
+    assert report["meanLumaSpan"] < 1.5, f"Minimap brightness alternation detected: {report}"
+    assert report["meanLuma"] < 85.0, f"Radar appears overwritten by bright legacy minimap (luma={report['meanLuma']})"
+    return report
+
+
+def assert_unobstructed_viewport(page, selectors: list[str], min_clear_ratio: float = 0.85) -> float:
+    ratio = page.evaluate(
+        """(sels) => {
+            const total = window.innerWidth * window.innerHeight;
+            let used = 0;
+            for (const sel of sels) {
+                const el = document.querySelector(sel);
+                if (!el) continue;
+                const st = getComputedStyle(el);
+                if (el.hidden || st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) continue;
+                const r = el.getBoundingClientRect();
+                if (r.width > 0 && r.height > 0) used += r.width * r.height;
+            }
+            return Number((1 - used / total).toFixed(4));
+        }""",
+        selectors,
+    )
+    assert ratio >= min_clear_ratio, f"Live HUD covers too much viewport: clear_ratio={ratio:.3f} < {min_clear_ratio}"
+    return ratio
+
+
 def assert_no_hud_overlap(page, selectors: list[str], label: str) -> None:
     report = page.evaluate(
         """(sels) => {
@@ -233,23 +329,33 @@ def run_desktop_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
     assert rend["toneMapping"] == "ACESFilmic", f"Expected ACESFilmic, got {rend}"
     assert rend["riggedAvatarCount"] >= 1, f"Expected riggedAvatarCount >= 1, got {rend}"
     assert rend["drawCalls"] > 0, f"Expected drawCalls > 0, got {rend}"
-    for b_id in ["barracks", "px", "canteen", "gym"]:
+    all_12_rooms = [
+        "barracks", "px", "canteen", "gym",
+        "hq", "guard_post", "supply_shed", "washroom",
+        "ammo_depot", "parade_podium", "village_shop", "village_hall",
+    ]
+    for b_id in all_12_rooms:
         assert b_id in st["enterableBuildings"], f"Missing enterable building {b_id}: {st['enterableBuildings']}"
 
-    log("desktop: minimap & HUD overlap check")
+    log("desktop: minimap anti-flicker (10-frame), declutter & HUD overlap check")
     minimap_std = verify_minimap_non_blank(page)
-    assert_no_hud_overlap(
-        page,
-        [
-            "#hud header",
-            '[data-testid="hud-minimap"]',
-            "#army-util-bar",
-            "#gk-time",
-            '[data-testid="hud-quest"]',
-            "#hint",
-        ],
-        "desktop-play",
-    )
+    anti_flicker = verify_minimap_anti_flicker(page)
+    log(f"desktop: anti-flicker={anti_flicker}")
+    assert page.locator("#hint").is_hidden(), "#hint must be hidden from live gameplay HUD"
+    assert page.locator("#mini").is_hidden(), "Legacy #mini must be hidden from live gameplay HUD"
+    assert page.locator("#gk-time").is_hidden(), "Legacy #gk-time must be hidden from live gameplay HUD"
+    assert page.locator("#army-hotbar").is_visible(), "Quick-Slot Hotbar #army-hotbar must be visible"
+    desktop_hud_sels = [
+        "#hud header",
+        '[data-testid="hud-minimap"]',
+        "#army-radar-sub",
+        "#army-util-bar",
+        '[data-testid="hud-quest"]',
+        "#army-hotbar",
+    ]
+    assert_no_hud_overlap(page, desktop_hud_sels, "desktop-play")
+    clear_ratio = assert_unobstructed_viewport(page, desktop_hud_sels, min_clear_ratio=0.85)
+    log(f"desktop: clear 3D viewport ratio={clear_ratio * 100:.1f}%")
 
     log("desktop: prototype-key rejection")
     proto_ok = page.evaluate(
@@ -288,12 +394,20 @@ def run_desktop_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
     shot2 = SHOT_DIR / "02-parade-desktop.png"
     s2_stats = take_shot(page, shot2)
 
-    log("desktop: enter/exit all 4 interiors")
+    log("desktop: enter/exit all 12 canonical interiors + capture barracks/hq/guard_post/village_shop")
     s3_stats = {}
-    for room_id in ["barracks", "px", "canteen", "gym"]:
-        log(f"desktop: enterBuilding({room_id})")
+    s7_stats = {}
+    s8_stats = {}
+    s9_stats = {}
+    shot_map = {
+        "barracks": ("03-barracks-interior-desktop.png", "s3"),
+        "hq": ("07-hq-interior-desktop.png", "s7"),
+        "guard_post": ("08-guard-post-desktop.png", "s8"),
+        "village_shop": ("09-village-shop-desktop.png", "s9"),
+    }
+    for room_id in all_12_rooms:
         assert page.evaluate("(id) => window.__GAME_QA__.enterBuilding(id)", room_id) is True
-        page.wait_for_timeout(160)
+        page.wait_for_timeout(120)
         ist = page.evaluate("() => window.__GAME_QA__.getState()")
         assert ist["insideBuilding"] is True and ist["interior"] == room_id, f"Enter {room_id} failed: {ist}"
         assert page.locator('[data-testid="interior-banner"]').is_visible(), f"interior-banner hidden in {room_id}"
@@ -303,35 +417,173 @@ def run_desktop_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
                 "#hud header",
                 '[data-testid="interior-banner"]',
                 '[data-testid="hud-minimap"]',
+                "#army-radar-sub",
                 "#army-util-bar",
-                "#gk-time",
                 '[data-testid="hud-quest"]',
+                "#army-hotbar",
             ],
             f"desktop-interior-{room_id}",
         )
-        if room_id == "barracks":
-            log("desktop: shot3 (03-barracks-interior-desktop.png)")
-            shot3 = SHOT_DIR / "03-barracks-interior-desktop.png"
-            s3_stats = take_shot(page, shot3)
-        assert page.evaluate("() => window.__GAME_QA__.exitBuilding()") is True
-        page.wait_for_timeout(140)
+        if room_id in shot_map:
+            fname, key = shot_map[room_id]
+            log(f"desktop: shot ({fname})")
+            st_shot = take_shot(page, SHOT_DIR / fname)
+            if key == "s3":
+                s3_stats = st_shot
+            elif key == "s7":
+                s7_stats = st_shot
+            elif key == "s8":
+                s8_stats = st_shot
+            elif key == "s9":
+                s9_stats = st_shot
+        if room_id == "village_hall":
+            page.locator('[data-testid="interior-banner"]').click()
+        else:
+            assert page.evaluate("() => window.__GAME_QA__.exitBuilding()") is True
+        page.wait_for_timeout(100)
         ost = page.evaluate("() => window.__GAME_QA__.getState()")
         assert ost["insideBuilding"] is False and ost["interior"] is None, f"Exit {room_id} failed: {ost}"
         assert page.locator('[data-testid="interior-banner"]').is_hidden(), f"interior-banner still visible after exiting {room_id}"
 
     log("desktop: warp lake + shot4")
     assert page.evaluate("() => window.__GAME_QA__.warpTo('lake')") is True
-    page.wait_for_timeout(180)
+    page.wait_for_timeout(160)
     shot4 = SHOT_DIR / "04-village-lake-desktop.png"
     s4_stats = take_shot(page, shot4)
 
-    log("desktop: Ops drawer open & Escape close")
+    log("desktop: Like-a-Dragon cutscene + shot10 (10-cutscene-desktop.png)")
+    assert page.evaluate("() => window.__GAME_QA__.warpTo('parade_ground')") is True
+    page.wait_for_timeout(120)
+    assert page.evaluate("() => window.__GAME_QA__.triggerCutscene('haengbogwan_entry')") is True
+    page.wait_for_timeout(200)
+    cst = page.evaluate("() => window.__GAME_QA__.getState()")
+    assert cst["mode"] == "cutscene" and cst["activeCutscene"] == "haengbogwan_entry", f"Cutscene state mismatch: {cst}"
+    assert page.locator('[data-testid="cutscene-overlay"]').is_visible()
+    assert len(page.locator('[data-testid="cutscene-caption"]').inner_text().strip()) > 0
+    s10_stats = take_shot(page, SHOT_DIR / "10-cutscene-desktop.png")
+    page.locator('[data-testid="btn-cutscene-next"]').click()
+    page.wait_for_timeout(120)
+    assert page.evaluate("() => window.__GAME_QA__.getState().mode") == "cutscene"
+    page.locator('[data-testid="btn-cutscene-skip"]').click()
+    page.wait_for_timeout(120)
+    after_cs = page.evaluate("() => window.__GAME_QA__.getState()")
+    assert after_cs["mode"] == "play" and after_cs["activeCutscene"] is None, f"Cutscene skip failed: {after_cs}"
+
+    log("desktop: slapstick action KeyJ/KeyK + shot11 (11-slapstick-desktop.png)")
+    before_ono = page.evaluate("() => window.__GAME_QA__.getState().onomatopoeiaCount")
+    page.keyboard.press("KeyJ")
+    page.wait_for_timeout(140)
+    # Wait for GPU idle before firing KeyK so the floating Korean callout & PBR shockwave ring appear live in the PNG
+    page.evaluate(
+        """() => new Promise((resolve) => {
+            const deadline = performance.now() + 8000;
+            function step() {
+                const pbr = window.__g && window.__g.armyPBR;
+                if (pbr && typeof pbr.isGpuIdle === 'function' && !pbr.isGpuIdle() && performance.now() < deadline) {
+                    requestAnimationFrame(step);
+                    return;
+                }
+                resolve(true);
+            }
+            requestAnimationFrame(step);
+        })"""
+    )
+    page.keyboard.press("KeyK")
+    page.wait_for_timeout(80)
+    after_ono = page.evaluate("() => window.__GAME_QA__.getState().onomatopoeiaCount")
+    assert after_ono > before_ono, f"Slapstick did not increment onomatopoeiaCount: {before_ono} -> {after_ono}"
+    s11_stats = take_shot(page, SHOT_DIR / "11-slapstick-desktop.png")
+
+    log("desktop: 5-tier rank progression & grantProgress check")
+    for idx, rank_id in enumerate(["신병", "이등병", "일병", "상병", "말년병장"]):
+        assert page.evaluate("([r, x]) => window.__GAME_QA__.grantProgress({ rank: r, xp: x })", [rank_id, (idx + 1) * 350]) is True
+        rst = page.evaluate("() => window.__GAME_QA__.getState()")
+        assert rank_id in rst["player"]["rankOrTitle"], f"Expected rank {rank_id}, got {rst['player']}"
+        assert rank_id in page.locator('[data-testid="hud-rank"]').inner_text(), f"hud-rank missing {rank_id}"
+    assert page.evaluate("() => window.__GAME_QA__.grantProgress({ rank: '일병', xp: 450 })") is True
+
+    log("desktop: [1-4] Quick-Slot Hotbar + 6-Tab Online-Game System Menu + 3D Beacon + Fast Travel")
+    before_mandu = page.evaluate("() => window.__g.armySystem.getState().inventory.px_mandu")
+    before_hunger = page.evaluate("() => window.__g.armySystem.getState().needs.hunger")
+    page.keyboard.press("Digit1")
+    page.wait_for_timeout(150)
+    after_mandu = page.evaluate("() => window.__g.armySystem.getState().inventory.px_mandu")
+    after_hunger = page.evaluate("() => window.__g.armySystem.getState().needs.hunger")
+    assert after_mandu == before_mandu - 1, f"Hotbar [1] did not consume PX mandu: {before_mandu} -> {after_mandu}"
+    assert after_hunger < before_hunger, f"Hotbar [1] did not lower Private hunger: {before_hunger} -> {after_hunger}"
+
+    # Open 6-Tab System Menu via btn-menu
     page.locator('[data-testid="btn-menu"]').click()
-    page.wait_for_timeout(120)
-    assert page.locator("#menu").is_visible(), "Ops drawer #menu did not open on btn-menu click"
+    page.wait_for_timeout(180)
+    assert page.locator('[data-testid="system-menu"]').is_visible(), "6-Tab System Menu did not open on btn-menu click"
+    # Verify Tab 1 (Character + Private Life Sim + Equipment) & capture screenshot 12
+    assert "이병 병영 생활 지표" in page.locator("#army-sys-content").inner_text()
+    s12_stats = take_shot(page, SHOT_DIR / "12-system-menu-desktop.png")
+    page.locator('[data-equip="golden_shovel"]').click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("() => window.__g.armySystem.getState().equipped.tool") == "golden_shovel"
+
+    # Tab 2 (Inventory)
+    page.locator("#army-tab-inventory").click()
+    page.wait_for_timeout(100)
+    page.locator('[data-item-id="matstar"]').click()
+    page.wait_for_timeout(80)
+    before_matstar = page.evaluate("() => window.__g.armySystem.getState().inventory.matstar")
+    page.locator("#army-inv-action-btn").click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("() => window.__g.armySystem.getState().inventory.matstar") == before_matstar - 1
+
+    # Tab 3 (Quests + 3D Objective Waypoint Beacon)
+    page.locator("#army-tab-quests").click()
+    page.wait_for_timeout(100)
+    page.locator('[data-track-id="obj_hq"]').click()
+    page.wait_for_timeout(100)
+    beacon_info = page.evaluate(
+        """() => ({
+            tracked: window.__g.armySystem.getTrackedObjective()?.id || null,
+            beaconVisible: Boolean(window.__g.armySystem.getBeacon()?.visible),
+            pbr: window.__GAME_QA__.getState().render
+        })"""
+    )
+    assert beacon_info["tracked"] == "obj_hq" and beacon_info["beaconVisible"] is True, f"3D beacon failed: {beacon_info}"
+    assert beacon_info["pbr"]["pbrRealistic"] is True and beacon_info["pbr"]["celShaded"] is False
+
+    # Tab 4 (Interactive World Map + Fast Travel) & capture screenshot 13
+    page.locator("#army-tab-worldmap").click()
+    page.wait_for_timeout(150)
+    assert page.locator("#army-worldmap-canvas").is_visible()
+    s13_stats = take_shot(page, SHOT_DIR / "13-worldmap-menu-desktop.png")
+    page.locator('[data-room-id="px"]').click()
+    page.wait_for_timeout(80)
+    page.locator("#army-fast-enter").click()
+    page.wait_for_timeout(180)
+    assert page.locator('[data-testid="system-menu"]').is_hidden(), "Fast Travel did not close System Menu"
+    ft_state = page.evaluate("() => window.__GAME_QA__.getState()")
+    assert ft_state["insideBuilding"] is True and ft_state["interior"] == "px", f"Fast Travel enter PX failed: {ft_state}"
+    assert page.evaluate("() => window.__GAME_QA__.exitBuilding()") is True
+    page.wait_for_timeout(100)
+
+    # Re-open via Escape, inspect Tab 5 (Controls) & Tab 6 (Settings live exposure) and close via Escape
     page.keyboard.press("Escape")
-    page.wait_for_timeout(120)
-    assert page.locator("#menu").is_hidden(), "Ops drawer #menu did not close on Escape"
+    page.wait_for_timeout(140)
+    assert page.locator('[data-testid="system-menu"]').is_visible(), "Escape did not open 6-Tab System Menu"
+    page.locator("#army-tab-controls").click()
+    page.wait_for_timeout(80)
+    assert "WASD" in page.locator("#army-sys-content").inner_text() or "이동" in page.locator("#army-sys-content").inner_text()
+    page.locator("#army-tab-settings").click()
+    page.wait_for_timeout(80)
+    page.evaluate(
+        """() => {
+            const el = document.getElementById('army-set-exp');
+            el.value = '1.22';
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+        }"""
+    )
+    page.wait_for_timeout(80)
+    assert abs(page.evaluate("() => window.__g.armyPBR.getSettings().exposure") - 1.22) < 0.02
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(140)
+    assert page.locator('[data-testid="system-menu"]').is_hidden(), "Escape did not close 6-Tab System Menu"
 
     log("desktop: audio toggle & reload persistence")
     before_muted = page.evaluate("() => window.__GAME_QA__.getState().audio.muted")
@@ -404,6 +656,8 @@ def run_desktop_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
     return {
         "render": rend,
         "minimap_std": minimap_std,
+        "anti_flicker": anti_flicker,
+        "clear_viewport_ratio": clear_ratio,
         "wasd_moved_m": round(moved, 2),
         "wasd_drift_m": round(drift, 4),
         "audio_resume_guard": audio_guard,
@@ -412,6 +666,13 @@ def run_desktop_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
             "02-parade-desktop.png": s2_stats,
             "03-barracks-interior-desktop.png": s3_stats,
             "04-village-lake-desktop.png": s4_stats,
+            "07-hq-interior-desktop.png": s7_stats,
+            "08-guard-post-desktop.png": s8_stats,
+            "09-village-shop-desktop.png": s9_stats,
+            "10-cutscene-desktop.png": s10_stats,
+            "11-slapstick-desktop.png": s11_stats,
+            "12-system-menu-desktop.png": s12_stats,
+            "13-worldmap-menu-desktop.png": s13_stats,
         },
     }
 
@@ -456,15 +717,20 @@ def run_mobile_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
     ]:
         assert page.locator(f'[data-testid="{tid}"]').is_visible(), f"Mobile missing visible {tid}"
 
-    log("mobile: HUD overlap check")
+    log("mobile: anti-flicker, hidden legacy HUD & HUD overlap check")
+    assert page.locator("#hint").is_hidden(), "Mobile #hint must be hidden"
+    assert page.locator("#mini").is_hidden(), "Mobile legacy #mini must be hidden"
+    assert page.locator("#gk-time").is_hidden(), "Mobile legacy #gk-time must be hidden"
+    assert page.locator("#army-hotbar").is_visible(), "Mobile #army-hotbar must be visible"
     assert_no_hud_overlap(
         page,
         [
             "#hud header",
             '[data-testid="hud-minimap"]',
+            "#army-radar-sub",
             "#army-util-bar",
-            "#gk-time",
             '[data-testid="hud-quest"]',
+            "#army-hotbar",
             '[data-testid="touch-joystick"]',
             '[data-testid="touch-btn-interact"]',
             '[data-testid="touch-btn-jump"]',
@@ -507,6 +773,15 @@ def run_mobile_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
     shot6 = SHOT_DIR / "06-gameplay-mobile.png"
     s6_stats = take_shot(page, shot6)
 
+    log("mobile: open 6-Tab System Menu + shot14 (14-system-menu-mobile.png)")
+    page.locator('[data-testid="btn-menu"]').click()
+    page.wait_for_timeout(180)
+    assert page.locator('[data-testid="system-menu"]').is_visible()
+    s14_stats = take_shot(page, SHOT_DIR / "14-system-menu-mobile.png")
+    page.locator("#army-sys-close").click()
+    page.wait_for_timeout(120)
+    assert page.locator('[data-testid="system-menu"]').is_hidden()
+
     assert not c_errs, f"Mobile console.error(s): {c_errs}"
     assert not p_errs, f"Mobile pageerror(s): {p_errs}"
     assert not h_errs, f"Mobile HTTP/network error(s): {h_errs}"
@@ -520,6 +795,7 @@ def run_mobile_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
         "screenshots": {
             "05-title-mobile.png": s5_stats,
             "06-gameplay-mobile.png": s6_stats,
+            "14-system-menu-mobile.png": s14_stats,
         },
     }
 

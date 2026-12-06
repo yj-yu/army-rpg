@@ -122,6 +122,7 @@ K.onBuilt(()=>{const T=K.T,scene=K.scene,LOW=K.tier==="low",HIGH=K.tier==="high"
   const TX=x=>(x-X0)*MS,TZ=z=>(z-Z0)*MS,poly=p=>{m.beginPath();p.forEach((q,i)=>i?m.lineTo(TX(q[0]),TZ(q[1])):m.moveTo(TX(q[0]),TZ(q[1])));m.closePath()};
   for(const a of K.D.a)if(/water|track|pitch|parking|stadium/.test(a.t)){poly(a.p);m.fill()}
   for(const b of K.D.b){poly(b.p);m.fill();m.lineWidth=3*MS;m.stroke()}
+  for(const r of (window.ArmyRoom?.ROOMS||[])){poly([[r.x-r.width/2,r.z-r.depth/2],[r.x+r.width/2,r.z-r.depth/2],[r.x+r.width/2,r.z+r.depth/2],[r.x-r.width/2,r.z+r.depth/2]]);m.fill();m.lineWidth=3*MS;m.stroke()}
   const RW={residential:8,service:6.5,footway:3.6,path:3,track:4};for(const r of K.D.r){if(!RW[r.t])continue;m.lineWidth=RW[r.t]*MS;m.beginPath();r.p.forEach((q,i)=>i?m.lineTo(TX(q[0]),TZ(q[1])):m.moveTo(TX(q[0]),TZ(q[1])));m.stroke()}}
  const md=mask.getContext("2d").getImageData(0,0,mask.width,mask.height).data;
  const open=(x,z)=>{const i=Math.floor((x-X0)*MS),j=Math.floor((z-Z0)*MS);if(i<0||j<0||i>=mask.width||j>=mask.height)return false;return md[(j*mask.width+i)*4]>128};

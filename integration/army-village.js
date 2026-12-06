@@ -15,7 +15,7 @@ function gable(x,z,w,d,base,rise){
 K.onBuilt(()=>{const T=K.T,S=K.armyVillage={ready:false,buildings:0,triangles:0},batches=new Map();
 function append(key,p){if(!batches.has(key))batches.set(key,[]);batches.get(key).push(...p);S.triangles+=p.length/9}
 const colors=["#735e4e","#6d7770","#59624c","#946d56","#6c6860"];
-for(const b of K.D.b.filter(b=>b.id.startsWith("village-"))){const x=b.c[0],z=b.c[1],w=Math.max(...b.p.map(p=>p[0]))-Math.min(...b.p.map(p=>p[0])),d=Math.max(...b.p.map(p=>p[1]))-Math.min(...b.p.map(p=>p[1]));const top=Math.max(...b.p.map(p=>K.hAt(...p)))+b.h;const rise=Math.min(3.4,1.3+d*.11),g=gable(x,z,w,d,top+.08,rise);const roofKey=colors[S.buildings%colors.length];append("r"+roofKey,g.roof);append("g"+b.col,g.gables);S.buildings++}
+for(const b of K.D.b.filter(b=>b.id.startsWith("village-")&&!b.armyInterior)){const x=b.c[0],z=b.c[1],w=Math.max(...b.p.map(p=>p[0]))-Math.min(...b.p.map(p=>p[0])),d=Math.max(...b.p.map(p=>p[1]))-Math.min(...b.p.map(p=>p[1]));const top=Math.max(...b.p.map(p=>K.hAt(...p)))+b.h;const rise=Math.min(3.4,1.3+d*.11),g=gable(x,z,w,d,top+.08,rise);const roofKey=colors[S.buildings%colors.length];append("r"+roofKey,g.roof);append("g"+b.col,g.gables);S.buildings++}
 for(const [key,positions] of batches){const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));g.computeVertexNormals();g.computeBoundingSphere();const m=new T.MeshStandardMaterial({color:key.slice(1),roughness:.88,side:T.DoubleSide});window.ArmyMaterials.apply(g,m,key[0]==="r"?"roof":"plaster");const mesh=new T.Mesh(g,m);mesh.name="army-village-"+key;mesh.castShadow=K.renderer.shadowMap.enabled;mesh.receiveShadow=K.renderer.shadowMap.enabled;K.scene.add(mesh)}
 S.ready=true;
 });})();
