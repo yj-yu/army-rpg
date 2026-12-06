@@ -397,6 +397,7 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
  await p.waitForFunction(()=>{const a=window.__g.armyLife.actors.find(a=>a.id==="coach");return a.zone==="field"&&a.nearPlayer&&!a.moving},{},{timeout:15000});
  if(name==="desktop")await p.keyboard.press("e");else await p.locator("#b-act").click();
  await p.waitForFunction(()=>window.__g.armyLife.lastTalk==="coach"&&!document.getElementById("card").hidden,{},{timeout:15000});
+ assert(await p.evaluate(({id,zone})=>{const a=window.ArmyNpcWalk.roleActivity(id,zone),p=document.querySelector("#card > p");return p&&(p.textContent===a.ko||p.textContent===a.en)},{id:"coach",zone:"field"}),"role dialogue");
  await p.screenshot({path:path.join(out,name+"-npc-arrival-dialogue.png")});
  await p.locator("#card button").click();
  console.log(name+" NPC arrival and normal-input dialogue passed "+JSON.stringify(arrived));
@@ -431,10 +432,44 @@ console.log(name+" incidents: all six routes, partial cat reload, 290 XP passed"
  await p.waitForFunction(()=>{const a=window.__g.armyLife.actors.find(a=>a.id==="clerk");return a.zone==="library"&&a.nearPlayer&&!a.moving},{},{timeout:15000});
  if(name==="desktop")await p.keyboard.press("e");else await p.locator("#b-act").click();
  await p.waitForFunction(()=>window.__g.armyLife.lastTalk==="clerk"&&!document.getElementById("card").hidden,{},{timeout:15000});
+ assert(await p.evaluate(({id,zone})=>{const a=window.ArmyNpcWalk.roleActivity(id,zone),p=document.querySelector("#card > p");return p&&(p.textContent===a.ko||p.textContent===a.en)},{id:"clerk",zone:"library"}),"role dialogue");
  await p.screenshot({path:path.join(out,name+"-clerk-library-dialogue.png")});
  await p.locator("#card button").click();
  console.log(name+" clerk office-to-library physical commute and normal-input dialogue passed "+JSON.stringify(clerkArrival));
  await p.evaluate(()=>{delete window.__armyClerkQA;delete window.__sampleArmyClerk;});
+ // Observe role-specific arrival actions using real avatar animation actions, not NPC staging.
+ for(const [id,zone] of [["coach","field"],["clerk","library"]]){
+  const observe=await p.evaluate(id=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id),P=k.player,v=a.anchor;
+   let q=null;
+   for(let i=0;i<16;i++){
+    const t=i*Math.PI/8,x=v.x+10*Math.cos(t),z=v.z+10*Math.sin(t);
+    if(P.blocked(x,z)||k.waterAt(x,z)!=null||!Number.isFinite(k.hAt(x,z)))continue;
+    if(!window.ArmyNpcWalk.routeClear({x,z},v,(x,z)=>!P.blocked(x,z)&&k.waterAt(x,z)==null,k.hAt))continue;
+    q={x,z};break;
+   }
+   if(!q)throw Error("no dry role activity observation point "+id);
+   P.clearInput();P.pos.set(q.x,k.hAt(q.x,q.z),q.z);P.cam.yaw=Math.atan2(q.x-v.x,q.z-v.z)+.1;P.cam.pitch=.15;P.cam.dist=5;
+   return q;
+  },id);
+  const role={id,zone};
+  await p.waitForFunction(({id,zone})=>{
+   const a=window.__g.armyLife.actors.find(a=>a.id===id),u=a.mesh.userData;
+   return a.zone===zone&&!a.trip&&!a.moving&&!a.nearPlayer&&Math.hypot(a.mesh.position.x-a.anchor.x,a.mesh.position.z-a.anchor.z)<=.2&&u.armyNpcGesture>0&&u.armyNpcRenderedClip==="interact"&&u.armyNpcClipRunning;
+  },role,{timeout:45000});
+  const first=await p.evaluate(id=>window.__g.armyLife.actors.find(a=>a.id===id).mesh.userData.armyNpcClipTime,id);
+  await p.waitForFunction(({id,first})=>{const u=window.__g.armyLife.actors.find(a=>a.id===id).mesh.userData;return u.armyNpcRenderedClip==="interact"&&u.armyNpcClipRunning&&Math.abs(u.armyNpcClipTime-first)>.04},{id,first},{timeout:45000});
+  await p.screenshot({path:path.join(out,name+"-"+id+"-role-activity.png")});
+  await p.evaluate(id=>{
+   const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id),P=k.player,v=a.mesh.position;
+   P.clearInput();P.pos.copy(v);
+  },id);
+  await p.waitForFunction(id=>{const a=window.__g.armyLife.actors.find(a=>a.id===id),u=a.mesh.userData;return a.nearPlayer&&!a.moving&&u.armyNpcGesture===0&&u.armyNpcRenderedClip==="idle"},id,{timeout:15000});
+  const start=await p.evaluate(({id,q})=>{const k=window.__g,a=k.armyLife.actors.find(a=>a.id===id);k.player.pos.set(q.x,k.hAt(q.x,q.z),q.z);return a.walked},{id,q:observe});
+  await p.waitForFunction(({id,start})=>{const a=window.__g.armyLife.actors.find(a=>a.id===id);return !a.nearPlayer&&a.walked>start+.2&&a.moving&&a.mesh.userData.armyNpcGesture===0},{id,start},{timeout:45000});
+  console.log(name+" "+id+" actual role animation, approach interruption and routine resume passed");
+ }
+
 
 
 await p.screenshot({path:path.join(out,name+".png")});assert.equal(errors.length,0,errors.join("\n"));console.log(name,v)}catch(e){fs.writeFileSync(path.join(out,name+"-failure.txt"),String(e)+"\n"+errors.join("\n"));await p.screenshot({path:path.join(out,name+"-failure.png"),timeout:10000}).catch(()=>{});throw e}finally{await p.close()}}}finally{if(browser)await browser.close();server.close()}})().catch(e=>{console.error(e);process.exitCode=1});
