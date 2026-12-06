@@ -180,3 +180,9 @@ for(const [id,zone] of [["coach","field"],["clerk","library"]]){
 assert.equal(roleActivity("rookie","field"),null);
 assert.notEqual(roleActivity("coach","field").rate,roleActivity("clerk","library").rate);
 console.log("NPC role activity: bilingual location-specific policy, bounded gesture window and stationary gate passed");
+
+import {npcLines,createDialogue} from "../gameplay/npc-dialogue.mjs";
+const npcDialog=createDialogue(npcLines);
+for(const id of Object.keys(npcLines))for(const period of ["morning","afternoon","evening","night"]){let a=npcDialog.next(id,period);assert.equal(a.kind,period);for(let i=0;i<20;i++){const b=npcDialog.next(id,period);assert.notEqual(b.id,a.id);assert(b.kind===period||b.kind==="repeat");a=b}}
+assert.equal(npcDialog.next("missing","morning"),null);assert.equal(new Set(Object.values(npcLines).flat().map(l=>l.id)).size,48);
+console.log("NPC context dialogue: 48 bilingual lines, time selection and non-repetition passed");
