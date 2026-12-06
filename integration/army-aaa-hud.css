@@ -919,7 +919,9 @@ dialog button:hover:not(:disabled) {
   }
   #card {
     left: 8px !important;
-    max-width: min(310px, calc(100vw - 16px)) !important;
+    /* Keep dialogue inside the same left lane as the operator and quest cards.
+       The right clock/radar occupy 112px plus an 8px gutter. */
+    max-width: min(310px, calc(100vw - 134px)) !important;
   }
   #attr {
     display: none;
