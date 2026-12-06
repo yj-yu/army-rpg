@@ -55,20 +55,63 @@ jobs:
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
         with:
+          name: army-pbr-tested-preview
+          path: _site
+          if-no-files-found: error
+  legacy-browser:
+    needs: preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [desktop, mobile]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: army-pbr-tested-preview
+          path: _site
+      - name: Install isolated legacy browser dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/army-qa" --no-save playwright@1.51.1
+          "$RUNNER_TEMP/army-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Run full legacy regression for this viewport
+        run: |
+          NODE_PATH="$RUNNER_TEMP/army-qa/node_modules" node integration/smoke.cjs _site _qa ${{ matrix.profile }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: army-browser-qa-${{ matrix.profile }}
+          path: _qa
+          if-no-files-found: ignore
+  package:
+    if: github.ref == 'refs/heads/main' && success()
+    needs: [preview, legacy-browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: army-pbr-tested-preview
+          path: _site
+      - uses: actions/upload-artifact@v4
+        with:
           name: army-browser-tested-preview
           path: _site
           if-no-files-found: error
       - name: Configure Pages
-        if: github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v5
       - name: Package tested Pages preview
-        if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
   deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: preview
+    if: github.ref == 'refs/heads/main' && success()
+    needs: package
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
