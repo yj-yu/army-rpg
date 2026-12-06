@@ -531,7 +531,7 @@ console.log(name+" NPC social exchange: two speakers, stationary positions, play
  await p.route(endpoint,async route=>{if(route.request().method()!=="POST"){await route.abort();return}posted.push(route.request().postDataJSON());await route.fulfill({status:200,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:JSON.stringify({id:987654321,del:"0123456789abcdef0123456789abcdef"})})});
  try {
   await p.evaluate(()=>{document.activeElement?.blur();const c=document.getElementById("card");if(c)c.hidden=true;});
-  if(name==="desktop")await p.keyboard.press("p");else await p.locator("#etav-photo-btn").click();
+  if(name==="desktop")await p.keyboard.press("p");else await clickFeature("#etav-photo-btn");
   const d=p.locator("#etav-photo-dialog");await d.waitFor({state:"visible",timeout:30000});
   assert.equal(posted.length,0,"capturing must not publish automatically");
   assert(await d.locator("img").evaluate(im=>im.src.startsWith("data:image/jpeg;base64,")&&im.complete&&im.naturalWidth>0));
