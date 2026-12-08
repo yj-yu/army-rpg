@@ -455,3 +455,36 @@ import {ROOMS,roomDoorPos} from "../map/room.mjs";
 }
 
 
+
+
+// Shared avatar lifecycle regression, copied from WILD RPG cc591fa2.
+async function verifyAvatarLifecycle(source, assert) {
+ const from=source.indexOf("  // A candidate may disappear");
+ const start=from>=0?from:source.indexOf("  function dress(c){");
+ const end=source.indexOf("  function undress(key){",start);
+ assert(start>=0&&end>start,"dress function exists");
+ let now=0,requests=0,releases=0,attached=0,complete=null,fail=null;
+ const K={combat:{pedestrians:[]},net:{peers:new Map()},scene:{add(){attached++}}};
+ const dressed=new Map(),loading=new Set(),wanted=new Set();
+ const make=()=>{requests++;return new Promise((ok,no)=>{complete=ok;fail=no;});};
+ const setup=new Function("K","T","performance","dressed","loading","wanted","make","lookOf","release","paint","play","wearProps","fit","setAnchor","shown","sameParts","low","console",source.slice(start,end)+"\nreturn dress;");
+ const dress=setup(K,{Vector3:class{}},{now:()=>now},dressed,loading,wanted,make,()=>({style:[]}),()=>{releases++},()=>{},()=>{},()=>{},()=>{},()=>{},h=>!!h?.visible,()=>true,false,{warn(){}});
+ const p={driver:false},c={kind:"crowd",key:p,obj:p,host:null};
+ K.combat.pedestrians.push(p);wanted.add(p);
+ const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve();};
+ dress(c);dress(c);assert(requests===1,"one pending request");fail(Error("GLB missing"));await flush();
+ for(let i=1;i<25;i++){now=i*400;dress(c);}
+ assert(requests===1,"failed GLB must not retry during cooldown");
+ now=10000;dress(c);assert(requests===2,"retry at 10 seconds");
+ p.driver=true;complete({pieces:[],wrapper:{}});await flush();
+ assert(attached===0&&releases===1&&!dressed.has(p)&&!p.avatarDressed,"driver cannot attach late");
+ p.driver=false;dress(c);assert(requests===3,"valid candidate can retry immediately");
+ K.combat.pedestrians=[];complete({pieces:[],wrapper:{}});await flush();
+ assert(attached===0&&releases===2,"removed crowd cannot attach late");
+ K.combat.pedestrians=[p];dress(c);complete({pieces:[],wrapper:{}});await flush();
+ assert(attached===1&&dressed.has(p)&&p.avatarDressed,"normal crowd attaches");
+ const frame=source.slice(source.indexOf("   for(const [key,r] of dressed){"),source.indexOf("   if(!farBaking&&status"));
+ assert(frame.includes("if(!validCandidate(r)){undress(key);continue;}"),"per-frame invalid crowd guard");
+}
+
+await verifyAvatarLifecycle(fs.readFileSync(new URL('../integration/avatar/campus-avatar.js', import.meta.url),'utf8'), assert);
