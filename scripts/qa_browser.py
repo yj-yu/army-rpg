@@ -826,7 +826,8 @@ def run_avatar_recovery_qa(browser, base_url: str, mobile: bool) -> dict[str, An
         p?.mesh?.visible && p.mesh.userData.figure.visible === true;
 }"""
     saved = """() => window.__g?.avatar?.status === "ready" &&
-    window.__g.avatar.profile?.preset === "army-pt""""
+    window.__g.avatar.profile?.preset === "army-pt"
+"""
 
     def intercept_manifest(route):
         manifests.append(route.request.url)
