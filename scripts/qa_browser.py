@@ -800,6 +800,96 @@ def run_mobile_qa(browser, base_url: str, origin: str) -> dict[str, Any]:
     }
 
 
+
+def run_avatar_recovery_qa(browser, base_url: str, mobile: bool) -> dict[str, Any]:
+    """Exercise the shared avatar failure/retry through the actual Army wardrobe menu."""
+    label = "mobile" if mobile else "desktop"
+    options = {"viewport": {"width": 390, "height": 844}, "has_touch": True,
+               "is_mobile": True, "device_scale_factor": 2} if mobile else {
+                   "viewport": {"width": 1280, "height": 720}, "device_scale_factor": 1}
+    ctx = browser.new_context(**options)
+    page = ctx.new_page()
+    page.set_default_timeout(45000)
+    manifests = []
+    page_errors = []
+    page.on("pageerror", lambda error: page_errors.append(str(error)))
+    attached = """() => {
+    const k = window.__g, a = k?.avatar, p = k?.player;
+    let o = a?.model;
+    while (o && o !== p?.mesh) o = o.parent;
+    return a?.status === "ready" && a.skinCount > 0 && o === p?.mesh &&
+        p.mesh.visible && p.mesh.userData.figure.visible === false;
+}"""
+    fallback = """() => {
+    const k = window.__g, p = k?.player;
+    return k?.avatar?.status === "failed" && !k.avatar.model &&
+        p?.mesh?.visible && p.mesh.userData.figure.visible === true;
+}"""
+    saved = """() => window.__g?.avatar?.status === "ready" &&
+    window.__g.avatar.profile?.preset === "army-pt""""
+
+    def intercept_manifest(route):
+        manifests.append(route.request.url)
+        if len(manifests) == 1:
+            # Invalid JSON with HTTP 200 isolates the expected failure from network errors.
+            route.fulfill(status=200, content_type="application/json", body="{")
+        else:
+            route.continue_()
+
+    def press(selector):
+        target = page.locator(selector)
+        if mobile:
+            target.tap()
+        else:
+            target.click()
+
+    def open_wardrobe():
+        press('[data-testid="btn-menu"]')
+        press("#army-tab-character")
+        press("#army-open-wardrobe")
+
+    try:
+        page.route("**/avatar-assets/manifest.json*", intercept_manifest)
+        page.goto(f"{base_url}/army-rpg/?qa=1&gfx=low&weather=off", wait_until="domcontentloaded")
+        wait_ready(page)
+        press('[data-testid="btn-start"]')
+        page.wait_for_function(fallback, timeout=45000)
+        take_shot(page, SHOT_DIR / f"avatar-fallback-{label}.png")
+        assert len(manifests) == 1, f"{label}: fallback retried without user input: {manifests}"
+
+        open_wardrobe()
+        page.wait_for_function(attached, timeout=90000)
+        assert len(manifests) == 2 and manifests[0] == manifests[1], f"{label}: unexpected manifest retry: {manifests}"
+        assert "?v=" in manifests[1], f"{label}: unversioned manifest: {manifests[1]}"
+        take_shot(page, SHOT_DIR / f"avatar-recovered-{label}.png")
+
+        open_wardrobe()
+        dialog = page.locator("#avatar-wardrobe")
+        dialog.wait_for(state="visible")
+        preset = dialog.locator(".aw-chips").first.locator("button").filter(has_text="체육복").filter(has_not_text="B")
+        if mobile:
+            preset.tap()
+        else:
+            preset.click()
+        page.wait_for_function(saved, timeout=60000)
+        take_shot(page, SHOT_DIR / f"avatar-wardrobe-{label}.png")
+        press("#avatar-wardrobe .aw-ok")
+        dialog.wait_for(state="hidden")
+        assert page.evaluate("() => JSON.parse(localStorage.getItem('army.avatar.v1')).preset") == "army-pt"
+        assert len(manifests) == 2, f"{label}: unexpected additional manifest request"
+        page.reload(wait_until="domcontentloaded")
+        wait_ready(page)
+        press('[data-testid="btn-start"]')
+        page.wait_for_function(attached, timeout=90000)
+        page.wait_for_function(saved, timeout=60000)
+        assert len(manifests) == 3 and len(set(manifests)) == 1, f"{label}: reload changed asset version: {manifests}"
+        assert not page_errors, f"{label}: unexpected page errors: {page_errors}"
+        log(f"{label}: avatar recovery PASS (versioned manifest, attached player, Army PT preset persisted)")
+        return {"manifest_requests": len(manifests), "preset": "army-pt", "skin_count": page.evaluate("() => window.__g.avatar.skinCount")}
+    finally:
+        ctx.close()
+
+
 def main() -> int:
     if not SITE_DIR.is_dir() or not (SITE_DIR / "index.html").is_file():
         print(f"ERROR: Staged site missing at {SITE_DIR}", file=sys.stderr)
@@ -814,13 +904,14 @@ def main() -> int:
             try:
                 desktop = run_desktop_qa(browser, origin, origin)
                 mobile = run_mobile_qa(browser, origin, origin)
+                recovery = {label: run_avatar_recovery_qa(browser, origin, label == 'mobile') for label in ('desktop', 'mobile')}
             finally:
                 browser.close()
     finally:
         httpd.shutdown()
         httpd.server_close()
 
-    summary = {"status": "PASS", "site": str(SITE_DIR), "screenshotsDir": str(SHOT_DIR), "desktop": desktop, "mobile": mobile}
+    summary = {"status": "PASS", "site": str(SITE_DIR), "screenshotsDir": str(SHOT_DIR), "desktop": desktop, "mobile": mobile, "avatarRecovery": recovery}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0
 
