@@ -11,7 +11,8 @@
  "use strict";
  const K=window.KRPG, T=window.THREE, L=(ko,en)=>window.I18N?.L(ko,en)||ko;
  if(!K||!T?.GLTFLoader)return;
- const ROOT=new URL("./avatar-assets/",document.currentScript.src);
+ const SCRIPT_URL=new URL(document.currentScript.src), ROOT=new URL("./avatar-assets/",SCRIPT_URL);
+ const ASSET_VERSION=SCRIPT_URL.searchParams.get("v");
  // 같은 주소(github.io)를 쓰는 다른 세계와 저장을 나누려면 SCHOOL.avatar.key
  const KEY=window.SCHOOL?.avatar?.key||"etaverse.avatar.v1", INTRO=KEY==="etaverse.avatar.v1"?"etaverse.avatar.intro":KEY+".intro";
  const PARTS=["head","top","legs","feet"], COLORS=["hair","top","bottom","shoes","skin"];
@@ -33,7 +34,7 @@
  const V=(x,y,z)=>new T.Vector3(x,y??x,z??x);
  const PROP=qs.get("avatarprop")==="real"?null:[[/^Head$/,V(1.28)],[/^UpperLeg[LR]$/,V(1.1,.95,1.1)],[/^UpperArm[LR]$/,V(1.12,1,1.12)]];
  const reshape=inst=>{for(const [b,v] of inst.shape)b.scale.copy(v);};
- const tick=(inst,dt)=>{inst.mixer.update(dt);reshape(inst);hatHair(inst);outerShell(inst);};
+ const tick=(inst,dt)=>{restoreSeat(inst);inst.mixer.update(dt);reshape(inst);hatHair(inst);outerShell(inst);};
 
  /* ---------- 목록 ---------- */
  const bodies=new Map(),parts=new Map(),presets=new Map();let order=[],everyday=null,unlocks={};
@@ -41,7 +42,12 @@
  const allOpen=new URLSearchParams(location.search).get("avatarall")==="1";
  const needOf=p=>unlocks[p?.outfit]||0, level=()=>K.rpg?.level?.()||1, locked=p=>!allOpen&&needOf(p)>level();
  let clipNames={idle:"Idle",walk:"Walk",run:"Run",interact:"Interact",death:"Death"};
- const url=f=>new URL(f,ROOT).href;
+ const url=f=>{
+  const asset=new URL(f,ROOT);
+  // Match the Pages script revision for bundled assets only; preserve custom URLs and explicit pins.
+  if(ASSET_VERSION&&asset.protocol===ROOT.protocol&&asset.origin===ROOT.origin&&asset.pathname.startsWith(ROOT.pathname)&&!asset.searchParams.has("v"))asset.searchParams.set("v",ASSET_VERSION);
+  return asset.href;
+ };
  function register(def={}){
   for(const [id,b] of Object.entries(def.bodies||{}))bodies.set(id,{id,...b,url:url(b.anims)});
   for(const p of def.parts||[]){if(!p.id||!p.file||!PARTS.includes(p.slot))continue;if(!parts.has(p.id))order.push(p.id);parts.set(p.id,{...p,url:url(p.file)});}
@@ -508,7 +514,7 @@
    const g=K.style.make(id);if(!shadow)g.traverse(o=>{o.castShadow=false;});at.add(g);inst.props.push(g);}
  }
  function release(inst){
-  wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
+  restoreSeat(inst);wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
   const list=pool.get(inst.key)||[];if(list.length<4){list.push(inst);pool.set(inst.key,list);}
   else{inst.mixer.uncacheRoot(inst.model);for(const p of inst.pieces)p.mesh.skeleton?.dispose();}
  }
@@ -528,8 +534,19 @@
   bone.parent.getWorldQuaternion(qp);ax.applyQuaternion(qp.invert());
   bone.quaternion.premultiply(qa.setFromAxisAngle(ax.normalize(),angle));bone.updateMatrixWorld(true);
  }
+ // The mixer may skip writing constant quaternion samples. Remove our previous
+ // seating overlay before sampling another frame (or returning a rig to the pool).
+ function restoreSeat(inst){
+  const pose=inst.seatPose;if(!pose?.active)return;
+  for(const [bone,q] of pose.bones)bone.quaternion.copy(q);
+  pose.active=false;
+ }
  function sit(inst,s){
+  restoreSeat(inst);
   if(s<=.01)return;inst.wrapper.updateMatrixWorld(true);
+  const pose=inst.seatPose??={active:false,bones:["UpperLegL","LowerLegL","UpperLegR","LowerLegR"].map(name=>inst.bones[name]).filter(Boolean).map(bone=>[bone,new T.Quaternion()])};
+  for(const [bone,q] of pose.bones)q.copy(bone.quaternion);
+  pose.active=true;
   for(const side of ["L","R"]){bend(inst.bones["UpperLeg"+side],-1.5*s,inst);bend(inst.bones["LowerLeg"+side],1.55*s,inst);}
  }
  // 앉음 정도. 옛 인형은 다리 높이로, 새 인형(rigVersion 2, 다리 기본 높이 .75)은 두 허벅지가 함께 앞으로 들렸는지로 본다(걸을 때는 한쪽씩이라 0).
@@ -565,7 +582,7 @@
   async function wear(p){
    const id=++loads;status="loading";error="";
    try{
-    const inst=sameParts(player,p)?player:await make(p);
+    const inst=sameParts(player?.parts,p)?player:await make(p);
     if(id!==loads){if(inst!==player)release(inst);return false;}
     paint(inst,p);
     if(inst!==player){play(inst,"idle");inst.mixer.update(0);const old=player;player=inst;playerHost=null;attachPlayer();if(old)release(old);}
@@ -573,7 +590,12 @@
    }catch(e){if(id===loads){status=player?"ready":"failed";error=String(e.message||e);console.warn("Avatar fallback:",error);}return false;}
   }
   function apply(raw){pending=wear(normalize(raw));return pending;}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(profile));localStorage.setItem(INTRO,"1");return true;}catch(_){return false;}}
+  function persist(){
+   try{localStorage.setItem(KEY,JSON.stringify(profile));}catch(_){return false;}
+   // The saved profile is sufficient on reload; the intro marker is best effort.
+   try{localStorage.setItem(INTRO,"1");}catch(_){}
+   return true;
+  }
   const playerClip=()=>K.combat?.down?"death":P.jumping?"run":K.vehicles?.transition?"interact":K.combat?.reacting?"interact":P.speed>.15&&!K.vehicles?.active?(P.run?"run":"walk"):"idle";
 
   /* 멀티: 내 모양을 look 칸에 실어 보낸다 */
@@ -964,7 +986,7 @@
     pick.onchange=()=>{draft={...draft,colors:{...draft.colors,[k]:pick.value.toLowerCase()}};preview();};
    }
    const msg=el("p",status==="loading"?L("캐릭터 불러오는 중…","Loading character…"):status==="failed"?L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part."):"",dialog);msg.setAttribute("role","status");msg.style.minHeight="1.2em";msg.style.margin="6px 0 0";
-   pending?.then(()=>{if(dialog.open&&msg.isConnected)msg.textContent=status==="failed"?L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part."):"";});
+   pending?.then(done=>{if(dialog.open&&msg.isConnected)msg.textContent=!done?L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part."):"";});
    const bar=el("div",null,dialog);bar.className="aw-bar";
    const btn=(text,fn,cls)=>{const b=el("button",text,bar);b.type="button";if(cls)b.className=cls;b.onclick=fn;return b;};
    btn(L("무작위","Random"),()=>{const bl=[...bodies.keys()],body=bl[Math.floor(Math.random()*bl.length)],raw={body,colors:{}};for(const s of PARTS){const l=listFor(body,s).filter(p=>!locked(p));raw[s]=l[Math.floor(Math.random()*l.length)]?.id;}raw.face=Math.floor(Math.random()*FACES.length);draft=normalize(raw);for(const k of COLORS)if(Math.random()<.6)draft.colors[k]=SWATCH[k][Math.floor(Math.random()*SWATCH[k].length)];draft.colors.hair=krHair(Math.random()*1e6);if(HAIR_TARGETS.has(draft.head)&&Math.random()<.7)draft.hair=HAIR_STYLES[Math.floor(Math.random()*HAIR_STYLES.length)][0];const rnd=n=>Math.floor(Math.random()*n);draft.brow=Math.random()<.5?0:rnd(BROWS.length);draft.mouth=rnd(MOUTHS.length);draft.cheek=Math.random()<.5?0:rnd(CHEEKS.length);draft.tie=Math.random()<.6?0:rnd(TIES.length);draft.preset=null;preview();});
@@ -973,13 +995,15 @@
     // close is dispatched later than the promise continuation; never save a cancelled or replaced wardrobe.
     if(!dialog.open||!ok.isConnected)return;
     ok.disabled=false;
-    if(done){persist();wavePending=1.6;dialog.close("ok");}else msg.textContent=L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part.");},"aw-ok");
+    if(!done){msg.textContent=L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part.");return;}
+     if(!persist()){msg.textContent=L("외형을 저장하지 못했습니다. 저장 공간이나 브라우저 설정을 확인한 뒤 다시 시도하세요.","Could not save your look. Check browser storage or settings and try again.");return;}
+     wavePending=1.6;dialog.close("ok");},"aw-ok");
   }
   function open(first){
-   if(dialog.open||!parts.size)return;
-   if(document.querySelector("dialog[open]"))return;
+   if(dialog.open||document.querySelector("dialog[open]"))return;
+   if(!initialWardrobeReady(first))return;
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
-   const restored=finishWardrobe(),base=restored||profile;
+   const restored=finishWardrobe(),base=restored||profile||initialProfile;
    before=base?structuredClone(base):null;draft=normalize(base||{});styleBefore=K.style?.state?Object.fromEntries(SSL.map(sl=>[sl,K.style.state[sl]||""])):null;
    // 캐릭터 얼굴이 보이게 카메라를 앞으로 돌린다(닫으면 원래대로)
    camBefore={yaw:P.cam.yaw,dist:P.cam.dist};
@@ -1003,15 +1027,36 @@
    firstRun=false;try{localStorage.setItem(INTRO,"1");}catch(_){}open(true);
   }
 
-  const school=window.SCHOOL?.avatar;
-  pending=fetch(url("manifest.json")).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).then(m=>{
-   clipNames={...clipNames,...m.clips};everyday=school?.everyday||m.everyday||null;unlocks={...(m.unlocks||{}),...(school?.unlocks||{})};
-   register(m);if(school?.replacePresets)presets.clear();if(school)register(school);
-   for(const [k,v] of Object.entries(school?.swatch||{}))if(Array.isArray(v)&&SWATCH[k])SWATCH[k]=v;
-   if(!parts.size||!bodies.size)throw Error("no character parts");
-   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(_){}
-   const st=!saved&&school?.start&&presets.get(school.start),first=normalize(saved||(st?{...st,preset:st.id}:null));if(!saved){first.colors={...(st?.colors||{}),...first.colors};first.colors.hair=first.colors.hair||BLACK_HAIR;}
-   return wear(first);
-  }).catch(e=>{status="failed";error=String(e.message||e);console.warn("Avatar fallback:",error);return false;});
+  // Like KAIST, retry the initial assets on an explicit wardrobe request.
+  // Never start another request while the first is still pending.
+  let initialProfile=null,initialModelRetry=false;
+  function initialWardrobeReady(first){
+   if(player&&parts.size)return true;
+   if(!first){
+    if(status==="failed"){
+     // A permanently unavailable saved GLB must not lock the player out of alternate clothes.
+     if(initialProfile&&initialModelRetry&&parts.size&&bodies.size)return true;
+     if(initialProfile)initialModelRetry=true;
+     loadInitialAvatar();
+    }
+    K.toast?.(L("캐릭터를 불러오는 중입니다. 완료 후 꾸미기를 다시 열어 주세요.","Loading character. Open Wardrobe again when it is ready."));
+   }
+   return false;
+  }
+  function loadInitialAvatar(){
+   status="loading";error="";
+   const school=window.SCHOOL?.avatar;
+   pending=fetch(url("manifest.json")).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).then(m=>{
+    clipNames={...clipNames,...m.clips};everyday=school?.everyday||m.everyday||null;unlocks={...(m.unlocks||{}),...(school?.unlocks||{})};
+    register(m);if(school?.replacePresets)presets.clear();if(school)register(school);
+    for(const [k,v] of Object.entries(school?.swatch||{}))if(Array.isArray(v)&&SWATCH[k])SWATCH[k]=v;
+    if(!parts.size||!bodies.size)throw Error("no character parts");
+    let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(_){}
+    const st=!saved&&school?.start&&presets.get(school.start),first=normalize(saved||(st?{...st,preset:st.id}:null));if(!saved){first.colors={...(st?.colors||{}),...first.colors};first.colors.hair=first.colors.hair||BLACK_HAIR;}
+    initialProfile=first;return wear(first);
+   }).catch(e=>{status="failed";error=String(e.message||e);console.warn("Avatar fallback:",error);return false;});
+   return pending;
+  }
+  loadInitialAvatar();
  });
 })();

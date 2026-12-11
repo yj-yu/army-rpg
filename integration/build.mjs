@@ -1,6 +1,7 @@
 // Copy-first ARMY adapter. No new renderer, no fabricated real-map evidence.
 import fs from "node:fs";
 import path from "node:path";
+import {createHash} from "node:crypto";
 import {terrainHeight} from "../map/terrain.mjs";
 import {shoreline,riverBank,inside} from "../map/shoreline.mjs";
 import {scenicGroves} from "../map/scenic-groves.mjs";
@@ -99,6 +100,9 @@ patch("campus-avatar.js",[
  ["const name=wavePending>0?\"wave\":playerClip(),speed=name===\"run\"?Math.min(1.5,Math.max(.9,Math.abs(P.speed)/9)):name===\"walk\"?Math.min(1.5,Math.max(.85,Math.abs(P.speed)/5)):1;\n     wavePending=Math.max(0,wavePending-dt);\n     play(player,name,P.jumping?.75:speed);","const customClip=playerHost.userData.armyPlayerClip;if(customClip&&playerHost.userData.armyClipSeq!==player._seq){player.clip=null;player._seq=playerHost.userData.armyClipSeq;}const name=customClip||(wavePending>0?\"wave\":playerClip()),speed=name===\"run\"?Math.min(1.5,Math.max(.9,Math.abs(P.speed)/9)):name===\"walk\"?Math.min(1.5,Math.max(.85,Math.abs(P.speed)/5)):1;\n     wavePending=Math.max(0,wavePending-dt);\n     play(player,name,customClip?(playerHost.userData.armyPlayerRate||1):(P.jumping?.75:speed));"]
 ]);
 fs.cpSync(new URL("./avatar/avatar-assets",import.meta.url),path.join(output,"avatar-assets"),{recursive:true});
+// Stamp the generated avatar and bundled manifest/GLB requests together.
+const avatarVersion=createHash("sha256").update(fs.readFileSync(path.join(output,"campus-avatar.js"))).update(fs.readFileSync(path.join(output,"avatar-assets","manifest.json"))).digest("hex").slice(0,16);
+patch("index.html",[['<script src="campus-avatar.js"></script>','<script src="campus-avatar.js?v='+avatarVersion+'"></script>']]);
 patch("city-runtime.js",[['if(!$("card").hidden){$("card").hidden=true;return;}','if(!$("card").hidden){$("card").hidden=true;return;}if(K.armyFutsal?.interact()||K.armyFitness?.interact()||K.armyInteriors?.interactNpc()||K.armyLife?.interact()||K.armyInteriors?.interactDoor())return;']]);
 json("build-evidence.json",{status:"unverified-preview",fictional:true,templateRevision:"0aebf794102e2a358e3320d9f48f64188c7e3ca5",buildings:map.b.length,terrainSamples:map.hm.v.length,features:{combat:false,vehicles:false,multiplayer:false,interiors:true,walkableInteriors:ROOMS.map(r=>r.id),pbrRealistic:true,aaaHud:true,antiFlickerRadar:true,systemMenu6Tab:true,quickSlotHotbar:true,privateLifeSim:true,cutscenes:true,slapstick:true,rankProgression:true,firstDayStory:true,pxFestivalStory:true,picnicStory:true,farewellStory:true}});
 console.log("Army staged: "+map.b.length+" buildings, "+map.hm.v.length+" terrain samples; existing WORLD engine.");

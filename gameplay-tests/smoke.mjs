@@ -488,3 +488,25 @@ async function verifyAvatarLifecycle(source, assert) {
 }
 
 await verifyAvatarLifecycle(fs.readFileSync(new URL('../integration/avatar/campus-avatar.js', import.meta.url),'utf8'), assert);
+
+
+function verifyAvatarRecovery(src, assert) {
+ const cut=(a,b)=>{const i=src.indexOf(a),j=src.indexOf(b,i);assert(i>=0&&j>i,"shared source anchors");return src.slice(i,j);};
+ new Function(src);
+ const restore=new Function(cut(" function restoreSeat(inst){"," function sit(inst,s){")+"return restoreSeat;")();
+ let restored=0;const pose={active:true,bones:[[{quaternion:{copy(q){assert.equal(q,7);restored++;}}},7]]};
+ restore({seatPose:pose});restore({seatPose:pose});assert.equal(restored,1);assert.equal(pose.active,false);
+ const save=new Function("localStorage","KEY","INTRO","profile",cut("  function persist(){","  const playerClip=")+"return persist;");
+ assert.equal(save({setItem(k){if(k==="intro")throw Error("quota");}},"look","intro",{})(),true);
+ assert.equal(save({setItem(){throw Error("quota");}},"look","intro",{})(),false);
+ const retry=new Function("K","L","player","parts","bodies","status","initialProfile","initialModelRetry","loadInitialAvatar",cut("  function initialWardrobeReady(first){","  function loadInitialAvatar(){")+"return initialWardrobeReady;");
+ let requests=0;const load=()=>requests++;
+ const k={toast(){}},L=(a,b)=>a,parts=new Map([["p",{}]]),bodies=new Map([["m",{}]]);
+ assert.equal(retry(k,L,{},parts,bodies,"ready",null,false,load)(false),true);
+ assert.equal(retry(k,L,null,parts,bodies,"loading",null,false,load)(false),false);assert.equal(requests,0);
+ assert.equal(retry(k,L,null,parts,bodies,"failed",null,false,load)(true),false);assert.equal(requests,0);
+ assert.equal(retry(k,L,null,parts,bodies,"failed",null,false,load)(false),false);assert.equal(requests,1);
+ assert.equal(retry(k,L,null,parts,bodies,"failed",{},true,load)(false),true);assert.equal(requests,1);
+}
+
+await verifyAvatarRecovery(fs.readFileSync(new URL('../integration/avatar/campus-avatar.js', import.meta.url),'utf8'), assert);
