@@ -27,6 +27,16 @@ function localRoleSteps(dt,wallDt,active){
 }
 // Conversation distance hysteresis avoids rapid walk/idle switching near the boundary.
 function approachHold(held,d){return d<=(held?7:6)}
+// Visual greeting only. Keep the approach latch and cooldown out of saved relationships.
+function greeting(a,d,dt,canGreet){
+ a.greetCooldown=Math.max(0,(a.greetCooldown||0)-dt);
+ if(!a.nearPlayer){a.greeted=false;a.greetTime=0;return false}
+ if(!a.greeted&&d>.2&&d<=4.5&&!a.greetCooldown&&canGreet()){
+  a.greeted=true;a.greetTime=1.6;a.greetCooldown=12;
+ }
+ a.greetTime=Math.max(0,(a.greetTime||0)-dt);
+ return a.greetTime>0;
+}
 function turnTowards(yaw,target,dt){
  const delta=Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw)),limit=3*Math.max(0,Math.min(.1,dt));
  return yaw+Math.max(-limit,Math.min(limit,delta));
@@ -100,7 +110,7 @@ function socialCaptionRect(w,h,width,height,blocks){
  }
  candidates.sort((a,b)=>a.score-b.score);const best=candidates[0];return best?{x:best.x,y:best.y}:null;
 }
-window.ArmyNpcWalk={routeClear,walkStep,approachHold,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,localRoleSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
+window.ArmyNpcWalk={routeClear,walkStep,approachHold,greeting,turnTowards,scheduleRoute,retryScheduleRoute,scheduledSteps,localRoleSteps,roleActivity,roleGesture,wetSchedule,routineZone,socialEligible,socialPhase,socialScripts,socialCaptionRect};
 K.onBuilt(()=>{const T=K.T,P=K.player,S=K.armyLife={ready:false,actors:[],period:null};
 const colors={rookie:"#697952",senior:"#46543b",shop:"#777955",cook:"#d8d6c7",clerk:"#53634a",coach:"#535f48",caretaker:"#79734d"};
 const json=async url=>{const r=await fetch(url);if(!r.ok)throw Error(url+" "+r.status);return r.json()};
@@ -155,7 +165,7 @@ function updateSocial(dt){
  }
  placeCaption(now);
  for(let i=0;i<2;i++){const actor=s.actors[i],m=actor.mesh,q=s.actors[1-i].mesh.position;
-  actor.moving=false;m.rotation.y=turnTowards(m.rotation.y,Math.atan2(q.x-m.position.x,q.z-m.position.z),dt);
+  m.userData.npcHello=false;actor.moving=false;m.rotation.y=turnTowards(m.rotation.y,Math.atan2(q.x-m.position.x,q.z-m.position.z),dt);
   m.userData.armyNpcGesture=i===turn?.85:0;K.humanGait?.(m,actor.phase||0,false,false,0);
  }
 }
@@ -183,7 +193,7 @@ function relocate(){
   const p=locate(zone,occupied);if(!p)continue;
   // Keep a nearby actor available for dialogue; defer schedule changes at either end.
   if(a.anchor&&(distance(a.mesh.position,P.pos)<65||distance(p,P.pos)<65))continue;
-  a.anchor={...p};a.target=null;a.pause=.8;a.phase=0;a.walked=a.walked||0;a.moving=false;a.nearPlayer=false;
+  a.anchor={...p};a.target=null;a.pause=.8;a.phase=0;a.walked=a.walked||0;a.moving=false;a.nearPlayer=false;a.greetTime=0;a.greeted=false;
   a.mesh.position.set(p.x,K.hAt(p.x,p.z),p.z);a.mesh.visible=true;a.zone=zone.id;a.period=now;
  }
 }
@@ -197,7 +207,11 @@ function walk(a,dt){
  // Reset every actor before walking or pausing; a previous role gesture must not persist.
  m.userData.armyNpcGesture=0;
  a.nearPlayer=approachHold(a.nearPlayer,d);
- if(a.nearPlayer||(!a.trip&&d>32)||document.querySelector("dialog[open]")){
+ const modal=!!document.querySelector("dialog[open]");
+ const busy=modal||!$("card")?.hidden||m.userData.armySlapstickClip;
+ m.userData.npcHello=greeting(a,d,dt,()=>!busy&&a.id!=="cat"&&
+  routeClear(pos,P.pos,(x,z)=>!P.blocked(x,z)&&K.waterAt(x,z)==null,K.hAt))&&!busy;
+ if(a.nearPlayer||(!a.trip&&d>32)||modal){
   // Do not snap to an arbitrary angle when the player and NPC share a position.
   if(a.nearPlayer&&d>.2)m.rotation.y=turnTowards(m.rotation.y,Math.atan2(P.pos.x-pos.x,P.pos.z-pos.z),dt);
   if(d<=32)K.humanGait?.(m,a.phase||0,false,false,0);return;

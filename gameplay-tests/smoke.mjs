@@ -75,7 +75,19 @@ assert(Math.hypot(pos.x-B.x,pos.z-B.z)<1e-8);
 assert.equal(walkStep(A,B,0).x,0);assert.equal(walkStep(A,B,-1).x,0);
 assert.equal(walkStep(B,B,.1).x,B.x);
 console.log("NPC short walk: swept wall/water predicate, clearance, height and bounded step checks passed");
-const {approachHold,turnTowards}=motionContext.window.ArmyNpcWalk;
+const {approachHold,greeting,turnTowards}=motionContext.window.ArmyNpcWalk;
+{
+ const actor={nearPlayer:true};
+ assert(!greeting(actor,5,.1,()=>true));
+ assert(!greeting(actor,3,.1,()=>false),"do not greet through obstacles");
+ assert(greeting(actor,3,.1,()=>true));
+ for(let i=0;i<160;i++)greeting(actor,3,.1,()=>true);
+ assert(!greeting(actor,3,.1,()=>true),"one wave per encounter");
+ actor.nearPlayer=false;assert(!greeting(actor,8,.1,()=>true));
+ actor.nearPlayer=true;assert(greeting(actor,3,.1,()=>true));
+ actor.nearPlayer=false;greeting(actor,8,.1,()=>true);
+ actor.nearPlayer=true;assert(!greeting(actor,3,.1,()=>true),"debounce rapid return");
+}
 assert(approachHold(false,6));assert(!approachHold(false,6.5));assert(approachHold(true,6.5));assert(approachHold(true,7));assert(!approachHold(true,7.01));
 assert.equal(turnTowards(0,Math.PI/2,0),0);assert(Math.abs(turnTowards(0,Math.PI/2,1)-.3)<1e-9);
 assert(Math.abs(turnTowards(0,-Math.PI/2,.05)+.15)<1e-9);
